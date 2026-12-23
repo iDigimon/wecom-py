@@ -38,7 +38,7 @@ jobs:
           uv run --locked python tools/generate_api_index.py --check
       - name: Check typed requests and usage examples
         if: matrix.python-version == '3.11'
-        run: uv run --locked --group typing pyright --pythonversion 3.9 src/wecom_py tests/typing
+        run: uv run --locked --group typing pyright --pythonversion 3.9 wecom_py tests/typing
       - name: Offline contract tests
         run: uv run --locked python -m pytest -q
       - name: Verify both archives

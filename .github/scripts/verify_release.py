@@ -35,10 +35,8 @@ def verify(tag: str) -> None:
     stem = f"wecom_py-{version}"
     if wheel.name != f"{stem}-py3-none-any.whl" or source.name != f"{stem}.tar.gz":
         raise SystemExit("Archive names do not match the project version")
-    package = Path("src/wecom_py")
-    expected = {p.relative_to("src").as_posix() for p in package.rglob("*.py")} | {
-        "wecom_py/py.typed"
-    }
+    package = Path("wecom_py")
+    expected = {p.as_posix() for p in package.rglob("*.py")} | {"wecom_py/py.typed"}
     with ZipFile(wheel) as archive:
         (info,) = [p for p in archive.namelist() if p.endswith(".dist-info/METADATA")]
         metadata = archive.read(info)
@@ -51,7 +49,7 @@ def verify(tag: str) -> None:
         ):
             raise SystemExit(f"Wheel files differ: {installed ^ expected}")
         for path in expected:
-            if archive.read(path) != (Path("src") / path).read_bytes():
+            if archive.read(path) != Path(path).read_bytes():
                 raise SystemExit(f"Stale wheel file: {path}")
     with tarfile.open(source) as archive:
         (info,) = [p for p in archive.getnames() if p.split("/")[1:] == ["PKG-INFO"]]
@@ -65,6 +63,7 @@ def verify(tag: str) -> None:
                 raise SystemExit(f"Invalid sdist file: {entry.name}")
             files.add(relative)
         required = {
+            *expected,
             "LICENSE",
             "pyproject.toml",
             "README.md",
@@ -82,9 +81,8 @@ def verify(tag: str) -> None:
         }.items():
             for pattern in patterns:
                 required.update(p.as_posix() for p in Path(folder).rglob(pattern))
-        required.update("src/" + p for p in expected)
         generated = {"PKG-INFO", "setup.cfg"} | {
-            f"src/wecom_py.egg-info/{item}"
+            f"wecom_py.egg-info/{item}"
             for item in (
                 "PKG-INFO",
                 "SOURCES.txt",

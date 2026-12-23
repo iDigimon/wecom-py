@@ -128,7 +128,7 @@ def audit(node):
 def test_docs():
     """Report all missing sections with the file and declaration location."""
     failures = []
-    for folder in ("src", "tools", "tests", "examples", ".github/scripts"):
+    for folder in ("wecom_py", "tools", "tests", "examples", ".github/scripts"):
         for path in sorted((ROOT / folder).rglob("*.py")):
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for node in ast.walk(tree):

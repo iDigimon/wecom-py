@@ -17,7 +17,7 @@ from wecom_py import Client, ProviderClient, ThirdPartyClient
 from wecom_py.models.pay_tool import OrderIdBody
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "src/wecom_py"
+SOURCE = ROOT / "wecom_py"
 
 
 def discover(folder):

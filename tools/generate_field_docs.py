@@ -10,7 +10,7 @@ from typing import get_args, get_origin, get_type_hints
 
 from typing_extensions import Required, Unpack, get_original_bases, is_typeddict
 
-PACKAGE = Path(__file__).resolve().parents[1] / "src" / "wecom_py"
+PACKAGE = Path(__file__).resolve().parents[1] / "wecom_py"
 
 
 def descriptions(model: type) -> dict[str, str]:

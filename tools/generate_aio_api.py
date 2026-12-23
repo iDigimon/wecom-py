@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "src/wecom_py"
+PACKAGE = ROOT / "wecom_py"
 
 
 def render(source: Path) -> bytes:
