@@ -10,11 +10,11 @@ import pytest
 
 from wecom_py import (
     Client,
+    CustomizedClient,
+    HardwareClient,
+    ThirdPartyClient,
     WorkAPIError,
-    WorkCustomizedClient,
-    WorkHardwareClient,
     WorkSystemError,
-    WorkThirdPartyClient,
 )
 from wecom_py.api.mini_program import MiniProgramAPI
 from wecom_py.api.open_hw.device import DeviceAPI
@@ -51,7 +51,7 @@ def test_app_credentials():
             )
         assert b.get_access_token() == "beta"
         assert fetched == ["alpha", "beta"]
-        with WorkCustomizedClient(
+        with CustomizedClient(
             app_id="one", secret_id="alpha", http_client=pool, token_store=store
         ) as custom:
             assert custom.get_access_token() == "alpha"
@@ -177,7 +177,7 @@ def test_tenant_tickets(monkeypatch):
     store = MemoryTokenStore()
     with httpx.Client(transport=httpx.MockTransport(handle)) as pool:
         first, second = [
-            WorkThirdPartyClient(
+            ThirdPartyClient(
                 suite_id="s",
                 suite_secret="key",
                 suite_ticket=lambda: str(now[0]),
@@ -286,7 +286,7 @@ def test_hardware_tokens(kind, code, expected):
         return httpx.Response(200, json={"errcode": next(failures)})
 
     with httpx.Client(transport=httpx.MockTransport(handle)) as pool:
-        client = WorkHardwareClient(
+        client = HardwareClient(
             model_id="id",
             model_secret="key",
             model_ticket="ticket",

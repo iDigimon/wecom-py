@@ -10,10 +10,10 @@ import pytest
 from pydantic import ValidationError
 
 from wecom_py import (
+    BotClient,
     Client,
+    ProviderClient,
     WorkAPIError,
-    WorkBotClient,
-    WorkProviderClient,
     WorkSystemError,
 )
 from wecom_py.api.ai_bot.topic import TopicAPI
@@ -50,7 +50,7 @@ def test_provider_order_and_invoices():
         return httpx.Response(200, json={"errcode": 0})
 
     with httpx.Client(transport=httpx.MockTransport(reply)) as http:
-        provider = WorkProviderClient(
+        provider = ProviderClient(
             corp_id="sp", provider_secret="test", http_client=http
         )
         api = PayToolAPI(provider)
@@ -118,7 +118,7 @@ def test_chat_attachments(kind):
         )
 
     with httpx.Client(transport=httpx.MockTransport(reply)) as http:
-        client = WorkBotClient(bot_id="id", secret_id="key", http_client=http)
+        client = BotClient(bot_id="id", secret_id="key", http_client=http)
         api = TopicAPI(client)
         fields = dict(topic_id="t", post_id="p", chat_record_id="r")
         with pytest.raises(WorkSystemError, match="download URL"):

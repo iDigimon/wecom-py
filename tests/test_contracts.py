@@ -12,14 +12,14 @@ import pytest
 from pydantic import ValidationError
 
 from wecom_py import (
+    BotClient,
     Client,
+    CustomizedClient,
+    HardwareClient,
+    ProviderClient,
+    ThirdPartyClient,
     WorkAPIError,
-    WorkBotClient,
-    WorkCustomizedClient,
-    WorkHardwareClient,
     WorkNetworkError,
-    WorkProviderClient,
-    WorkThirdPartyClient,
 )
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -61,10 +61,8 @@ def identities(**options):
     app = Client(app_id="corp", secret_id="appsecret", **options)
     return {
         "self-built": app,
-        "customized": WorkCustomizedClient(
-            app_id="corp", secret_id="secret", **options
-        ),
-        "third-party": WorkThirdPartyClient(
+        "customized": CustomizedClient(app_id="corp", secret_id="secret", **options),
+        "third-party": ThirdPartyClient(
             suite_id="suite-id",
             suite_secret="suite-key",
             suite_ticket="ticket",
@@ -72,11 +70,11 @@ def identities(**options):
             permanent_code="permanent",
             **options,
         ),
-        "provider": WorkProviderClient(
+        "provider": ProviderClient(
             corp_id="sp", provider_secret="secret", pay_key="pay-key", **options
         ),
-        "bot": WorkBotClient(bot_id="bot", secret_id="secret", **options),
-        "hardware": WorkHardwareClient(
+        "bot": BotClient(bot_id="bot", secret_id="secret", **options),
+        "hardware": HardwareClient(
             model_id="model",
             model_secret="secret",
             model_ticket="ticket",

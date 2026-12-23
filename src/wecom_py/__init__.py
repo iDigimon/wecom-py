@@ -3,12 +3,12 @@
 from importlib.metadata import version as _version
 
 from .client import (
+    BotClient,
     Client,
-    WorkBotClient,
-    WorkCustomizedClient,
-    WorkHardwareClient,
-    WorkProviderClient,
-    WorkThirdPartyClient,
+    CustomizedClient,
+    HardwareClient,
+    ProviderClient,
+    ThirdPartyClient,
 )
 from .exceptions import (
     WorkAPIError,
@@ -21,11 +21,11 @@ from .exceptions import (
 __all__ = [
     "__version__",
     "Client",
-    "WorkCustomizedClient",
-    "WorkThirdPartyClient",
-    "WorkProviderClient",
-    "WorkBotClient",
-    "WorkHardwareClient",
+    "CustomizedClient",
+    "ThirdPartyClient",
+    "ProviderClient",
+    "BotClient",
+    "HardwareClient",
     "WorkAPIError",
     "WorkError",
     "WorkNetworkError",

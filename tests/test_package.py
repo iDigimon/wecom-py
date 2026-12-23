@@ -1,7 +1,49 @@
-"""Validate the package in a clean interpreter."""
+"""Validate the package and its PyPI description."""
 
+import re
 import subprocess
 import sys
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import wecom_py
+from wecom_py import client
+
+
+def test_client_exports():
+    """Export all six client classes directly under their role names."""
+    names = {
+        "Client",
+        "CustomizedClient",
+        "ThirdPartyClient",
+        "ProviderClient",
+        "BotClient",
+        "HardwareClient",
+    }
+    assert {name for name in wecom_py.__all__ if name.endswith("Client")} == names
+    for name in names:
+        cls = getattr(wecom_py, name)
+        assert cls is getattr(client, name)
+        assert cls.__name__ == name
+        assert not hasattr(wecom_py, "Work" + name)
+        assert not hasattr(client, "Work" + name)
+
+
+def test_pypi_documentation_links():
+    """Check that README links work outside GitHub and match the API headings."""
+    root = Path(__file__).resolve().parents[1]
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    index = (root / "API.md").read_text(encoding="utf-8")
+    modules = set(re.findall(r"^### (\w+)$", index, re.MULTILINE))
+    links = re.findall(r"\]\(([^)]+)\)", readme)
+    api_url = "https://github.com/iDigimon/wecom-py/blob/main/API.md"
+    assert api_url in links
+    for link in links:
+        target = urlsplit(link)
+        assert target.scheme == "https" and target.hostname, link
+        if target.path.endswith("/API.md"):
+            assert target._replace(fragment="").geturl() == api_url
+            assert not target.fragment or target.fragment in modules, link
 
 
 def test_lean_import():

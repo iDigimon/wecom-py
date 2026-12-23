@@ -257,7 +257,7 @@ class _DownstreamClient(Client):
         return await super()._atoken_record("corp" if kind == "downstream" else kind)
 
 
-class WorkCustomizedClient(Client):
+class CustomizedClient(Client):
     """代开发自建应用使用授权企业 ID 和代开发应用的 permanent_code 作为 secret.
 
     Attributes:
@@ -267,7 +267,7 @@ class WorkCustomizedClient(Client):
     role = "customized"
 
 
-class WorkThirdPartyClient(WorkSession):
+class ThirdPartyClient(WorkSession):
     """第三方应用可调用套件接口，并可绑定一家授权企业调用企业接口.
 
     Attributes:
@@ -425,7 +425,7 @@ class WorkThirdPartyClient(WorkSession):
         return (await self._atoken_record("suite"))[2]
 
 
-class WorkProviderClient(WorkSession):
+class ProviderClient(WorkSession):
     """服务商凭据用于服务商管理、接口许可和收银台等接口.
 
     Attributes:
@@ -550,7 +550,7 @@ class WorkProviderClient(WorkSession):
         return (await self._atoken_record("provider"))[2]
 
 
-class WorkBotClient(WorkSession):
+class BotClient(WorkSession):
     """智能机器人使用管理后台配置的机器人 ID 和 Secret.
 
     Attributes:
@@ -622,7 +622,7 @@ class WorkBotClient(WorkSession):
         return super()._token_source(kind)
 
 
-class WorkHardwareClient(WorkSession):
+class HardwareClient(WorkSession):
     """硬件服务商按型号取证，也可绑定设备 SN 和设备密钥.
 
     Attributes:

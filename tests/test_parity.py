@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from wecom_py import Client, WorkProviderClient, WorkThirdPartyClient
+from wecom_py import Client, ProviderClient, ThirdPartyClient
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/wecom_py"
@@ -115,9 +115,9 @@ def test_resources():
     ("client", "name"),
     [
         (Client, "get_access_token"),
-        (WorkThirdPartyClient, "get_access_token"),
-        (WorkThirdPartyClient, "get_suite_access_token"),
-        (WorkProviderClient, "get_provider_access_token"),
+        (ThirdPartyClient, "get_access_token"),
+        (ThirdPartyClient, "get_suite_access_token"),
+        (ProviderClient, "get_provider_access_token"),
     ],
 )
 def test_token_methods(client, name):
