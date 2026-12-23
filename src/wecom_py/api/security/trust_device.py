@@ -31,7 +31,8 @@ class TrustDeviceAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98920
 
         Args:
-            **fields: ApproveBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 device_code_list。
+            **fields: ApproveBody 定义的关键字参数。
+                device_code_list: 必填。设备编码列表。
 
         Returns:
             ApproveResponse 对象，保留微信返回的业务字段。
@@ -55,7 +56,9 @@ class TrustDeviceAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98920
 
         Args:
-            **fields: DeleteBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 type、device_code_list。
+            **fields: DeleteBody 定义的关键字参数。
+                type: 必填。查询设备类型，1-可信企业设备 2-未知设备 3-可信个人设备。
+                device_code_list: 必填。设备编码列表。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -79,7 +82,9 @@ class TrustDeviceAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98920
 
         Args:
-            **fields: GetByUserBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 last_login_user_id、type。
+            **fields: GetByUserBody 定义的关键字参数。
+                last_login_user_id: 必填。最后登录的成员userid，协议字段 last_login_userid。
+                type: 必填。查询设备类型，1-可信企业设备 2-未知设备 3-可信个人设备。
 
         Returns:
             GetByUserResponse 对象，保留微信返回的业务字段。
@@ -103,7 +108,8 @@ class TrustDeviceAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98920
 
         Args:
-            **fields: ImportBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 device_list。
+            **fields: ImportBody 定义的关键字参数。
+                device_list: 必填。可信设备列表。每项须含 system。
 
         Returns:
             ImportResponse 对象，保留微信返回的业务字段。
@@ -127,7 +133,10 @@ class TrustDeviceAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98920
 
         Args:
-            **fields: ListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 type。
+            **fields: ListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                type: 必填。查询设备类型，1-可信企业设备 2-未知设备 3-可信个人设备。
+                cursor: 分页cursor,用于获取分页数据。
+                limit: 查询返回的最大记录数，最高不超过100，默认为100。
 
         Returns:
             ListResponse 对象，保留微信返回的业务字段。
@@ -151,7 +160,8 @@ class TrustDeviceAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98920
 
         Args:
-            **fields: RejectBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 device_code_list。
+            **fields: RejectBody 定义的关键字参数。
+                device_code_list: 必填。设备编码列表。
 
         Returns:
             RejectResponse 对象，保留微信返回的业务字段。

@@ -1,6 +1,6 @@
 """企业微信 corp 接口."""
 
-from typing import Optional
+from typing import Literal, Optional
 
 from typing_extensions import Unpack
 
@@ -43,7 +43,7 @@ class CorpAPI(WorkAPI):
         )
 
     def get_join_qr_code(
-        self, *, size_type: Optional[int] = None
+        self, *, size_type: Optional[Literal[1, 2, 3, 4]] = None
     ) -> GetJoinQrCodeResponse:
         """接口英文名：get_join_qrcode.
 
@@ -78,7 +78,7 @@ class CorpAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96518
 
         Args:
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             GetOpenIdMigrationResponse 对象，保留微信返回的业务字段。
@@ -105,7 +105,10 @@ class CorpAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/91530
 
         Args:
-            **fields: GetApprovalDataBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 start_time、end_time。
+            **fields: GetApprovalDataBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                start_time: 必填。获取审批记录的开始时间。Unix时间戳，协议字段 starttime。
+                end_time: 必填。获取审批记录的结束时间。Unix时间戳，协议字段 endtime。
+                next_sp_num: 第一个拉取的审批单号，不填从该时间段的第一个审批单拉取，协议字段 next_spnum。
 
         Returns:
             GetApprovalDataResponse 对象，保留微信返回的业务字段。
@@ -131,7 +134,8 @@ class CorpAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/90269
 
         Args:
-            **fields: GetOpenApprovalDataBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 third_no。
+            **fields: GetOpenApprovalDataBody 定义的关键字参数。
+                third_no: 必填。审批单号，由开发者自行定义，不可重复，协议字段 thirdNo。
 
         Returns:
             GetOpenApprovalDataResponse 对象，保留微信返回的业务字段。

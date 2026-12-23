@@ -27,7 +27,9 @@ class ContentPrivAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99935
 
         Args:
-            **fields: CreateRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、name。
+            **fields: CreateRuleBody 定义的关键字参数。
+                doc_id: 必填。智能表ID，通过创建后获得，协议字段 docid。
+                name: 必填。更新权限名称，仅当type为2时有效。
 
         Returns:
             CreateRuleResponse 对象，保留微信返回的业务字段。
@@ -51,7 +53,9 @@ class ContentPrivAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99935
 
         Args:
-            **fields: DeleteRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、rule_id_list。
+            **fields: DeleteRuleBody 定义的关键字参数。
+                doc_id: 必填。智能表ID，通过创建后获得，协议字段 docid。
+                rule_id_list: 必填。需要查询的规则id列表，查询额外权限时填写。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -77,7 +81,10 @@ class ContentPrivAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99935
 
         Args:
-            **fields: GetSheetPrivBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、type。
+            **fields: GetSheetPrivBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。智能表ID，通过创建后获得，协议字段 docid。
+                type: 必填。权限规则类型，1-全员权限，2-额外权限。
+                rule_id_list: 需要查询的规则id列表，查询额外权限时填写。
 
         Returns:
             GetSheetPrivResponse 对象，保留微信返回的业务字段。
@@ -101,7 +108,11 @@ class ContentPrivAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99935
 
         Args:
-            **fields: ModRuleMemberBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、rule_id。
+            **fields: ModRuleMemberBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。智能表ID，通过创建后获得，协议字段 docid。
+                rule_id: 必填。当type为2时必填。
+                add_member_range: 新增成员。可传 userid_list。
+                del_member_range: 删除成员。可传 userid_list。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -127,7 +138,12 @@ class ContentPrivAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99935
 
         Args:
-            **fields: UpdateSheetPrivBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、type。
+            **fields: UpdateSheetPrivBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。智能表ID，通过创建后获得，协议字段 docid。
+                type: 必填。权限规则类型，1-全员权限，2-额外权限。
+                rule_id: 当type为2时必填。
+                name: 更新权限名称，仅当type为2时有效。
+                priv_list: 针对不同子表设置内容权限。每项可传 sheet_id、priv、can_insert_record 等。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

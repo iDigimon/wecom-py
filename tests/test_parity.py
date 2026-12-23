@@ -3,14 +3,18 @@
 import ast
 import inspect
 import json
+import re
 import subprocess
 import sys
 from importlib import import_module
 from pathlib import Path
+from typing import get_args, get_origin, get_type_hints
 
 import pytest
+from typing_extensions import Unpack
 
 from wecom_py import Client, ProviderClient, ThirdPartyClient
+from wecom_py.models.pay_tool import OrderIdBody
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/wecom_py"
@@ -72,6 +76,59 @@ def test_invalid_header(bad):
         check_header(bad, "get")
 
 
+def check_fields(doc, model):
+    """Check the **fields entry independently of the documentation generator.
+
+    Args:
+        doc: Cleaned public method docstring.
+        model: TypedDict used in the Unpack annotation.
+
+    Raises:
+        AssertionError: A field is absent, duplicated, stale or marked incorrectly.
+    """
+    args = doc.partition("\nArgs:\n")[2].split("\n\n", 1)[0]
+    header, _, entries = args.partition("    **fields: ")[2].partition("\n")
+    assert header.startswith(model.__name__ + " ")
+    items = re.findall(r"^        (\w+): (\S[^\n]*)", entries, re.M)
+    assert len(items) == len(dict(items))
+    assert set(dict(items)) == set(get_type_hints(model))
+    for name, text in items:
+        assert text.startswith("必填。") == (name in model.__required_keys__), name
+        assert text.removeprefix("必填。").strip(" 。"), name
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("nonce_str: 随机串。", ""),
+        ("ts: 时间戳。", "ts: 时间戳。\n        ts: 重复。"),
+        ("ts: 时间戳。", "timestamp: 时间戳。"),
+        ("必填。订单号。", "订单号。"),
+        ("必填。订单号。", "必填。"),
+        ("ts: 时间戳。", "ts: 必填。时间戳。"),
+        ("OrderIdBody", "OtherBody"),
+    ],
+)
+def test_invalid_fields(before, after):
+    """Catch documentation drift including inherited optional arguments.
+
+    Args:
+        before: Original description.
+        after: Broken replacement.
+    """
+    doc = """Example.
+
+Args:
+    **fields: OrderIdBody 定义的关键字参数。
+        order_id: 必填。订单号。
+        nonce_str: 随机串。
+        ts: 时间戳。
+"""
+    check_fields(doc, OrderIdBody)
+    with pytest.raises(AssertionError):
+        check_fields(doc.replace(before, after), OrderIdBody)
+
+
 def test_resources():
     """Verify complete API parity and public metadata independently of routing."""
     sync = discover(SOURCE / "api")
@@ -109,6 +166,10 @@ def test_resources():
         assert inspect.signature(a) == inspect.signature(b)
         assert inspect.getdoc(a) == inspect.getdoc(b) == doc
         assert inspect.getdoc(resource) == inspect.getdoc(counterpart)
+        fields = inspect.signature(a).parameters.get("fields")
+        if fields and get_origin(fields.annotation) is Unpack:
+            (model,) = get_args(fields.annotation)
+            check_fields(doc, model)
 
 
 @pytest.mark.parametrize(
@@ -134,9 +195,11 @@ def test_token_methods(client, name):
     assert inspect.getdoc(sync) == inspect.getdoc(aio)
 
 
-@pytest.mark.parametrize("script", ["generate_api_index.py", "generate_aio_api.py"])
+@pytest.mark.parametrize(
+    "script", ["generate_field_docs.py", "generate_aio_api.py", "generate_api_index.py"]
+)
 def test_deterministic(script):
-    """Compare a freshly generated tree and index against the working copy.
+    """Check generated field docs, asynchronous resources and the API index.
 
     Args:
         script: Generator with a read-only check mode.

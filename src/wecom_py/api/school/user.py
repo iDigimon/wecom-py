@@ -47,7 +47,8 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92334
 
         Args:
-            **fields: BatchCreateParentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 parents。
+            **fields: BatchCreateParentBody 定义的关键字参数。
+                parents: 必填。家长列表，每次最多100个。每项须含 parent_userid。
 
         Returns:
             BatchCreateParentResponse 对象，保留微信返回的业务字段。
@@ -73,7 +74,8 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92328
 
         Args:
-            **fields: BatchCreateStudentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 students。
+            **fields: BatchCreateStudentBody 定义的关键字参数。
+                students: 必填。学生列表，每次最多100个学生。每项须含 student_userid。
 
         Returns:
             BatchCreateStudentResponse 对象，保留微信返回的业务字段。
@@ -99,7 +101,8 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92335
 
         Args:
-            **fields: BatchDeleteParentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id_list。
+            **fields: BatchDeleteParentBody 定义的关键字参数。
+                user_id_list: 必填。家长的userid列表，每次最多100个，协议字段 useridlist。
 
         Returns:
             BatchDeleteParentResponse 对象，保留微信返回的业务字段。
@@ -125,7 +128,8 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92329
 
         Args:
-            **fields: BatchDeleteStudentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id_list。
+            **fields: BatchDeleteStudentBody 定义的关键字参数。
+                user_id_list: 必填。学生的userid列表，每次最多100个，协议字段 useridlist。
 
         Returns:
             BatchDeleteStudentResponse 对象，保留微信返回的业务字段。
@@ -151,7 +155,8 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92336
 
         Args:
-            **fields: BatchUpdateParentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 parents。
+            **fields: BatchUpdateParentBody 定义的关键字参数。
+                parents: 必填。家长列表，每次最多100个。每项须含 parent_userid。
 
         Returns:
             BatchUpdateParentResponse 对象，保留微信返回的业务字段。
@@ -177,7 +182,8 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92330
 
         Args:
-            **fields: BatchUpdateStudentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 students。
+            **fields: BatchUpdateStudentBody 定义的关键字参数。
+                students: 必填。学生列表，每次最多100个。每项须含 student_userid。
 
         Returns:
             BatchUpdateStudentResponse 对象，保留微信返回的业务字段。
@@ -201,7 +207,13 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92331
 
         Args:
-            **fields: CreateParentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 parent_user_id、mobile、children。
+            **fields: CreateParentBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                parent_user_id: 必填。家长UserID。学校内必须唯一，可以与企业通讯录内成员UserID相同。
+                    不区分大小写，长度为1~64个字节。
+                    只能由数字、字母和“_-@.”四种字符组成，且第一个字符必须是数字或字母，协议字段 parent_userid。
+                mobile: 必填。家长手机号。
+                children: 必填。家长的孩子列表，最多10。每项须含 student_userid。
+                to_invite: 是否发起邀请，默认为true，仅验证的学校才能发起邀请。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -225,7 +237,14 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92325
 
         Args:
-            **fields: CreateStudentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 student_user_id、name、department。
+            **fields: CreateStudentBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                student_user_id: 必填。学生UserID。学校内必须唯一，可以与企业通讯录内成员UserID相同。
+                    不区分大小写，长度为1~64个字节。
+                    只能由数字、字母和“_-@.”四种字符组成，且第一个字符必须是数字或字母，协议字段 student_userid。
+                name: 必填。学生姓名，长度为1~32个字符。
+                department: 必填。学生所在的班级id列表,不超过20个。
+                mobile: 学生手机号。
+                to_invite: 是否发起邀请，默认为true，仅验证的学校才能发起邀请。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -328,7 +347,9 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96794
 
         Args:
-            **fields: GetHealthQrCodeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 type、user_ids。
+            **fields: GetHealthQrCodeBody 定义的关键字参数。
+                type: 必填。此处固定填1。
+                user_ids: 必填。企业成员的userid列表，协议字段 userids。
 
         Returns:
             GetHealthQrCodeResponse 对象，保留微信返回的业务字段。
@@ -354,7 +375,10 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96793
 
         Args:
-            **fields: GetTeacherCustomizeHealthInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 date。
+            **fields: GetTeacherCustomizeHealthInfoBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                date: 必填。具体某天的健康信息，最久只能拉取当前时间起13天前的数据。
+                next_key: 上一次调用时返回的next_key，初次调用可以填"0"。
+                limit: 每次拉取的数据量，默认值和最大值都为100。
 
         Returns:
             GetTeacherCustomizeHealthInfoResponse 对象，保留微信返回的业务字段。
@@ -426,7 +450,13 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92333
 
         Args:
-            **fields: UpdateParentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 parent_user_id。
+            **fields: UpdateParentBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                parent_user_id: 必填。家长UserID。学校内必须唯一。不区分大小写，长度为1~64个字节。
+                    只能由数字、字母和“_-@.”四种字符组成，且第一个字符必须是数字或字母，协议字段 parent_userid。
+                new_parent_user_id: 更新的家长UserID。不能与已经存在的家长UserID相同。
+                    每个家长仅能更新一次，协议字段 new_parent_userid。
+                mobile: 家长手机号。
+                children: 家长的孩子列表，该字段是全量更新，如果孩子列表为空则忽略该字段，最多10个。每项须含 student_userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -450,7 +480,14 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92327
 
         Args:
-            **fields: UpdateStudentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 student_user_id。
+            **fields: UpdateStudentBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                student_user_id: 必填。学生UserID。学校内必须唯一。不区分大小写，长度为1~64个字节。
+                    只能由数字、字母和“_-@.”四种字符组成，且第一个字符必须是数字或字母，协议字段 student_userid。
+                mobile: 学生手机号。
+                new_student_user_id: 要变更的学生UserID,不能与已存在的UserID相同。
+                    每个学生仅能修改一次，协议字段 new_student_userid。
+                name: 学生姓名，长度为1~32个字符。
+                department: 学生所在的班级id列表,不超过20个。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

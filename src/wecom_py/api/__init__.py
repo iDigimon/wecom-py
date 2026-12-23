@@ -1,6 +1,6 @@
 """WeCom API resources."""
 
-from typing import Any, Callable
+from typing import Any, Callable, Optional
 
 from .._field_names import wire_body
 from .._media import Upload as Upload
@@ -31,19 +31,34 @@ class WorkAPI(Resource):
         "meeting.qq.com",
     )
 
-    def _request(self, method, path, *, credential="corp", **options):
+    def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        credential: Optional[str] = "corp",
+        result_processor: Callable[[Any], ResultT],
+        **options,
+    ) -> ResultT:
         """按指定凭据类型发送资源请求.
 
         Args:
             method: HTTP 动词。
             path: 以单个斜线开头的相对路径。
-            credential: 本次操作声明的凭据种类。
+            credential: 本次操作声明的凭据种类，传 None 时不注入默认令牌。
+            result_processor: 通过协议检查后调用一次的响应解析器。
             **options: 传输层选项与调用参数。
 
         Returns:
             通过校验和结果处理后的业务数据。
         """
-        return super()._request(method, path, credential=credential, **options)
+        return super()._request(
+            method,
+            path,
+            credential=credential,
+            result_processor=result_processor,
+            **options,
+        )
 
     _checked_body = staticmethod(wire_body)
 

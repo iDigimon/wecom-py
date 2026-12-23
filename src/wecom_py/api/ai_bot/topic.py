@@ -88,7 +88,14 @@ class TopicAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101924
 
         Args:
-            **fields: EditBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 topic_id、post_id、content。
+            **fields: EditBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                topic_id: 必填。频道ID，长度不超过 128 字节。
+                post_id: 必填。帖子ID。
+                content: 必填。markdown格式内容，可内嵌文件/@人。长度不超过 20480 字节。
+                reply_id: 回复/评论ID。
+                inline_file_list: content内嵌文件列表，不超过8个。每项可传 placeholder、media_id。
+                inline_mention_list: content内嵌@人列表，不超过8个。每项可传 placeholder、member。
+                image_list: 图片列表，不超过8个。每项可传 media_id。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -115,7 +122,11 @@ class TopicAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101959
 
         Args:
-            **fields: GetChatRecordBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chat_record_id、topic_id、post_id。
+            **fields: GetChatRecordBody 定义的关键字参数。
+                chat_record_id: 必填。聊天记录ID，
+                    取自帖子详情中的 `inline_chat_record_list[].chat_record_id`，长度不超过 256 字节。
+                topic_id: 必填。聊天记录所在的频道ID，长度不超过 128 字节。
+                post_id: 必填。聊天记录所在的帖子ID，长度不超过 128 字节。
 
         Returns:
             GetChatRecordResponse 对象，保留微信返回的业务字段。
@@ -140,7 +151,15 @@ class TopicAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101913
 
         Args:
-            **fields: GetPostListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 topic_id。
+            **fields: GetPostListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                topic_id: 必填。频道ID，长度不超过 128 字节。
+                post_id_list: 指定获取的帖子ID列表，不超过 50 个，单个ID长度不超过 128 字节。
+                begin_time: 查询起始时间，单位为秒。
+                cursor: 分页游标。
+                end_time: 查询截止时间，单位为秒。
+                limit: 每页记录数。
+                sort_type: 查询结果的排序方式。
+                type: 话题内容筛选类型。
 
         Returns:
             GetPostListResponse 对象，保留微信返回的业务字段。
@@ -169,7 +188,16 @@ class TopicAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101913
 
         Args:
-            **fields: GetReplyListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 topic_id、post_id。
+            **fields: GetReplyListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                topic_id: 必填。频道ID，长度不超过 128 字节。
+                post_id: 必填。帖子ID，长度不超过 128 字节。
+                reply_id_list: 指定获取的评论ID列表，不超过 50 个，单个ID长度不超过 128 字节。
+                begin_time: 查询起始时间，单位为秒。
+                cursor: 分页游标。
+                end_time: 查询截止时间，单位为秒。
+                limit: 每页记录数。
+                sort_type: 查询结果的排序方式。
+                type: 话题内容筛选类型。
 
         Returns:
             GetReplyListResponse 对象，保留微信返回的业务字段。
@@ -198,7 +226,11 @@ class TopicAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101923
 
         Args:
-            **fields: GetSearchResultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 job_id、topic_id。
+            **fields: GetSearchResultBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                job_id: 必填。搜索任务 ID，获取搜索结果详情时需传入，协议字段 jobid。
+                topic_id: 必填。要拉取详情的频道 ID，长度不超过 128 字节（从「搜索频道列表」返回的 `topic_list` 中获取）。
+                cursor: 分页游标，首页为空，长度不超过 256 字节。
+                limit: 分页大小，默认 20，最大 50。
 
         Returns:
             GetSearchResultResponse 对象，保留微信返回的业务字段。
@@ -225,7 +257,13 @@ class TopicAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101925
 
         Args:
-            **fields: GetTopicListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetTopicListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                type: 获取类型：0-指定`topic_id_list`获取（默认）；1-分页获取机器人已加入的所有频道。
+                topic_id_list: 指定获取的频道ID列表，不超过100个，单个 ID 长度不超过 128 字节，`type`为 0 时有效。
+                    需为机器人已加入的频道，未加入的频道ID将被跳过。
+                member_list: 成员列表。每项可传 type、userid、aibotid。
+                cursor: 分页游标，首页为空，长度不超过 256 字节，`type`为 1 时有效。
+                limit: 分页大小，默认20，最大100，`type`为 1 时有效。
 
         Returns:
             GetTopicListResponse 对象，保留微信返回的业务字段。
@@ -252,7 +290,10 @@ class TopicAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101925
 
         Args:
-            **fields: GetTopicMemberListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 topic_id。
+            **fields: GetTopicMemberListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                topic_id: 必填。频道 ID，长度不超过 128 字节。
+                cursor: 分页游标，首页为空，长度不超过 256 字节，`type`为 1 时有效。
+                limit: 分页大小，默认20，最大100，`type`为 1 时有效。
 
         Returns:
             GetTopicMemberListResponse 对象，保留微信返回的业务字段。
@@ -277,7 +318,12 @@ class TopicAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101915
 
         Args:
-            **fields: PostEmojiBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 topic_id、post_id、emoji_type、action。
+            **fields: PostEmojiBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                topic_id: 必填。频道ID，长度不超过 128 字节。
+                post_id: 必填。帖子ID，长度不超过 128 字节。
+                emoji_type: 必填。表情类型。
+                action: 必填。操作类型：0-取消贴表情 1-贴表情。
+                reply_id: 回复/评论ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -302,7 +348,10 @@ class TopicAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101924
 
         Args:
-            **fields: RecallBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 topic_id、post_id。
+            **fields: RecallBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                topic_id: 必填。频道ID，长度不超过 128 字节。
+                post_id: 必填。帖子ID。
+                reply_id: 回复/评论ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -324,10 +373,26 @@ class TopicAPI(WorkAPI):
 
         该接口用于搜索频道列表。
 
+        permission 为 1 时不能指定 public_range。
+
         https://developer.work.weixin.qq.com/document/path/101923
 
         Args:
-            **fields: SearchBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 keyword_list。
+            **fields: SearchBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                keyword_list: 必填。正文关键词，多个之间取「且」关系。最多不超过 8 个关键字，单个关键字长度不超过 32 字节。
+                topic_id_list: 限定搜索范围的频道 ID 列表，多个之间「或」关系，最多不超过 8 个，单个 ID 长度不超过 128 字节。
+                    不传则搜索机器人已加入的全部频道。
+                topic_keyword_list: 频道名关键词，多个之间「且」关系，最多不超过 8 个关键字，单个关键字长度不超过 32 字节。
+                    用于按频道名称过滤搜索范围。
+                creator_list: 限定发帖人，多个之间「或」关系，精确匹配，最多不超过 8 个。不传则不限定。
+                    每项可传 type、userid、aibotid。
+                member_list: 用于筛选的成员列表。每项可传 type、userid、aibotid。
+                begin_time: 起始时间（秒级时间戳）。
+                end_time: 结束时间（秒级时间戳）。
+                permission: 按频道公开状态筛选：0-仅公开频道，1-仅私有频道。不传则不限定。
+                public_range: 按频道在「发现频道」中的公开范围筛选，传入时仅搜索公开频道。不可与 `permission` 为 1 同时传。
+                cursor: 分页游标，首页为空，长度不超过 256 字节。
+                limit: 分页大小，默认 20，最大 50。
 
         Returns:
             SearchResponse 对象，保留微信返回的业务字段。
@@ -336,6 +401,8 @@ class TopicAPI(WorkAPI):
             WorkAPIError: 企业微信拒绝本次操作。
             ValueError: 请求字段或凭据不符合接口要求。
         """
+        if fields.get("permission") == 1 and "public_range" in fields:
+            raise ValueError("Private channel searches cannot include public_range")
         return self._request(
             "POST",
             "/cgi-bin/aibot/topic/search",
@@ -352,7 +419,13 @@ class TopicAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101924
 
         Args:
-            **fields: SendPostBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 topic_id、content。
+            **fields: SendPostBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                topic_id: 必填。频道ID，长度不超过 128 字节。
+                content: 必填。markdown格式内容，可内嵌文件/@人。长度不超过 20480 字节。
+                inline_file_list: content内嵌文件列表，不超过8个。每项可传 placeholder、media_id。
+                inline_mention_list: content内嵌@人列表，不超过8个。每项可传 placeholder、member。
+                image_list: 图片列表，不超过8个。每项可传 media_id。
+                feedback: 反馈配置。可传 id。
 
         Returns:
             SendPostResponse 对象，保留微信返回的业务字段。
@@ -377,7 +450,15 @@ class TopicAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101915
 
         Args:
-            **fields: SendReplyBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 topic_id、post_id、content。
+            **fields: SendReplyBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                topic_id: 必填。频道ID，长度不超过 128 字节。
+                post_id: 必填。帖子ID，长度不超过 128 字节。
+                content: 必填。markdown格式内容，可内嵌文件/@人。长度不超过 20480 字节。
+                parent_reply_id: 回复某条评论ID，长度不超过 128 字节。空表示评论，非空则表示回复某条评论/回复。
+                inline_file_list: content内嵌文件列表，不超过8个。每项可传 placeholder、media_id。
+                inline_mention_list: content内嵌@人列表，不超过8个。每项可传 placeholder、member。
+                image_list: 图片列表，不超过8个。每项可传 media_id。
+                feedback: 反馈配置。可传 id。
 
         Returns:
             SendReplyResponse 对象，保留微信返回的业务字段。

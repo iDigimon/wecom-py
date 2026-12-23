@@ -95,7 +95,8 @@ class MediaAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96219
 
         Args:
-            **fields: GetUploadByUrlResultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 job_id。
+            **fields: GetUploadByUrlResultBody 定义的关键字参数。
+                job_id: 必填。任务id。可通过此jobid查询结果，协议字段 jobid。
 
         Returns:
             GetUploadByUrlResultResponse 对象，保留微信返回的业务字段。
@@ -113,7 +114,9 @@ class MediaAPI(WorkAPI):
 
     @renamed_keywords(type="media_type")
     @validate_request
-    def upload(self, *, media_type: str, media: Upload) -> MediaUploadResponse:
+    def upload(
+        self, *, media_type: Literal["image", "voice", "video", "file"], media: Upload
+    ) -> MediaUploadResponse:
         """接口英文名：upload.
 
         该接口用于上传临时素材。
@@ -121,7 +124,7 @@ class MediaAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/90253
 
         Args:
-            media_type: 上传素材的类型，按此接口支持的微信素材类型填写。
+            media_type: 上传的素材类型，支持 image、voice、video、file。
             media: 要上传的文件，可传字节、二进制文件对象或含文件名的元组。
 
         Returns:
@@ -140,7 +143,11 @@ class MediaAPI(WorkAPI):
 
     @validate_request
     def upload_attachment(
-        self, *, media_type: str, attachment_type: int, media: Upload
+        self,
+        *,
+        media_type: Literal["image", "video", "file"],
+        attachment_type: Literal[1, 2],
+        media: Upload,
     ) -> MediaUploadResponse:
         """接口英文名：upload_attachment.
 
@@ -149,7 +156,7 @@ class MediaAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95098
 
         Args:
-            media_type: 上传素材的类型，按此接口支持的微信素材类型填写。
+            media_type: 上传的素材类型，支持 image、video、file。
             attachment_type: 附件用途，1 表示客户朋友圈，2 表示商品图册。
             media: 要上传的文件，可传字节、二进制文件对象或含文件名的元组。
 
@@ -177,7 +184,13 @@ class MediaAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96219
 
         Args:
-            **fields: UploadByUrlBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 scene、type、file_name、url、md5。
+            **fields: UploadByUrlBody 定义的关键字参数。
+                scene: 必填。传 1 上传客户联系入群欢迎语素材。
+                type: 必填。媒体类型，video 表示视频，file 表示普通文件。
+                file_name: 必填。文件名，标识文件展示的名称。比如，使用该media_id发消息时，展示的文件名由该字段控制。
+                    不超过128字节，协议字段 filename。
+                url: 必填。目标资源地址。
+                md5: 必填。文件md5。对比从url下载下来的文件md5是否一致。不超过32字节。
 
         Returns:
             UploadByUrlResponse 对象，保留微信返回的业务字段。

@@ -6,6 +6,7 @@ from pydantic import Field
 from typing_extensions import Required, TypedDict
 
 from ...core.models import JSONObject, StatusResponse
+from .content import RecordFilter
 
 
 class DownloadWeDriveFileBody(TypedDict, total=False):
@@ -69,7 +70,7 @@ class GetRecordListBody(TypedDict, total=False):
     end_time: Required[Annotated[int, Field(alias="endtime")]]
     cursor: Required[int]
     limit: Required[int]
-    filters: list[JSONObject]
+    filters: list[RecordFilter]
 
 
 class GetRecordListResponse(StatusResponse):

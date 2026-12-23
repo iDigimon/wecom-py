@@ -35,7 +35,10 @@ class EnrollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98807
 
         Args:
-            **fields: ApproveBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、action、enroll_id_list。
+            **fields: ApproveBody 定义的关键字参数。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                action: 必填。1 取消批准并恢复为待审批，2 拒绝，3 批准。
+                enroll_id_list: 必填。报名ID列表。
 
         Returns:
             ApproveResponse 对象，保留微信返回的业务字段。
@@ -62,7 +65,9 @@ class EnrollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98817
 
         Args:
-            **fields: DeleteBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、enroll_id_list。
+            **fields: DeleteBody 定义的关键字参数。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                enroll_id_list: 必填。报名ID列表。每项须含 enroll_id。
 
         Returns:
             DeleteResponse 对象，保留微信返回的业务字段。
@@ -89,7 +94,8 @@ class EnrollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98800
 
         Args:
-            **fields: GetConfigBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id。
+            **fields: GetConfigBody 定义的关键字参数。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
 
         Returns:
             GetConfigResponse 对象，保留微信返回的业务字段。
@@ -116,7 +122,9 @@ class EnrollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98816
 
         Args:
-            **fields: ImportBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、enroll_list。
+            **fields: ImportBody 定义的关键字参数。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                enroll_list: 必填。报名成员列表。每项可传 userid、area、phone_number 等。
 
         Returns:
             ImportResponse 对象，保留微信返回的业务字段。
@@ -143,7 +151,11 @@ class EnrollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98810
 
         Args:
-            **fields: ListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id。
+            **fields: ListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                status: 审批状态筛选字段，默认返回全部。审批状态：0：全部。1：待审批。2：已拒绝。3：已批准。
+                cursor: 分页查询用，将上一个请求返回的next_cursor字段传入。第一次查询时可不传值。
+                limit: 分页大小，最大50条。默认值为50。
 
         Returns:
             ListResponse 对象，保留微信返回的业务字段。
@@ -172,7 +184,12 @@ class EnrollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98794
 
         Args:
-            **fields: QueryByTmpOpenIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、tmp_open_id_list。
+            **fields: QueryByTmpOpenIdBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                tmp_open_id_list: 必填。当场会议的成员临时 ID（适用于所有成员）数组，单次最多支持500条，
+                    协议字段 tmp_openid_list。
+                sorting_rules: 查询报名 ID 的排序规则。当该账号存在多条报名记录（手机号导入、手动报名等）时，该接口返回的顺序。
+                    1：优先查询手机号导入报名，再查询成员手动报名，默认值。2：优先查询成员手动报名，再查手机号导入。
 
         Returns:
             QueryByTmpOpenIdResponse 对象，保留微信返回的业务字段。
@@ -199,7 +216,13 @@ class EnrollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98797
 
         Args:
-            **fields: SetConfigBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id。
+            **fields: SetConfigBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                approve_type: 审批类型：1：自动审批，默认自动审批。2：手动审批。
+                is_collect_question: 是否收集问题：1：不收集，默认不收集问题。2：收集。
+                no_registration_needed_for_staff: 传 True 免除本企业成员报名。默认 False，所有成员均须报名。
+                question_list: 报名问题列表，非特殊问题按传入的顺序排序，特殊问题会优先放在最前面，仅开启收集问题时有效。
+                    每项可传 is_required、question_type、question_title 等。
 
         Returns:
             SetConfigResponse 对象，保留微信返回的业务字段。

@@ -31,7 +31,9 @@ class ScheduleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92622
 
         Args:
-            **fields: AddBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 schedule。
+            **fields: AddBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                schedule: 必填。日程信息。可传 schedule_id、admins、start_time 等。
+                agent_id: 企业应用标识，协议字段 agentid。
 
         Returns:
             AddResponse 对象，保留微信返回的业务字段。
@@ -55,7 +57,9 @@ class ScheduleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97721
 
         Args:
-            **fields: AddAttendeesBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 schedule_id。
+            **fields: AddAttendeesBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                schedule_id: 必填。日程ID。创建日程时返回的ID。
+                attendees: 日程参与者列表。累计最多支持1000人。每项须含 userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -79,7 +83,10 @@ class ScheduleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92625
 
         Args:
-            **fields: DelBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 schedule_id。
+            **fields: DelBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                schedule_id: 必填。日程ID。
+                op_mode: 周期日程的操作范围。
+                op_start_time: 本次操作开始生效的日程时间。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -103,7 +110,9 @@ class ScheduleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97722
 
         Args:
-            **fields: DelAttendeesBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 schedule_id。
+            **fields: DelAttendeesBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                schedule_id: 必填。日程ID。创建日程时返回的ID。
+                attendees: 日程参与者列表，最多可添加1000人。每项须含 userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -127,7 +136,8 @@ class ScheduleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92624
 
         Args:
-            **fields: GetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 schedule_id_list。
+            **fields: GetBody 定义的关键字参数。
+                schedule_id_list: 必填。日程ID列表。一次最多拉取1000条。
 
         Returns:
             GetResponse 对象，保留微信返回的业务字段。
@@ -153,7 +163,10 @@ class ScheduleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92626
 
         Args:
-            **fields: GetByCalendarBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 cal_id。
+            **fields: GetByCalendarBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                cal_id: 必填。日历ID。
+                offset: 分页，偏移量, 默认为0。
+                limit: 分页，预期请求的数据量，默认为500，取值范围 1 ~ 1000。
 
         Returns:
             GetByCalendarResponse 对象，保留微信返回的业务字段。
@@ -177,7 +190,11 @@ class ScheduleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92623
 
         Args:
-            **fields: UpdateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 schedule。
+            **fields: UpdateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                schedule: 必填。日程信息。可传 schedule_id、admins、start_time 等。
+                op_mode: 周期日程的操作范围。
+                op_start_time: 本次操作开始生效的日程时间。
+                skip_attendees: 是否保留现有参与人。
 
         Returns:
             UpdateResponse 对象，保留微信返回的业务字段。

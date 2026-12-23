@@ -27,7 +27,11 @@ class ServicerAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94646
 
         Args:
-            **fields: AddBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 open_kf_id。
+            **fields: AddBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                open_kf_id: 必填。客服账号ID，协议字段 open_kfid。
+                user_id_list: 接待人员userid列表。第三方应用填密文userid，即open_userid可填充个数：0 ~ 100。
+                    超过100个需分批调用，协议字段 userid_list。
+                department_id_list: 接待人员部门id列表可填充个数：0 ~ 20。
 
         Returns:
             AddResponse 对象，保留微信返回的业务字段。
@@ -51,7 +55,11 @@ class ServicerAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94647
 
         Args:
-            **fields: DelBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 open_kf_id。
+            **fields: DelBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                open_kf_id: 必填。客服账号ID，协议字段 open_kfid。
+                user_id_list: 接待人员userid列表。第三方应用填密文userid，即open_userid可填充个数：0 ~ 100。
+                    超过100个需分批调用，协议字段 userid_list。
+                department_id_list: 接待人员部门id列表可填充个数：0 ~ 100。超过100个需分批调用。
 
         Returns:
             DelResponse 对象，保留微信返回的业务字段。

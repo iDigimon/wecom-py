@@ -1,12 +1,94 @@
 """企业微信 pay_tool 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, max_utf8_bytes
+from ..core.models import (
+    BinaryFlag,
+    IntOption,
+    JSONObject,
+    RequestFields,
+    max_utf8_bytes,
+)
 from ..core.models import StatusResponse as StatusResponse
+
+
+class Discount(RequestFields, total=False):
+    """应用购买优惠.
+
+    Attributes:
+        discount_type: 优惠方式。
+        discount_amount: 固定优惠金额，单位为分。
+        discount_ratio: 折后比例，单位为百分比。
+        discount_remarks: 优惠说明。
+    """
+
+    discount_type: int
+    discount_amount: int
+    discount_ratio: int
+    discount_remarks: str
+
+
+class PurchaseItem(RequestFields, total=False):
+    """应用购买明细.
+
+    Attributes:
+        suiteid: 套件标识。
+        appid: 旧套件中的应用标识。
+        edition_id: 版本标识。
+        duration_days: 购买天数。
+        take_effect_date: 生效日期，格式为 YYYYMMDD。
+        user_count: 购买人数。
+        total_price: 应用总价，单位为分。
+        discount_info: 优惠配置。
+    """
+
+    suiteid: str
+    appid: int
+    edition_id: str
+    duration_days: int
+    take_effect_date: str
+    user_count: int
+    total_price: int
+    discount_info: Discount
+
+
+class ApplicationPurchase(RequestFields, total=False):
+    """按应用或推广方案购买.
+
+    Attributes:
+        order_type: 购买类型。
+        buy_info_list: 购买明细。
+        notify_custom_corp: 是否通知客户企业。
+        case_id: 推广方案标识。
+        promotion_edition_name: 推广版本名称。
+        duration_days: 购买天数。
+        take_effect_date: 生效日期。
+    """
+
+    order_type: int
+    buy_info_list: list[PurchaseItem]
+    notify_custom_corp: BinaryFlag
+    case_id: str
+    promotion_edition_name: str
+    duration_days: int
+    take_effect_date: str
+
+
+class ProductList(RequestFields, total=False):
+    """按业务类型选择的商品详情.
+
+    Attributes:
+        third_app: 普通第三方应用。
+        customized_app: 代开发应用。
+        promotion_case: 推广方案。
+    """
+
+    third_app: ApplicationPurchase
+    customized_app: ApplicationPurchase
+    promotion_case: ApplicationPurchase
 
 
 class GetInvoiceListResponse(StatusResponse):
@@ -77,10 +159,10 @@ class OpenOrderBody(OrderSignatureFields, total=False):
 
     business_type: int
     custom_corp_id: Annotated[str, Field(alias="custom_corpid")]
-    pay_type: int
+    pay_type: IntOption[Literal[0, 1, 2]]
     bank_receipt_media_id: str
     creator: str
-    product_list: JSONObject
+    product_list: ProductList
 
 
 class OpenOrderResponse(StatusResponse):

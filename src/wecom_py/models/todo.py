@@ -5,8 +5,20 @@ from typing import Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, JSONValue
+from ..core.models import BinaryFlag, JSONValue, RequestFields
 from ..core.models import StatusResponse as StatusResponse
+
+
+class TodoAttendee(RequestFields, total=False):
+    """待办参与人.
+
+    Attributes:
+        userid: 必填。成员 UserID。
+        status: 处理状态。
+    """
+
+    userid: Required[str]
+    status: int
 
 
 class GetBody(TypedDict, total=False):
@@ -51,5 +63,5 @@ class UpdateBody(TypedDict, total=False):
     """
 
     todo_id: Required[str]
-    status: int
-    attendees: list[JSONObject]
+    status: BinaryFlag
+    attendees: list[TodoAttendee]

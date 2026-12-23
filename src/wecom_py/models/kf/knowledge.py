@@ -5,8 +5,72 @@ from typing import Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject
+from ...core.models import JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class KnowledgeText(RequestFields, total=False):
+    """知识库文本.
+
+    Attributes:
+        content: 必填。问题或回答的正文。
+    """
+
+    content: Required[str]
+
+
+class Question(RequestFields, total=False):
+    """知识库问法.
+
+    Attributes:
+        text: 必填。问题内容。
+    """
+
+    text: Required[KnowledgeText]
+
+
+class QuestionList(RequestFields, total=False):
+    """相似问法集合.
+
+    Attributes:
+        items: 其他表述相同意图的问题。
+    """
+
+    items: list[Question]
+
+
+class AnswerMedia(RequestFields, total=False):
+    """知识库图片素材.
+
+    Attributes:
+        media_id: 图片素材标识。
+    """
+
+    media_id: str
+
+
+class AnswerAttachment(RequestFields, total=False):
+    """知识库回答的附件.
+
+    Attributes:
+        msgtype: 附件类型。
+        image: 图片内容。
+    """
+
+    msgtype: str
+    image: AnswerMedia
+
+
+class Answer(RequestFields, total=False):
+    """知识库回答.
+
+    Attributes:
+        text: 回答正文。
+        attachments: 回答附带的素材。
+    """
+
+    text: KnowledgeText
+    attachments: list[AnswerAttachment]
 
 
 class AddGroupBody(TypedDict, total=False):
@@ -30,9 +94,9 @@ class AddIntentBody(TypedDict, total=False):
     """
 
     group_id: Required[str]
-    question: Required[JSONObject]
-    similar_questions: JSONObject
-    answers: Required[list[JSONObject]]
+    question: Required[Question]
+    similar_questions: QuestionList
+    answers: Required[list[Answer]]
 
 
 class AddIntentResponse(StatusResponse):
@@ -148,6 +212,6 @@ class ModIntentBody(TypedDict, total=False):
     """
 
     intent_id: Required[str]
-    question: JSONObject
-    similar_questions: JSONObject
-    answers: list[JSONObject]
+    question: Question
+    similar_questions: QuestionList
+    answers: list[Answer]

@@ -35,7 +35,8 @@ class VipAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99508
 
         Args:
-            **fields: BatchAddJobResultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 job_id。
+            **fields: BatchAddJobResultBody 定义的关键字参数。
+                job_id: 必填。批量分配高级功能的任务id，协议字段 jobid。
 
         Returns:
             BatchAddJobResultResponse 对象，保留微信返回的业务字段。
@@ -64,7 +65,8 @@ class VipAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99509
 
         Args:
-            **fields: BatchDelJobResultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 job_id。
+            **fields: BatchDelJobResultBody 定义的关键字参数。
+                job_id: 必填。批量取消高级功能的任务id，协议字段 jobid。
 
         Returns:
             BatchDelJobResultResponse 对象，保留微信返回的业务字段。
@@ -91,7 +93,9 @@ class VipAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99510
 
         Args:
-            **fields: ListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+                limit: 每页记录数。
 
         Returns:
             ListResponse 对象，保留微信返回的业务字段。
@@ -120,7 +124,8 @@ class VipAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99508
 
         Args:
-            **fields: SubmitBatchAddJobBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id_list。
+            **fields: SubmitBatchAddJobBody 定义的关键字参数。
+                user_id_list: 必填。要分配高级功能的企业成员userid列表，单次操作最大限制100个，协议字段 userid_list。
 
         Returns:
             SubmitBatchAddJobResponse 对象，job_id 标识已受理的任务。用 batch_add_job_result 查询处理结果。
@@ -149,7 +154,8 @@ class VipAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99509
 
         Args:
-            **fields: SubmitBatchDelJobBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id_list。
+            **fields: SubmitBatchDelJobBody 定义的关键字参数。
+                user_id_list: 必填。要撤销分配高级功能的企业成员userid列表，单次操作最多限制100个，协议字段 userid_list。
 
         Returns:
             SubmitBatchDelJobResponse 对象，job_id 标识已受理的任务。用 batch_del_job_result 查询处理结果。

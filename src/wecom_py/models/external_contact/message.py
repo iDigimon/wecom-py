@@ -1,11 +1,40 @@
 """企业微信 external_contact.message 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
-from typing_extensions import TypedDict
+from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue, StatusResponse
+from ...core.models import (
+    BinaryFlag,
+    IntOption,
+    JSONValue,
+    RequestFields,
+    StatusResponse,
+)
+from ..message_content import (
+    MaterialNews,
+    MediaMessage,
+    NewsMessage,
+    TextMessage,
+    VideoMessage,
+)
+
+
+class SchoolMiniProgram(RequestFields, total=False):
+    """学校通知中的小程序卡片.
+
+    Attributes:
+        appid: 小程序标识。
+        title: 卡片标题。
+        thumb_media_id: 封面素材标识。
+        pagepath: 小程序页面路径。
+    """
+
+    appid: str
+    title: str
+    thumb_media_id: str
+    pagepath: str
 
 
 class SendResponse(StatusResponse):
@@ -31,40 +60,54 @@ class SendBody(TypedDict, total=False):
 
     Attributes:
         recv_scope: 指定发送对象，0表示发送给家长，1表示发送给学生，2表示发送给家长和学生，默认为0。
-        to_parent_user_id: ，recv_scope为0或2表示发送给对应的家长，recv_scope为1忽略，（最多支持1000个），协议字段 to_parent_userid。
-        to_student_user_id: ，recv_scope为0表示发送给学生的所有家长，recv_scope为1表示发送给学生，recv_scope为2表示发送给学生和学生的所有家长（最多支持1000个），协议字段 to_student_userid。
-        to_party: ，recv_scope为0表示发送给班级的所有家长，recv_scope为1表示发送给班级的所有学生，recv_scope为2表示发送给班级的所有学生和家长（最多支持100个）。
+        to_parent_user_id: 家长 ID 列表，最多 1000 个。recv_scope 为 1 时忽略，协议字段 to_parent_userid。
+        to_student_user_id: 学生 ID 列表，最多 1000 个。按 recv_scope 通知学生、家长或双方，协议字段 to_student_userid。
+        to_party: 班级 ID 列表，最多 100 个。按 recv_scope 通知班内学生、家长或双方。
         to_all: 1表示字段生效，0表示字段无效。recv_scope为0表示发送给学校的所有家长，recv_scope为1表示发送给学校的所有学生，recv_scope为2表示发送给学校的所有学生和家长，默认为0，协议字段 toall。
         agent_id: 企业应用标识，协议字段 agentid。
         msg_type: 消息类型，须与消息内容字段相匹配，协议字段 msgtype。
-        text: 文本消息内容。
-        image: 图片消息内容。
-        voice: 语音消息内容。
-        video: 视频消息内容。
-        file: 文件消息内容。
-        news: 图文消息条目。
-        mp_news: 图文素材消息内容，协议字段 mpnews。
-        mini_program: 小程序消息内容，协议字段 miniprogram。
+        text: msg_type 为 "text" 时必填。文本正文，例如 {"content": "你好"}。
+        image: msg_type 为 "image" 时必填。图片素材。
+        voice: msg_type 为 "voice" 时必填。语音素材。
+        video: msg_type 为 "video" 时必填。视频素材及说明。
+        file: msg_type 为 "file" 时必填。文件素材。
+        news: msg_type 为 "news" 时必填。图文列表。
+        mp_news: msg_type 为 "mpnews" 时必填。图文素材，协议字段 mpnews。
+        mini_program: msg_type 为 "miniprogram" 时必填。小程序卡片，协议字段 miniprogram。
         enable_id_trans: 表示是否开启id转译，0表示否，1表示是，默认0。
         enable_duplicate_check: 表示是否开启重复消息检查，0表示否，1表示是，默认0。
         duplicate_check_interval: 表示是否重复消息检查的时间间隔，默认1800s，最大不超过4小时。
     """
 
-    recv_scope: int
+    recv_scope: IntOption[Literal[0, 1, 2]]
     to_parent_user_id: Annotated[list[str], Field(alias="to_parent_userid")]
     to_student_user_id: Annotated[list[str], Field(alias="to_student_userid")]
     to_party: list[int]
-    to_all: Annotated[int, Field(alias="toall")]
-    agent_id: Annotated[int, Field(alias="agentid")]
-    msg_type: Annotated[str, Field(alias="msgtype")]
-    text: JSONObject
-    image: JSONObject
-    voice: JSONObject
-    video: JSONObject
-    file: JSONObject
-    news: JSONObject
-    mp_news: Annotated[JSONObject, Field(alias="mpnews")]
-    mini_program: Annotated[JSONObject, Field(alias="miniprogram")]
-    enable_id_trans: int
-    enable_duplicate_check: int
+    to_all: Annotated[BinaryFlag, Field(alias="toall")]
+    agent_id: Required[Annotated[int, Field(alias="agentid")]]
+    msg_type: Required[
+        Annotated[
+            Literal[
+                "text",
+                "image",
+                "voice",
+                "video",
+                "file",
+                "news",
+                "mpnews",
+                "miniprogram",
+            ],
+            Field(alias="msgtype"),
+        ]
+    ]
+    text: TextMessage
+    image: MediaMessage
+    voice: MediaMessage
+    video: VideoMessage
+    file: MediaMessage
+    news: NewsMessage
+    mp_news: Annotated[MaterialNews, Field(alias="mpnews")]
+    mini_program: Annotated[SchoolMiniProgram, Field(alias="miniprogram")]
+    enable_id_trans: BinaryFlag
+    enable_duplicate_check: BinaryFlag
     duplicate_check_interval: int

@@ -25,7 +25,12 @@ class DocumentAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97626
 
         Args:
-            **fields: BatchUpdateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、requests。
+            **fields: BatchUpdateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                requests: 必填。按顺序执行的编辑操作，
+                    例如 [{"insert_text": {"location": {"index": 1}, "text": "你好"}}]。
+                version: 操作的文档版本, 该参数可以通过获取文档内容接口获得。操作后文档版本将更新一版。
+                    要更新的文档版本与最新文档版本相差不能超过100个。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -51,7 +56,8 @@ class DocumentAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101161
 
         Args:
-            **fields: GetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: GetBody 定义的关键字参数。
+                doc_id: 必填。文档的docid，协议字段 docid。
 
         Returns:
             GetResponse 对象，保留微信返回的业务字段。

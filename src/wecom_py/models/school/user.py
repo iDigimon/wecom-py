@@ -5,8 +5,58 @@ from typing import Annotated
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class Child(RequestFields, total=False):
+    """家长关联的学生.
+
+    Attributes:
+        student_userid: 必填。学生 UserID。
+        relation: 与学生的关系。
+    """
+
+    student_userid: Required[str]
+    relation: str
+
+
+class Parent(RequestFields, total=False):
+    """批量维护的家长信息.
+
+    Attributes:
+        parent_userid: 必填。家长 UserID。
+        new_parent_userid: 更新后的家长标识。
+        mobile: 家长手机号。
+        to_invite: 是否发送邀请。
+        children: 关联学生及关系。
+    """
+
+    parent_userid: Required[str]
+    new_parent_userid: str
+    mobile: str
+    to_invite: bool
+    children: list[Child]
+
+
+class Student(RequestFields, total=False):
+    """批量维护的学生信息.
+
+    Attributes:
+        student_userid: 必填。学生 UserID。
+        new_student_userid: 更新后的学生标识。
+        mobile: 学生手机号。
+        to_invite: 是否邀请。
+        name: 姓名。
+        department: 所在部门标识列表。
+    """
+
+    student_userid: Required[str]
+    new_student_userid: str
+    mobile: str
+    to_invite: bool
+    name: str
+    department: list[int]
 
 
 class BatchCreateParentBody(TypedDict, total=False):
@@ -16,7 +66,7 @@ class BatchCreateParentBody(TypedDict, total=False):
         parents: 家长列表，每次最多100个，必填。
     """
 
-    parents: Required[list[JSONObject]]
+    parents: Required[list[Parent]]
 
 
 class BatchCreateParentResponse(StatusResponse):
@@ -36,7 +86,7 @@ class BatchCreateStudentBody(TypedDict, total=False):
         students: 学生列表，每次最多100个学生，必填。
     """
 
-    students: Required[list[JSONObject]]
+    students: Required[list[Student]]
 
 
 class BatchCreateStudentResponse(StatusResponse):
@@ -96,7 +146,7 @@ class BatchUpdateParentBody(TypedDict, total=False):
         parents: 家长列表，每次最多100个，必填。
     """
 
-    parents: Required[list[JSONObject]]
+    parents: Required[list[Parent]]
 
 
 class BatchUpdateParentResponse(StatusResponse):
@@ -116,7 +166,7 @@ class BatchUpdateStudentBody(TypedDict, total=False):
         students: 学生列表，每次最多100个，必填。
     """
 
-    students: Required[list[JSONObject]]
+    students: Required[list[Student]]
 
 
 class BatchUpdateStudentResponse(StatusResponse):
@@ -142,7 +192,7 @@ class CreateParentBody(TypedDict, total=False):
     parent_user_id: Required[Annotated[str, Field(alias="parent_userid")]]
     mobile: Required[str]
     to_invite: bool
-    children: Required[list[JSONObject]]
+    children: Required[list[Child]]
 
 
 class CreateStudentBody(TypedDict, total=False):
@@ -269,7 +319,7 @@ class UpdateParentBody(TypedDict, total=False):
     parent_user_id: Required[Annotated[str, Field(alias="parent_userid")]]
     new_parent_user_id: Annotated[str, Field(alias="new_parent_userid")]
     mobile: str
-    children: list[JSONObject]
+    children: list[Child]
 
 
 class UpdateStudentBody(TypedDict, total=False):

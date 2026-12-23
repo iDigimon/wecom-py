@@ -36,7 +36,15 @@ class PollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98834
 
         Args:
-            **fields: CreateThemeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 operator_user_id、instance_id、meeting_id、poll_topic、poll_desc、poll_questions。
+            **fields: CreateThemeBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                operator_user_id: 必填。操作者的openid，协议字段 operator_userid。
+                instance_id: 必填。操作者入会所用的设备id。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                poll_topic: 必填。投票主题，最多50个字符。
+                poll_desc: 必填。投票主题描述，最多100个字符。
+                poll_questions: 必填。投票问题数组，每个投票支持添加10个问题。
+                    每项须含 question_type、question_desc、poll_option。
+                is_anony: 投票是否匿名，0 实名（默认），1 匿名。
 
         Returns:
             CreateThemeResponse 对象，保留微信返回的业务字段。
@@ -60,7 +68,14 @@ class PollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98839
 
         Args:
-            **fields: DeleteBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 operator_user_id、instance_id、meeting_id。
+            **fields: DeleteBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                operator_user_id: 必填。操作者的openid，协议字段 operator_userid。
+                instance_id: 必填。操作者入会的设备id。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                poll_theme_id: 投票主题 ID，传入则代表删除投票主题，删除投票主题不影响投票实例。
+                    投票主题 ID 和投票 ID 二选一，如果都传入，会使用投票 ID。
+                poll_id: 投票 ID，传入则代表删除投票实例。当主题下所有主题实例被删，则投票主题也被删除。
+                    投票主题 ID 和投票 ID 二选一，如果都传入，会使用投票 ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -84,7 +99,12 @@ class PollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98841
 
         Args:
-            **fields: FinishBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 operator_user_id、instance_id、meeting_id、poll_theme_id、poll_id。
+            **fields: FinishBody 定义的关键字参数。
+                operator_user_id: 必填。操作者openid，协议字段 operator_userid。
+                instance_id: 必填。操作者入会设备id。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                poll_theme_id: 必填。投票主题ID。
+                poll_id: 必填。投票 ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -110,7 +130,11 @@ class PollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98838
 
         Args:
-            **fields: GetPollDetailBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 operator_user_id、instance_id、meeting_id、poll_id。
+            **fields: GetPollDetailBody 定义的关键字参数。
+                operator_user_id: 必填。操作者openid，协议字段 operator_userid。
+                instance_id: 必填。操作者入会设备对应的id。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                poll_id: 必填。投票ID。
 
         Returns:
             GetPollDetailResponse 对象，保留微信返回的业务字段。
@@ -136,7 +160,10 @@ class PollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98836
 
         Args:
-            **fields: GetPollListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 operator_user_id、instance_id、meeting_id。
+            **fields: GetPollListBody 定义的关键字参数。
+                operator_user_id: 必填。操作者openid，协议字段 operator_userid。
+                instance_id: 必填。操作者入会设备对应的id。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
 
         Returns:
             GetPollListResponse 对象，保留微信返回的业务字段。
@@ -162,7 +189,11 @@ class PollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98837
 
         Args:
-            **fields: GetThemeInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 operator_user_id、instance_id、poll_theme_id。
+            **fields: GetThemeInfoBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                operator_user_id: 必填。操作者openid，协议字段 operator_userid。
+                instance_id: 必填。操作者入会设备对应的id。
+                poll_theme_id: 必填。投票主题id。
+                meeting_id: 会议ID，协议字段 meetingid。
 
         Returns:
             GetThemeInfoResponse 对象，保留微信返回的业务字段。
@@ -186,7 +217,11 @@ class PollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98840
 
         Args:
-            **fields: StartBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 operator_user_id、instance_id、meeting_id、poll_theme_id。
+            **fields: StartBody 定义的关键字参数。
+                operator_user_id: 必填。操作者openid，协议字段 operator_userid。
+                instance_id: 必填。操作者入会的设备id。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                poll_theme_id: 必填。投票主题 ID。
 
         Returns:
             StartResponse 对象，保留微信返回的业务字段。
@@ -210,7 +245,16 @@ class PollAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98835
 
         Args:
-            **fields: UpdateThemeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 operator_user_id、instance_id、meeting_id、poll_theme_id、poll_topic、poll_desc、poll_questions。
+            **fields: UpdateThemeBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                operator_user_id: 必填。操作者openid，协议字段 operator_userid。
+                instance_id: 必填。操作者入会设备对应的id。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                poll_theme_id: 必填。投票主题id。
+                poll_topic: 必填。投票主题，最多50个字符。
+                poll_desc: 必填。投票主题描述，最多100个字符。
+                poll_questions: 必填。投票问题数组，每个投票支持添加10个问题。
+                    每项须含 question_type、question_desc、poll_option。
+                is_anony: 投票是否匿名，0 实名（默认），1 匿名。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

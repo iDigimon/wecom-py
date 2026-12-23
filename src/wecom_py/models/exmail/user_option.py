@@ -5,8 +5,30 @@ from typing import Annotated
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class MailOptionItem(RequestFields, total=False):
+    """企业邮箱选项.
+
+    Attributes:
+        type: 设置项类型。
+        value: 选项值。
+    """
+
+    type: int
+    value: str
+
+
+class MailOptions(RequestFields, total=False):
+    """企业邮箱配置.
+
+    Attributes:
+        list: 要修改的设置项。
+    """
+
+    list: list[MailOptionItem]
 
 
 class GetBody(TypedDict, total=False):
@@ -40,4 +62,4 @@ class UpdateBody(TypedDict, total=False):
     """
 
     user_id: Required[Annotated[str, Field(alias="userid")]]
-    option: JSONObject
+    option: MailOptions

@@ -22,7 +22,11 @@ class AccountAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95512
 
         Args:
-            **fields: ActEmailBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 type。
+            **fields: ActEmailBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                type: 必填。1启用，2禁用。
+                user_id: 成员标识，协议字段 userid。
+                public_email_id: 业务邮箱ID,userid与publicemail_id至少应该传一项，同时传则只操作userid，
+                    协议字段 publicemail_id。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

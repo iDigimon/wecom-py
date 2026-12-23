@@ -5,8 +5,22 @@ from typing import Annotated
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, JSONValue
+from ..core.models import JSONValue, RequestFields
 from ..core.models import StatusResponse as StatusResponse
+
+
+class MerchantScope(RequestFields, total=False):
+    """允许使用收款商户号的范围.
+
+    Attributes:
+        user: 成员 UserID 列表。
+        partyid: 部门 ID 列表。
+        tagid: 标签 ID 列表。
+    """
+
+    user: list[str]
+    partyid: list[int]
+    tagid: list[int]
 
 
 class GetBillListBody(TypedDict, total=False):
@@ -134,4 +148,4 @@ class SetMchUseScopeBody(TypedDict, total=False):
     """
 
     mch_id: Required[str]
-    allow_use_scope: Required[JSONObject]
+    allow_use_scope: Required[MerchantScope]

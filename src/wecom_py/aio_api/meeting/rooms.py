@@ -45,7 +45,10 @@ class RoomsAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98791
 
         Args:
-            **fields: BookBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、meeting_room_id_list。
+            **fields: BookBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                meeting_room_id_list: 必填。Rooms会议室 ID 列表。
+                subject_visible: 是否显示会议主题。
 
         Returns:
             BookResponse 对象，保留微信返回的业务字段。
@@ -69,10 +72,15 @@ class RoomsAPI(WorkAPI):
 
         仅已配置在会议可调用列表中的自建应用可调用。
 
+        meeting_room_id 和 mra_address 必须且只能提供一项。
+
         https://developer.work.weixin.qq.com/document/path/98804
 
         Args:
-            **fields: CallBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id。
+            **fields: CallBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议 ID，协议字段 meetingid。
+                meeting_room_id: Rooms会议室 ID，与 mra_address 二选一。
+                mra_address: 硬件会议终端地址，与 meeting_room_id 二选一。须含 protocol、dial_string。
 
         Returns:
             CallResponse 对象，保留微信返回的业务字段。
@@ -84,7 +92,9 @@ class RoomsAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/meeting/rooms/call",
-            json=self._checked_body(CallBody, fields),
+            json=self._checked_body(
+                CallBody, fields, one_of=("meeting_room_id", "mra_address")
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(CallResponse),
         )
@@ -94,10 +104,16 @@ class RoomsAPI(WorkAPI):
 
         该接口用于取消呼叫Rooms会议室。
 
+        meeting_room_id 和 mra_address 必须且只能提供一项。
+
         https://developer.work.weixin.qq.com/document/path/98805
 
         Args:
-            **fields: CancelCallBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、invite_id。
+            **fields: CancelCallBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议 ID，协议字段 meetingid。
+                invite_id: 必填。呼叫 ID。
+                meeting_room_id: Rooms会议室 ID，与 mra_address 二选一。
+                mra_address: 硬件会议终端地址，与 meeting_room_id 二选一。须含 protocol、dial_string。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -109,7 +125,9 @@ class RoomsAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/meeting/rooms/cancel_call",
-            json=self._checked_body(CancelCallBody, fields),
+            json=self._checked_body(
+                CancelCallBody, fields, one_of=("meeting_room_id", "mra_address")
+            ),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -121,7 +139,8 @@ class RoomsAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98802
 
         Args:
-            **fields: GetConfigBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_room_id。
+            **fields: GetConfigBody 定义的关键字参数。
+                meeting_room_id: 必填。Rooms会议室 ID。
 
         Returns:
             GetConfigResponse 对象，保留微信返回的业务字段。
@@ -147,7 +166,8 @@ class RoomsAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98793
 
         Args:
-            **fields: GetInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_room_id。
+            **fields: GetInfoBody 定义的关键字参数。
+                meeting_room_id: 必填。Rooms会议室 ID。
 
         Returns:
             GetInfoResponse 对象，保留微信返回的业务字段。
@@ -172,7 +192,7 @@ class RoomsAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98809
 
         Args:
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             GetInventoryResponse 对象，保留微信返回的业务字段。
@@ -195,10 +215,15 @@ class RoomsAPI(WorkAPI):
 
         该接口用于获取Rooms会议室应答状态。
 
+        meeting_room_id 和 mra_address 必须且只能提供一项。
+
         https://developer.work.weixin.qq.com/document/path/98806
 
         Args:
-            **fields: GetResponseStatusBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id。
+            **fields: GetResponseStatusBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议 ID，协议字段 meetingid。
+                meeting_room_id: Rooms会议室 ID，与 mra_address 二选一。
+                mra_address: 硬件会议终端地址，与 meeting_room_id 二选一。须含 protocol、dial_string。
 
         Returns:
             GetResponseStatusResponse 对象，保留微信返回的业务字段。
@@ -210,7 +235,9 @@ class RoomsAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/meeting/rooms/get_response_status",
-            json=self._checked_body(GetResponseStatusBody, fields),
+            json=self._checked_body(
+                GetResponseStatusBody, fields, one_of=("meeting_room_id", "mra_address")
+            ),
             result_processor=response_parser(GetResponseStatusResponse),
         )
 
@@ -224,7 +251,10 @@ class RoomsAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98795
 
         Args:
-            **fields: ListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_room_name: Rooms会议室名称（支持模糊匹配查找）。
+                cursor: 分页查询用，将上一个请求返回的next_cursor字段传入。第一次查询时可不传值。
+                limit: 分页大小，从1开始，最大50，默认20。
 
         Returns:
             ListResponse 对象，保留微信返回的业务字段。
@@ -253,7 +283,10 @@ class RoomsAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98799
 
         Args:
-            **fields: ListControllersBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListControllersBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                controller_name: 需要获取的控制器名称（支持模糊匹配查找）。
+                cursor: 分页查询用，将上一个请求返回的next_cursor字段传入。第一次查询时可不传值。
+                limit: 分页大小，从1开始，最大50，默认20。
 
         Returns:
             ListControllersResponse 对象，保留微信返回的业务字段。
@@ -282,7 +315,10 @@ class RoomsAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98798
 
         Args:
-            **fields: ListDevicesBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListDevicesBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_room_name: Rooms会议室名称（支持模糊匹配查找）。
+                cursor: 分页查询用，将上一个请求返回的next_cursor字段传入。第一次查询时可不传值。
+                limit: 分页大小，从1开始，最大50，默认20。
 
         Returns:
             ListDevicesResponse 对象，保留微信返回的业务字段。
@@ -308,10 +344,18 @@ class RoomsAPI(WorkAPI):
 
         仅已配置在会议可调用列表中的自建应用可调用。
 
+        meeting_room_id 和 rooms_id 必须且只能提供一项。
+
         https://developer.work.weixin.qq.com/document/path/98796
 
         Args:
-            **fields: ListMeetingsBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListMeetingsBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_room_id: Rooms会议室 ID，与rooms_id二者填其一。
+                rooms_id: rooms 设备 rooms_id。与meeting_room_id二者填其一。
+                start_time: Unix 时间戳。查询起始时间，时间区间不超过90天。
+                end_time: Unix 时间戳。查询结束时间，时间区间不超过90天。
+                cursor: 分页查询用，将上一个请求返回的next_cursor字段传入。第一次查询时可不传值。
+                limit: 分页大小，默认20条，最大20条。
 
         Returns:
             ListMeetingsResponse 对象，保留微信返回的业务字段。
@@ -323,7 +367,9 @@ class RoomsAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/meeting/rooms/list_meetings",
-            json=wire_body(ListMeetingsBody, fields),
+            json=wire_body(
+                ListMeetingsBody, fields, one_of=("meeting_room_id", "rooms_id")
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(ListMeetingsResponse),
         )
@@ -338,7 +384,9 @@ class RoomsAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98792
 
         Args:
-            **fields: ReleaseBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、meeting_room_id_list。
+            **fields: ReleaseBody 定义的关键字参数。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                meeting_room_id_list: 必填。Rooms会议室 ID 列表。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

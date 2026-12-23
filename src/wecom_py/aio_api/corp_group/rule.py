@@ -29,7 +29,9 @@ class RuleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95634
 
         Args:
-            **fields: AddRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chain_id、rule_info。
+            **fields: AddRuleBody 定义的关键字参数。
+                chain_id: 必填。上下游id。
+                rule_info: 必填。上下游关系规则的详情。可传 owner_corp_range、member_corp_range。
 
         Returns:
             AddRuleResponse 对象，保留微信返回的业务字段。
@@ -53,7 +55,9 @@ class RuleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95632
 
         Args:
-            **fields: DeleteRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chain_id、rule_id。
+            **fields: DeleteRuleBody 定义的关键字参数。
+                chain_id: 必填。上下游id。
+                rule_id: 必填。上下游规则id。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -79,7 +83,9 @@ class RuleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95633
 
         Args:
-            **fields: GetRuleInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chain_id、rule_id。
+            **fields: GetRuleInfoBody 定义的关键字参数。
+                chain_id: 必填。上下游id。
+                rule_id: 必填。上下游规则id。
 
         Returns:
             GetRuleInfoResponse 对象，保留微信返回的业务字段。
@@ -103,7 +109,8 @@ class RuleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95631
 
         Args:
-            **fields: ListIdsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chain_id。
+            **fields: ListIdsBody 定义的关键字参数。
+                chain_id: 必填。上下游id。
 
         Returns:
             ListIdsResponse 对象，保留微信返回的业务字段。
@@ -127,7 +134,10 @@ class RuleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95635
 
         Args:
-            **fields: ModifyRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chain_id、rule_id、rule_info。
+            **fields: ModifyRuleBody 定义的关键字参数。
+                chain_id: 必填。上下游id。
+                rule_id: 必填。上下游规则id。
+                rule_info: 必填。上下游关系规则的详情。可传 owner_corp_range、member_corp_range。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

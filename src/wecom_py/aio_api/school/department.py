@@ -29,7 +29,16 @@ class DepartmentAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92340
 
         Args:
-            **fields: CreateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 parent_id、type。
+            **fields: CreateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                parent_id: 必填。父部门id，32位整型，协议字段 parentid。
+                type: 必填。部门类型，32位整型，1表示班级，2表示年级，3表示学段，4表示校区。
+                name: 部门名称。长度限制为1~32个字符，字符不能包括-:*?"<>/，*，当设置了入学年份和标准年级时，该参数将被忽略。
+                id: 部门id，32位整型，指定时必须大于1。若不填该参数，将自动生成id。
+                register_year: 入学年份，32位整型，格式为YYYY，输入范围为1970～2100，仅当部门类型为年级（2）时生效，
+                    如果在创建标准年级时不填此参数，则由系统自动计算出入学年份。
+                standard_grade: 标准年级，32位整型，仅当部门类型为年级（2）时生效。
+                order: 在父部门中的次序值。order值大的排序靠前。有效的值范围是[0, 2^32)。
+                department_admins: 部门管理员列表。每项可传 op、userid、type 等。
 
         Returns:
             CreateResponse 对象，保留微信返回的业务字段。
@@ -104,7 +113,15 @@ class DepartmentAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92341
 
         Args:
-            **fields: UpdateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 id。
+            **fields: UpdateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                id: 必填。部门id，32位整型，必须大于0。
+                name: 部门名称，如果部门为标准年级则忽略该字段。长度限制为1~32个字符，字符不能包括-:*?"<>/，*。
+                parent_id: 父部门id，32位整型，协议字段 parentid。
+                register_year: 入学年份，32位整型，格式为YYYY，输入范围为1970～2100，仅当部门类型为年级（2）时生效。
+                standard_grade: 标准年级，32位整型，仅当部门类型为年级（2）时生效。
+                order: 在父部门中的次序值。order值大的排序靠前。有效的值范围是[0, 2^32)。
+                new_id: 修改为新的id。
+                department_admins: 部门管理员列表。每项可传 op、userid、type 等。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

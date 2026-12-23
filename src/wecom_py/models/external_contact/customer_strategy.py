@@ -3,8 +3,59 @@
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+from .content import StrategyMember
+
+
+class CustomerPrivileges(RequestFields, total=False):
+    """客户联系管理规则中的权限开关.
+
+    Attributes:
+        view_customer_list: 查看客户列表。
+        view_customer_data: 查看客户数据。
+        view_room_list: 查看客户群列表。
+        contact_me: 配置联系我。
+        join_room: 配置入群方式。
+        share_customer: 共享客户。
+        oper_resign_customer: 分配离职成员客户。
+        oper_resign_group: 分配离职成员客户群。
+        send_customer_msg: 群发客户消息。
+        edit_welcome_msg: 编辑欢迎语。
+        view_behavior_data: 查看行为统计。
+        view_room_data: 查看群聊统计。
+        send_group_msg: 群发客户群消息。
+        room_deduplication: 客户群去重。
+        rapid_reply: 管理快捷回复。
+        onjob_customer_transfer: 转接在职成员客户。
+        edit_anti_spam_rule: 编辑防骚扰规则。
+        export_customer_list: 导出客户列表。
+        export_customer_data: 导出客户数据。
+        export_customer_group_list: 导出客户群列表。
+        manage_customer_tag: 管理客户标签。
+    """
+
+    view_customer_list: bool
+    view_customer_data: bool
+    view_room_list: bool
+    contact_me: bool
+    join_room: bool
+    share_customer: bool
+    oper_resign_customer: bool
+    oper_resign_group: bool
+    send_customer_msg: bool
+    edit_welcome_msg: bool
+    view_behavior_data: bool
+    view_room_data: bool
+    send_group_msg: bool
+    room_deduplication: bool
+    rapid_reply: bool
+    onjob_customer_transfer: bool
+    edit_anti_spam_rule: bool
+    export_customer_list: bool
+    export_customer_data: bool
+    export_customer_group_list: bool
+    manage_customer_tag: bool
 
 
 class CreateBody(TypedDict, total=False):
@@ -14,15 +65,15 @@ class CreateBody(TypedDict, total=False):
         parent_id: 父规则组id， 如果当前规则组没父规则组，则为0。
         strategy_name: 规则组名称，必填。
         admin_list: 规则组管理员userid列表，必填。
-        privilege: 权限配置，如果为空则不对权限做编辑，如果有则**覆盖旧的权限配置**。
+        privilege: 权限配置，如果为空则不对权限做编辑，如果有则覆盖旧的权限配置。
         range: 业务规则适用的成员或部门范围。
     """
 
     parent_id: int
     strategy_name: Required[str]
     admin_list: Required[list[str]]
-    privilege: JSONObject
-    range: list[JSONObject]
+    privilege: CustomerPrivileges
+    range: list[StrategyMember]
 
 
 class CreateResponse(StatusResponse):
@@ -52,7 +103,7 @@ class EditBody(TypedDict, total=False):
         strategy_id: 规则组id，必填。
         strategy_name: 规则组名称。
         admin_list: 规则组管理员userid列表。
-        privilege: 权限配置，如果为空则不对权限做编辑，如果有则**覆盖旧的权限配置**。
+        privilege: 权限配置，如果为空则不对权限做编辑，如果有则覆盖旧的权限配置。
         range_add: 新纳入规则的对象。
         range_del: 从规则范围中移除的对象。
     """
@@ -60,9 +111,9 @@ class EditBody(TypedDict, total=False):
     strategy_id: Required[int]
     strategy_name: str
     admin_list: list[str]
-    privilege: JSONObject
-    range_add: list[JSONObject]
-    range_del: list[JSONObject]
+    privilege: CustomerPrivileges
+    range_add: list[StrategyMember]
+    range_del: list[StrategyMember]
 
 
 class GetBody(TypedDict, total=False):

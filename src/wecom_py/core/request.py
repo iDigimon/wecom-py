@@ -6,9 +6,11 @@ from io import TextIOBase
 from typing import (
     Annotated,
     Any,
+    Awaitable,
     BinaryIO,
     Callable,
     TypeVar,
+    cast,
 )
 
 from pydantic import ConfigDict, PlainValidator, validate_call
@@ -82,9 +84,9 @@ def renamed_keywords(
                 Returns:
                     通过校验和结果处理后的业务数据。
                 """
-                return await call(*args, **kwargs)
+                return await cast(Awaitable[Any], call(*args, **kwargs))
 
-            return async_call
+            return cast(Callable[_Params, _Return], async_call)
         return call
 
     return decorate

@@ -35,7 +35,16 @@ class PublicMailAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95511
 
         Args:
-            **fields: CreateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 email、name。
+            **fields: CreateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                email: 必填。公共邮箱地址。
+                name: 必填。公共邮箱名称，不多于64个字符或32个汉字，不得与其他公共邮箱重名。
+                user_id_list: 有权限使用公共邮箱的成员列表。
+                    userid_list、department_list、taglist不能同时为空，协议字段 userid_list。可传 list。
+                department_list: 有权限使用公共邮箱的列表。可传 list。
+                tag_list: 有权限使用公共邮箱的列表。可传 list。
+                create_auth_code: 是否创建客户端专用密码，0表示否，1表示是，默认0。
+                    客户端专用密码只会显示一次，请在客户端中输入该密码进行验证，每次生成的密码皆可使用，请勿告诉他人。
+                auth_code_info: 公共邮箱授权码配置。可传 remark。
 
         Returns:
             CreateResponse 对象，保留微信返回的业务字段。
@@ -59,7 +68,8 @@ class PublicMailAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98001
 
         Args:
-            **fields: DeleteBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 id。
+            **fields: DeleteBody 定义的关键字参数。
+                id: 必填。公共邮箱ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -85,7 +95,9 @@ class PublicMailAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/100184
 
         Args:
-            **fields: DeleteAuthCodeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 id、auth_code_id。
+            **fields: DeleteAuthCodeBody 定义的关键字参数。
+                id: 必填。公共邮箱ID。
+                auth_code_id: 必填。客户端专用密码ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -109,7 +121,8 @@ class PublicMailAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98002
 
         Args:
-            **fields: GetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 id_list。
+            **fields: GetBody 定义的关键字参数。
+                id_list: 必填。公共邮箱ID列表。
 
         Returns:
             GetResponse 对象，保留微信返回的业务字段。
@@ -135,7 +148,8 @@ class PublicMailAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/100183
 
         Args:
-            **fields: GetAuthCodeListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 id。
+            **fields: GetAuthCodeListBody 定义的关键字参数。
+                id: 必填。公共邮箱ID。
 
         Returns:
             GetAuthCodeListResponse 对象，保留微信返回的业务字段。
@@ -186,7 +200,18 @@ class PublicMailAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98000
 
         Args:
-            **fields: UpdateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 id。
+            **fields: UpdateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                id: 必填。公共邮箱ID。
+                name: 公共邮箱名称，不多于64个字符或32个汉字，不得与其他公共邮箱重名。
+                user_id_list: 有权限使用公共邮箱的成员列表，不传则不变，传空为清空。
+                    userid_list、department_list、tag_list不能同时为空（使用成员不允许全部清空），
+                    协议字段 userid_list。可传 list。
+                department_list: 有权限使用公共邮箱的部门列表，不传则不变，传空为清空。可传 list。
+                tag_list: 有权限使用公共邮箱的标签列表，不传则不变，传空为清空。可传 list。
+                alias_list: 邮箱别名。长度6~64个字节，且为有效的企业邮箱格式。企业内必须唯一，最多可设置5个别名。更新时为覆盖式更新。
+                    传空结构或传空数组会清空当前邮箱别名。可传 list。
+                create_auth_code: 是否为公共邮箱创建授权码。
+                auth_code_info: 公共邮箱授权码配置。可传 remark。
 
         Returns:
             UpdateResponse 对象，保留微信返回的业务字段。

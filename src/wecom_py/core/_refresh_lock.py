@@ -44,6 +44,7 @@ class RefreshLock:
         """
         with self._guard:
             owner, self._owner = self._owner, None
+        assert owner is not None
         owner.set_result(None)
 
     async def __aexit__(self, *args):

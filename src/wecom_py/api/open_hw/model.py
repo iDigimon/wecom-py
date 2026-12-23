@@ -23,7 +23,8 @@ class ModelAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95980
 
         Args:
-            **fields: RegisterSnBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 device_sn。
+            **fields: RegisterSnBody 定义的关键字参数。
+                device_sn: 必填。设备SN（全局唯一）。
 
         Returns:
             RegisterSnResponse 对象，保留微信返回的业务字段。
@@ -48,7 +49,8 @@ class ModelAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95981
 
         Args:
-            **fields: UnregisterSnBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 device_sn。
+            **fields: UnregisterSnBody 定义的关键字参数。
+                device_sn: 必填。设备SN。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

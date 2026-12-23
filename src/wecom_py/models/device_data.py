@@ -1,12 +1,36 @@
 """企业微信 device_data 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, JSONValue
+from ..core.models import IntOption, JSONValue, RequestFields
 from ..core.models import StatusResponse as StatusResponse
+
+
+class AccessUser(RequestFields, total=False):
+    """门禁规则中的用户.
+
+    Attributes:
+        open_userid: 设备用户标识。
+        user_type: 用户类型。
+    """
+
+    open_userid: str
+    user_type: int
+
+
+class AccessRule(RequestFields, total=False):
+    """门禁通行权限.
+
+    Attributes:
+        rule_list: 规则标识列表。
+        effect_open_userid_list: 规则生效的用户。
+    """
+
+    rule_list: list[str]
+    effect_open_userid_list: list[AccessUser]
 
 
 class AddAccessControlRuleBody(TypedDict, total=False):
@@ -21,8 +45,8 @@ class AddAccessControlRuleBody(TypedDict, total=False):
 
     device_sn_list: Required[list[str]]
     rule_name: Required[str]
-    pass_rule: JSONObject
-    remote_pass_rule: JSONObject
+    pass_rule: AccessRule
+    remote_pass_rule: AccessRule
 
 
 class AddAccessControlRuleResponse(StatusResponse):
@@ -57,19 +81,19 @@ class GetAccessControlDataBody(TypedDict, total=False):
     Attributes:
         user_type: 成员类型，0-企业成员，2-学生，必填。
         begin_time: 表示设备上传记录的开始时间戳，必填。
-        end_time: 表示设备上传记录的结束时间戳，**时间跨度不超过一个月**，必填。
+        end_time: 表示设备上传记录的结束时间戳，时间跨度不超过一个月，必填。
         data_filter_type: 门禁通行数据筛选条件，1-按设备sn进行筛选，该条件下device_sn_list必填；2-按成员openuserid进行筛选，该条件下open_userid_list必填，必填。
         device_sn_list: 门禁设备SN列表，最多传入100个。
         open_user_id_list: 成员openuserid列表，最多传入100个，须在应用可见范围，否则忽略，协议字段 open_userid_list。
         cursor: 分页查询游标，上一次调用时返回的next_cursor，初次调用可以不填。调用方需保证cursor的正确性。
-        limit: 分页查询限制，**最多可返回limit条数据**，不填默认200，最多500。
+        limit: 分页查询限制，最多可返回limit条数据，不填默认200，最多500。
         agent_id: 企业应用标识，协议字段 agentid。
     """
 
-    user_type: Required[int]
+    user_type: Required[IntOption[Literal[0, 2]]]
     begin_time: Required[int]
     end_time: Required[int]
-    data_filter_type: Required[int]
+    data_filter_type: Required[IntOption[Literal[1, 2]]]
     device_sn_list: list[str]
     open_user_id_list: Annotated[list[str], Field(alias="open_userid_list")]
     cursor: str
@@ -144,18 +168,18 @@ class GetCheckInDataBody(TypedDict, total=False):
     Attributes:
         user_type: 成员类型，0-企业成员，2-学生，必填。
         begin_time: 表示设备上传记录的开始时间戳，必填。
-        end_time: 表示设备上传记录的结束时间戳，**时间跨度不超过一个月**，必填。
+        end_time: 表示设备上传记录的结束时间戳，时间跨度不超过一个月，必填。
         data_filter_type: 打卡数据筛选方式，1 按设备，2 按成员，必填。
         device_sn_list: 打卡设备SN列表，最多传入100个。
         cursor: 分页查询游标，上一次调用时返回的next_cursor，初次调用可以不填。调用方需保证cursor的正确性。
-        limit: 分页查询限制，**最多可返回limit条数据**，不填默认200，最多500。
+        limit: 分页查询限制，最多可返回limit条数据，不填默认200，最多500。
         agent_id: 企业应用标识，协议字段 agentid。
     """
 
-    user_type: Required[int]
+    user_type: Required[IntOption[Literal[0, 2]]]
     begin_time: Required[int]
     end_time: Required[int]
-    data_filter_type: Required[int]
+    data_filter_type: Required[IntOption[Literal[1, 2]]]
     device_sn_list: list[str]
     cursor: str
     limit: int
@@ -183,19 +207,19 @@ class GetTemperatureDataBody(TypedDict, total=False):
     Attributes:
         user_type: 成员类型，0-企业成员，2-学生，必填。
         begin_time: 表示设备上传记录的开始时间戳，必填。
-        end_time: 表示设备上传记录的结束时间戳，**时间跨度不超过一个月**，必填。
+        end_time: 表示设备上传记录的结束时间戳，时间跨度不超过一个月，必填。
         data_filter_type: 温度检测数据筛选条件，1-按设备sn进行筛选，该条件下device_sn_list必填；2-按成员openuserid进行筛选，该条件下open_userid_list必填，必填。
         device_sn_list: 温度检测设备SN列表，最多传入100个。
         open_user_id_list: 成员openuserid列表，最多传入100个，须在应用可见范围，否则忽略，协议字段 open_userid_list。
         cursor: 分页查询游标，上一次调用时返回的next_cursor，初次调用可以不填。调用方需保证cursor的正确性。
-        limit: 分页查询限制，**最多可返回limit条数据**，不填默认200，最多500。
+        limit: 分页查询限制，最多可返回limit条数据，不填默认200，最多500。
         agent_id: 企业应用标识，协议字段 agentid。
     """
 
-    user_type: Required[int]
+    user_type: Required[IntOption[Literal[0, 2]]]
     begin_time: Required[int]
     end_time: Required[int]
-    data_filter_type: Required[int]
+    data_filter_type: Required[IntOption[Literal[1, 2]]]
     device_sn_list: list[str]
     open_user_id_list: Annotated[list[str], Field(alias="open_userid_list")]
     cursor: str
@@ -232,8 +256,8 @@ class ModAccessControlRuleBody(TypedDict, total=False):
     rule_id: Required[str]
     device_sn_list: Required[list[str]]
     rule_name: Required[str]
-    pass_rule: JSONObject
-    remote_pass_rule: JSONObject
+    pass_rule: AccessRule
+    remote_pass_rule: AccessRule
 
 
 class ModAccessControlRuleResponse(StatusResponse):

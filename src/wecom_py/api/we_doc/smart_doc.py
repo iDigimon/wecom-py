@@ -49,7 +49,10 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101623
 
         Args:
-            **fields: AddBlocksBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、page_id、blocks。
+            **fields: AddBlocksBody 定义的关键字参数。
+                doc_id: 必填。智能文档的文档 id，可通过 接口创建，协议字段 docid。
+                page_id: 必填。页面的id。
+                blocks: 必填。需要添加的 Block 列表。每项可传 id、type、title 等。
 
         Returns:
             AddBlocksResponse 对象，保留微信返回的业务字段。
@@ -73,7 +76,9 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101620
 
         Args:
-            **fields: AddPageBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、info。
+            **fields: AddPageBody 定义的关键字参数。
+                doc_id: 必填。智能文档的文档 id，可通过 接口创建，协议字段 docid。
+                info: 必填。需要添加的页面信息。可传 page_id、title、parent_id 等。
 
         Returns:
             AddPageResponse 对象，保留微信返回的业务字段。
@@ -99,7 +104,9 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101629
 
         Args:
-            **fields: AddSmartSheetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、info。
+            **fields: AddSmartSheetBody 定义的关键字参数。
+                doc_id: 必填。智能文档的文档 id，协议字段 docid。
+                info: 必填。数据表信息。可传 block_id、title、after_id。
 
         Returns:
             AddSmartSheetResponse 对象，保留微信返回的业务字段。
@@ -123,7 +130,8 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101617
 
         Args:
-            **fields: CancelPublishBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: CancelPublishBody 定义的关键字参数。
+                doc_id: 必填。智能文档的文档 id，协议字段 docid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -147,7 +155,10 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101625
 
         Args:
-            **fields: DeleteBlocksBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、page_id、ids。
+            **fields: DeleteBlocksBody 定义的关键字参数。
+                doc_id: 必填。智能文档的文档 id，协议字段 docid。
+                page_id: 必填。页面的id。
+                ids: 必填。需要删除的 Block ID 列表。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -171,7 +182,9 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101622
 
         Args:
-            **fields: DeletePageBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、page_id。
+            **fields: DeletePageBody 定义的关键字参数。
+                doc_id: 必填。智能文档的文档 id，协议字段 docid。
+                page_id: 必填。要删除的页面 ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -197,7 +210,9 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101630
 
         Args:
-            **fields: DeleteSmartSheetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、block_id。
+            **fields: DeleteSmartSheetBody 定义的关键字参数。
+                doc_id: 必填。智能文档的文档 id，协议字段 docid。
+                block_id: 必填。要删除的数据表 Block ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -221,7 +236,11 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101627
 
         Args:
-            **fields: ExportTaskBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、content_type。
+            **fields: ExportTaskBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。智能文档的文档 id，协议字段 docid。
+                content_type: 必填。期望返回的内容格式类型：`1`-Markdown 格式（目前仅支持此格式）。
+                url: 目标资源地址。
+                page_id: 指定要导出的 Page ID。若提供，则仅导出该 Page 及其所有子 Block 的内容；若不提供，则导出整个文档。
 
         Returns:
             ExportTaskResponse 对象，保留微信返回的业务字段。
@@ -247,7 +266,12 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101626
 
         Args:
-            **fields: GetBlockListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、page_id。
+            **fields: GetBlockListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。智能文档的文档 id，协议字段 docid。
+                page_id: 必填。页面的 id。
+                ids: 需要获取的 Block ID 列表。
+                start: 分批起始点，最小为0。
+                limit: 分批大小，最大为200，默认为200。
 
         Returns:
             GetBlockListResponse 对象，保留微信返回的业务字段。
@@ -273,7 +297,8 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101627
 
         Args:
-            **fields: GetExportResultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 task_id。
+            **fields: GetExportResultBody 定义的关键字参数。
+                task_id: 必填。异步任务 ID，用于调用 接口轮询任务状态与结果。
 
         Returns:
             GetExportResultResponse 对象，保留微信返回的业务字段。
@@ -299,7 +324,8 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101619
 
         Args:
-            **fields: GetPageHierarchyBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: GetPageHierarchyBody 定义的关键字参数。
+                doc_id: 必填。智能文档的文档 id，可通过 接口创建，协议字段 docid。
 
         Returns:
             GetPageHierarchyResponse 对象，保留微信返回的业务字段。
@@ -325,7 +351,8 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101628
 
         Args:
-            **fields: GetSmartSheetInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: GetSmartSheetInfoBody 定义的关键字参数。
+                doc_id: 必填。智能文档的文档 id，可通过 接口创建，协议字段 docid。
 
         Returns:
             GetSmartSheetInfoResponse 对象，保留微信返回的业务字段。
@@ -349,7 +376,10 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101616
 
         Args:
-            **fields: PublishBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: PublishBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。智能文档的文档 id，可通过 接口创建，协议字段 docid。
+                publish_range: 发布可见范围。1：企业内可见；3：企业内外可见；4：指定成员可见。不传时默认为1（企业内可见）。
+                auth_list: 指定可见成员列表，`publish_range`为4时必填。每项须含 type。
 
         Returns:
             PublishResponse 对象，保留微信返回的业务字段。
@@ -373,7 +403,10 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101618
 
         Args:
-            **fields: PublishSettingBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: PublishSettingBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。智能文档的文档 id，协议字段 docid。
+                publish_range: 发布可见范围。1：企业内可见；3：企业内外可见；4：指定成员可见。
+                auth_list: 指定可见成员列表，`publish_range`为4时必填。每项须含 type。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -397,7 +430,10 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101624
 
         Args:
-            **fields: UpdateBlocksBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、page_id、blocks。
+            **fields: UpdateBlocksBody 定义的关键字参数。
+                doc_id: 必填。智能文档的文档 id，协议字段 docid。
+                page_id: 必填。页面的id。
+                blocks: 必填。需要更新的 Block 列表。每项可传 id、type、title 等。
 
         Returns:
             UpdateBlocksResponse 对象，保留微信返回的业务字段。
@@ -421,7 +457,9 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101621
 
         Args:
-            **fields: UpdatePageBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、info。
+            **fields: UpdatePageBody 定义的关键字参数。
+                doc_id: 必填。智能文档的文档 id，协议字段 docid。
+                info: 必填。需要更新的页面信息。可传 page_id、title、parent_id 等。
 
         Returns:
             UpdatePageResponse 对象，保留微信返回的业务字段。
@@ -447,7 +485,9 @@ class SmartDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101631
 
         Args:
-            **fields: UpdateSmartSheetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、info。
+            **fields: UpdateSmartSheetBody 定义的关键字参数。
+                doc_id: 必填。智能文档的文档 id，协议字段 docid。
+                info: 必填。数据表信息。可传 block_id、title、after_id。
 
         Returns:
             UpdateSmartSheetResponse 对象，保留微信返回的业务字段。

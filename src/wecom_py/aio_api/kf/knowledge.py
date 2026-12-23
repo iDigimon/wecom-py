@@ -33,7 +33,8 @@ class KnowledgeAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95971
 
         Args:
-            **fields: AddGroupBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 name。
+            **fields: AddGroupBody 定义的关键字参数。
+                name: 必填。分组名。不超过12个字。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -57,7 +58,11 @@ class KnowledgeAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95972
 
         Args:
-            **fields: AddIntentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 group_id、question、answers。
+            **fields: AddIntentBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                group_id: 必填。分组ID。
+                question: 必填。主问题。须含 text。
+                answers: 必填。回答列表。目前仅支持1个。每项可传 text、attachments。
+                similar_questions: 相似问题。可传 items。
 
         Returns:
             AddIntentResponse 对象，保留微信返回的业务字段。
@@ -81,7 +86,8 @@ class KnowledgeAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95971
 
         Args:
-            **fields: DelGroupBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 group_id。
+            **fields: DelGroupBody 定义的关键字参数。
+                group_id: 必填。分组ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -105,7 +111,8 @@ class KnowledgeAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95972
 
         Args:
-            **fields: DelIntentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 intent_id。
+            **fields: DelIntentBody 定义的关键字参数。
+                intent_id: 必填。问答ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -129,7 +136,10 @@ class KnowledgeAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95971
 
         Args:
-            **fields: ListGroupBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListGroupBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                cursor: 上一次调用时返回的`next_cursor`，第一次拉取可以不填。
+                limit: 每次拉取的数据量，默认值500，最大值为1000。
+                group_id: 分组ID。
 
         Returns:
             ListGroupResponse 对象，保留微信返回的业务字段。
@@ -153,7 +163,11 @@ class KnowledgeAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95972
 
         Args:
-            **fields: ListIntentBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListIntentBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                cursor: 上一次调用时返回的`next_cursor`，第一次拉取可以不填。
+                limit: 每次拉取的数据量，默认值500，最大值为1000。
+                group_id: 分组ID。
+                intent_id: 问答ID。
 
         Returns:
             ListIntentResponse 对象，保留微信返回的业务字段。
@@ -177,7 +191,9 @@ class KnowledgeAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95971
 
         Args:
-            **fields: ModGroupBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 group_id、name。
+            **fields: ModGroupBody 定义的关键字参数。
+                group_id: 必填。分组ID。
+                name: 必填。分组名。不超过12个字。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -201,7 +217,11 @@ class KnowledgeAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95972
 
         Args:
-            **fields: ModIntentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 intent_id。
+            **fields: ModIntentBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                intent_id: 必填。问答ID。
+                question: 主问题。须含 text。
+                similar_questions: 相似问题。可传 items。
+                answers: 回答列表。目前仅支持1个。每项可传 text、attachments。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

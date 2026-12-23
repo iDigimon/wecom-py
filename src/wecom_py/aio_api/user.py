@@ -83,7 +83,7 @@ class UserAPI(WorkAPI):
 
         Args:
             user_id_list: 要从企业通讯录中删除的成员 UserID 列表。
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -111,7 +111,10 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94514
 
         Args:
-            **fields: CheckMemberAuthBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: CheckMemberAuthBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                open_user_id: 企业成员的open_userid。
+                    全局唯一，对于同一个服务商不同的应用open_userid是相同的；同一用户，对于不同服务商open_userid是不同的，
+                    协议字段 open_userid。
 
         Returns:
             CheckMemberAuthResponse 对象，保留微信返回的业务字段。
@@ -139,7 +142,7 @@ class UserAPI(WorkAPI):
 
         Args:
             user_id: 企业通讯录中的成员 UserID。
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             ConvertToOpenIdResponse 对象，保留微信返回的业务字段。
@@ -169,7 +172,7 @@ class UserAPI(WorkAPI):
 
         Args:
             open_id: 要转换为企业成员 UserID 的 OpenID。
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             ConvertToUserIdResponse 对象，保留微信返回的业务字段。
@@ -195,12 +198,39 @@ class UserAPI(WorkAPI):
 
         该接口用于创建成员。
 
+        mobile 和 email 至少提供一项。
+
         https://developer.work.weixin.qq.com/document/path/90195
 
         Args:
             user_id: 企业通讯录中的成员 UserID。
             name: 成员姓名。
-            **fields: CreateBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: CreateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                alias: 成员别名。长度1~64个utf8字符。
+                mobile: 企业内唯一的手机号。与 email 至少提供一项，境外号码须带国际区号。
+                department: 成员所属部门id列表，不超过100个。
+                    当不填写department或id为0时，成员会放在其他（待设置部门）下，当填写的部门不存在时，会在其他（待设置部门）下新建对应部门。
+                order: 部门内的排序值，默认为0，成员次序以创建时间从小到大排列。个数必须和参数department的个数一致，数值越大排序越前面。
+                    有效的值范围是[0, 2^32)。
+                position: 职务信息。长度为0~128个字符。
+                gender: 性别。1表示男性，2表示女性。
+                email: 企业内唯一的有效邮箱地址，6 至 64 字节，与 mobile 至少提供一项。
+                biz_mail: 如果企业已开通腾讯企业邮（企业微信邮箱），设置该值可创建企业邮箱账号。长度6~64个字节，且为有效的企业邮箱格式。
+                    企业内必须唯一。未填写则系统会为用户生成默认企业邮箱（由系统生成的邮箱可修改一次）。
+                is_leader_in_dept: 个数必须和参数department的个数一致，表示在所在的部门内是否为部门负责人。
+                    1表示为部门负责人，0表示非部门负责人。审批应用可用此标识确定上级审批人。
+                direct_leader: 直属上级UserID，设置范围为企业内成员，可以设置最多1个上级。
+                enable: 启用/禁用成员。1表示启用成员，0表示禁用成员。
+                avatar_media_id: 成员头像的mediaid，通过接口上传图片获得的mediaid，协议字段 avatar_mediaid。
+                telephone: 座机。32字节以内，由纯数字、“-”、“+”或“,”组成。
+                address: 地址。长度最大128个字符。
+                main_department: 成员主部门的 ID。
+                ext_attr: 后台已配置的扩展属性，协议字段 extattr。须含 attrs。
+                to_invite: 是否邀请该成员使用企业微信（将通过微信服务通知或短信或邮件下发邀请，每天自动下发一次，最多持续3个工作日），
+                    默认值为true。
+                external_position: 对外职务，如果设置了该值，则以此作为对外展示的职务，否则以position来展示。长度12个汉字内。
+                external_profile: 对外展示的公司名称、视频号及自定义属性。
+                    可传 external_corp_name、wechat_channels、external_attr。
 
         Returns:
             CreateResponse 对象，保留微信返回的业务字段。
@@ -213,7 +243,9 @@ class UserAPI(WorkAPI):
             "POST",
             "/cgi-bin/user/create",
             json=self._checked_body(
-                CreateRequestBody, {"user_id": user_id, "name": name, **fields}
+                CreateRequestBody,
+                {"user_id": user_id, "name": name, **fields},
+                any_of=("mobile", "email"),
             ),
             result_processor=response_parser(CreateResponse),
         )
@@ -279,7 +311,9 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95895
 
         Args:
-            **fields: GetUserIdByEmailBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 email。
+            **fields: GetUserIdByEmailBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                email: 必填。用于查找成员的邮箱地址。默认按企业邮箱查询。
+                email_type: 邮箱类型：1-企业邮箱（默认）；2-个人邮箱。
 
         Returns:
             GetUserIdByEmailResponse 对象，保留微信返回的业务字段。
@@ -303,7 +337,8 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95402
 
         Args:
-            **fields: GetUserIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 mobile。
+            **fields: GetUserIdBody 定义的关键字参数。
+                mobile: 必填。用户在企业微信通讯录中的手机号码。长度为5~32个字节。
 
         Returns:
             GetUserIdResponse 对象，保留微信返回的业务字段。
@@ -376,7 +411,9 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96021
 
         Args:
-            **fields: ListIdBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListIdBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用不填。
+                limit: 分页，预期请求的数据量，取值范围 1 ~ 10000。
 
         Returns:
             ListIdResponse 对象，保留微信返回的业务字段。
@@ -402,7 +439,9 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94513
 
         Args:
-            **fields: ListMemberAuthBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListMemberAuthBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                cursor: 上一次调用时返回的next_cursor，第一次拉取可以不填。
+                limit: 每次拉取的数据量，默认值和最大值都为1000。
 
         Returns:
             ListMemberAuthResponse 对象，保留微信返回的业务字段。
@@ -428,7 +467,8 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94894
 
         Args:
-            **fields: ListSelectedTicketUserBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 selected_ticket。
+            **fields: ListSelectedTicketUserBody 定义的关键字参数。
+                selected_ticket: 必填。选人组件返回的临时票据。
 
         Returns:
             ListSelectedTicketUserResponse 对象，保留微信返回的业务字段。
@@ -476,7 +516,9 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99500
 
         Args:
-            **fields: TfaSuccBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id、tfa_code。
+            **fields: TfaSuccBody 定义的关键字参数。
+                user_id: 必填。成员标识，协议字段 userid。
+                tfa_code: 必填。接口返回的tfa_code`tfa_code五分钟内有效且只能使用一次`。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -504,7 +546,34 @@ class UserAPI(WorkAPI):
 
         Args:
             user_id: 企业通讯录中的成员 UserID。
-            **fields: UpdateBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: UpdateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                name: 成员名称。长度为1~64个utf8字符。
+                department: 成员所属部门id列表，不超过100个。
+                order: 部门内的排序值，默认为0。当有传入department时有效。数量必须和department一致，数值越大排序越前面。
+                    有效的值范围是[0, 2^32)。
+                position: 职务信息。长度为0~128个utf8字符。
+                mobile: 手机号码。企业内必须唯一。
+                    若成员已激活企业微信，则需成员自行修改（此情况下该参数被忽略，但不会报错） ，中国大陆手机号码可省略“+86”，
+                    其他国家或地区必须要带上国际码。
+                gender: 性别。1表示男性，2表示女性。
+                email: 邮箱。可填写企业已有的邮箱账号，方便同事获取成员的邮箱账号以发邮件。长度6~64个字节，且为有效的email格式。企业内必须唯一。
+                    境外成员可用此邮箱登录企业微信。
+                biz_mail: 如果企业已开通腾讯企业邮（企业微信邮箱），设置该值可创建企业邮箱账号。长度6~63个字节，且为有效的企业邮箱格式。
+                    企业内必须唯一。未填写则系统会为用户生成默认企业邮箱（由系统生成的邮箱可修改一次）。
+                biz_mail_alias: 企业邮箱别名。长度6~63个字节，且为有效的企业邮箱格式。企业内必须唯一，最多可设置5个别名。
+                    更新时为覆盖式更新。传空结构或传空数组会清空当前企业邮箱别名。可传 item。
+                is_leader_in_dept: 部门负责人字段，个数必须和department一致，表示在所在的部门内是否为负责人。0-否，1-是。
+                direct_leader: 直属上级，可以设置企业范围内成员为直属上级，最多设置1个。
+                enable: 启用/禁用成员。1表示启用成员，0表示禁用成员。
+                avatar_media_id: 成员头像的mediaid，通过接口上传图片获得的mediaid，协议字段 avatar_mediaid。
+                telephone: 座机。由1-32位的纯数字、“-”、“+”或“,”组成。
+                alias: 别名。长度为1-64个utf8字符。
+                address: 地址。长度最大128个字符。
+                main_department: 成员主部门的 ID。
+                ext_attr: 后台已配置的扩展属性，协议字段 extattr。须含 attrs。
+                external_position: 对外职务，如果设置了该值，则以此作为对外展示的职务，否则以position来展示。不超过12个汉字。
+                external_profile: 对外展示的公司名称、视频号及自定义属性。
+                    可传 external_corp_name、wechat_channels、external_attr。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

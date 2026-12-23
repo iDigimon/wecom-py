@@ -1,12 +1,22 @@
 """企业微信 meeting.mra 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject
+from ...core.models import IntOption, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class MraParticipant(RequestFields, total=False):
+    """会议中的硬件终端.
+
+    Attributes:
+        tmp_openid: 必填。终端参会时的临时标识。
+    """
+
+    tmp_openid: Required[str]
 
 
 class HangUpBody(TypedDict, total=False):
@@ -18,7 +28,7 @@ class HangUpBody(TypedDict, total=False):
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    mra: JSONObject
+    mra: MraParticipant
 
 
 class QueryStatusBody(TypedDict, total=False):
@@ -70,15 +80,17 @@ class SetDefaultLayoutBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        default_layout: 当前成员的默认分屏设置：1：等分模式2：全屏模式3：1+N，必填。
-        default_no_video_user: 默认非视频与会者在分屏中显示方式：1：显示2：隐藏，协议字段 default_novideo_user，必填。
+        default_layout: 成员默认分屏布局，1 等分，2 全屏，3 为 1+N，必填。
+        default_no_video_user: 非视频参会者的显示方式，1 显示，2 隐藏，协议字段 default_novideo_user，必填。
         mra: 会议终端的接入信息。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    default_layout: Required[int]
-    default_no_video_user: Required[Annotated[int, Field(alias="default_novideo_user")]]
-    mra: JSONObject
+    default_layout: Required[IntOption[Literal[1, 2, 3]]]
+    default_no_video_user: Required[
+        Annotated[IntOption[Literal[1, 2]], Field(alias="default_novideo_user")]
+    ]
+    mra: MraParticipant
 
 
 class SetRaiseHandBody(TypedDict, total=False):
@@ -86,10 +98,10 @@ class SetRaiseHandBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        raise_hand: MRA 设备举手操作：true：举手false：手放下，必填。
+        raise_hand: 传 True 让 MRA 设备举手，传 False 放下手，必填。
         mra: 会议终端的接入信息。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     raise_hand: Required[bool]
-    mra: JSONObject
+    mra: MraParticipant

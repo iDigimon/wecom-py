@@ -3,8 +3,23 @@
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+from .content import StrategyMember
+
+
+class MomentPrivileges(RequestFields, total=False):
+    """朋友圈管理权限.
+
+    Attributes:
+        view_moment_list: 查看朋友圈列表。
+        send_moment: 发表朋友圈。
+        manage_moment_cover_and_sign: 管理封面及签名。
+    """
+
+    view_moment_list: bool
+    send_moment: bool
+    manage_moment_cover_and_sign: bool
 
 
 class CreateBody(TypedDict, total=False):
@@ -20,7 +35,7 @@ class CreateBody(TypedDict, total=False):
     parent_id: int
     strategy_name: Required[str]
     admin_list: Required[list[str]]
-    range: list[JSONObject]
+    range: list[StrategyMember]
 
 
 class CreateResponse(StatusResponse):
@@ -50,7 +65,7 @@ class EditBody(TypedDict, total=False):
         strategy_id: 规则组id，必填。
         strategy_name: 规则组名称。
         admin_list: 规则组管理员userid列表。
-        privilege: 权限配置，如果为空则不对权限做编辑，如果有则**覆盖旧的权限配置**。
+        privilege: 权限配置，如果为空则不对权限做编辑，如果有则覆盖旧的权限配置。
         range_add: 新纳入规则的对象。
         range_del: 从规则范围中移除的对象。
     """
@@ -58,9 +73,9 @@ class EditBody(TypedDict, total=False):
     strategy_id: Required[int]
     strategy_name: str
     admin_list: list[str]
-    privilege: JSONObject
-    range_add: list[JSONObject]
-    range_del: list[JSONObject]
+    privilege: MomentPrivileges
+    range_add: list[StrategyMember]
+    range_del: list[StrategyMember]
 
 
 class GetBody(TypedDict, total=False):

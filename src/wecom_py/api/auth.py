@@ -27,7 +27,9 @@ class AuthAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99499
 
         Args:
-            **fields: GetTfaInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 code。
+            **fields: GetTfaInfoBody 定义的关键字参数。
+                code: 必填。用户进入二次验证页面时，企业微信颁发的code`每次成员授权带上的code将不一样，code只能使用一次，
+                    5分钟未被使用自动过期`。
 
         Returns:
             GetTfaInfoResponse 对象，保留微信返回的业务字段。
@@ -54,7 +56,8 @@ class AuthAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95833
 
         Args:
-            **fields: GetUserDetailBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_ticket。
+            **fields: GetUserDetailBody 定义的关键字参数。
+                user_ticket: 必填。成员票据。
 
         Returns:
             GetUserDetailResponse 对象，保留微信返回的业务字段。

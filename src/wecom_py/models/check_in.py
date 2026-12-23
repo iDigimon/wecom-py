@@ -1,12 +1,182 @@
 """企业微信 check_in 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, JSONValue
+from ..core.models import IntOption, JSONObject, JSONValue, RequestFields
 from ..core.models import StatusResponse as StatusResponse
+
+
+class ShiftTime(RequestFields, total=False):
+    """一个班次的打卡时间，按当天零时起的秒数填写.
+
+    Attributes:
+        time_id: 时段标识。
+        work_sec: 上班时间。
+        off_work_sec: 下班时间。
+        remind_work_sec: 上班提醒时间。
+        remind_off_work_sec: 下班提醒时间。
+        earliest_work_sec: 最早上班打卡时间。
+        latest_work_sec: 最晚上班打卡时间。
+        earliest_off_work_sec: 最早下班打卡时间。
+        latest_off_work_sec: 最晚下班打卡时间。
+    """
+
+    time_id: int
+    work_sec: int
+    off_work_sec: int
+    remind_work_sec: int
+    remind_off_work_sec: int
+    earliest_work_sec: int
+    latest_work_sec: int
+    earliest_off_work_sec: int
+    latest_off_work_sec: int
+
+
+class Workday(RequestFields, total=False):
+    """工作日设置.
+
+    Attributes:
+        workdays: 生效的星期列表。
+        checkintime: 上下班打卡时段。
+        flex_on_duty_time: 上班弹性时间。
+        flex_off_duty_time: 下班弹性时间。
+    """
+
+    workdays: list[int]
+    checkintime: list[ShiftTime]
+    flex_on_duty_time: int
+    flex_off_duty_time: int
+
+
+class CheckinWifi(RequestFields, total=False):
+    """允许打卡的网络.
+
+    Attributes:
+        wifiname: 无线网络名称。
+        wifimac: 接入点硬件地址。
+    """
+
+    wifiname: str
+    wifimac: str
+
+
+class CheckinLocation(RequestFields, total=False):
+    """允许打卡的地点.
+
+    Attributes:
+        lat: 纬度。
+        lng: 经度。
+        loc_title: 地点名称。
+        loc_detail: 详细地址。
+        distance: 允许打卡的范围，单位为米。
+    """
+
+    lat: int
+    lng: int
+    loc_title: str
+    loc_detail: str
+    distance: int
+
+
+class CheckinRange(RequestFields, total=False):
+    """打卡人员范围.
+
+    Attributes:
+        party_id: 部门标识列表。
+        userid: 成员标识列表。
+        tagid: 标签标识列表。
+    """
+
+    party_id: list[int]
+    userid: list[str]
+    tagid: list[int]
+
+
+class CheckinGroup(RequestFields, total=False):
+    """打卡规则组.
+
+    Attributes:
+        groupid: 修改时使用的规则组标识。
+        grouptype: 规则类型。
+        groupname: 规则名称。
+        checkindate: 工作日及打卡时间。
+        sync_holidays: 同步法定节假日。
+        need_photo: 打卡时是否要求拍照。
+        note_can_use_local_pic: 备注是否可以选取本地图片。
+        wifimac_infos: 打卡网络列表。
+        loc_infos: 打卡地点列表。
+        range: 适用人员。
+        white_users: 豁免成员列表。
+        allow_checkin_offworkday: 非工作日是否允许打卡。
+        allow_apply_offworkday: 非工作日是否允许申请。
+        use_face_detect: 是否启用人脸识别。
+        checkin_method_type: 打卡方式。
+    """
+
+    groupid: int
+    grouptype: int
+    groupname: str
+    checkindate: list[Workday]
+    sync_holidays: bool
+    need_photo: bool
+    note_can_use_local_pic: bool
+    wifimac_infos: list[CheckinWifi]
+    loc_infos: list[CheckinLocation]
+    range: CheckinRange
+    white_users: list[str]
+    allow_checkin_offworkday: bool
+    allow_apply_offworkday: bool
+    use_face_detect: bool
+    checkin_method_type: int
+
+
+class CheckinRecord(RequestFields, total=False):
+    """单次打卡记录.
+
+    Attributes:
+        userid: 必填。打卡成员的 UserID。
+        checkin_time: 必填。打卡时刻的 Unix 时间戳，单位为秒。
+        location_title: 地点名称。
+        location_detail: 详细地址。
+        mediaids: 附件素材标识列表。
+        notes: 打卡备注。
+        device_type: 打卡设备类型。
+        lat: 纬度。
+        lng: 经度。
+        device_detail: 设备详情。
+        wifiname: 无线网络名称。
+        wifimac: 接入点硬件地址。
+    """
+
+    userid: Required[str]
+    checkin_time: Required[int]
+    location_title: str
+    location_detail: str
+    mediaids: list[str]
+    notes: str
+    device_type: int
+    lat: int
+    lng: int
+    device_detail: str
+    wifiname: str
+    wifimac: str
+
+
+class ShiftAssignment(RequestFields, total=False):
+    """单个成员的排班项.
+
+    Attributes:
+        userid: 必填。成员 UserID。
+        day: 必填。月份中的日期。
+        schedule_id: 必填。班次标识。
+    """
+
+    userid: Required[str]
+    day: Required[int]
+    schedule_id: Required[int]
 
 
 class AddCheckInOptionBody(TypedDict, total=False):
@@ -18,7 +188,7 @@ class AddCheckInOptionBody(TypedDict, total=False):
     """
 
     effective_now: bool
-    group: JSONObject
+    group: CheckinGroup
 
 
 class AddCheckInRecordBody(TypedDict, total=False):
@@ -28,7 +198,7 @@ class AddCheckInRecordBody(TypedDict, total=False):
         records: 打卡记录，一批最多200个，必填。
     """
 
-    records: Required[list[JSONObject]]
+    records: Required[list[CheckinRecord]]
 
 
 class AddCheckInUserFaceBody(TypedDict, total=False):
@@ -128,7 +298,7 @@ class GetCheckInDataBody(TypedDict, total=False):
     """
 
     open_check_in_data_type: Required[
-        Annotated[int, Field(alias="opencheckindatatype")]
+        Annotated[IntOption[Literal[1, 2, 3]], Field(alias="opencheckindatatype")]
     ]
     start_time: Required[Annotated[int, Field(alias="starttime")]]
     end_time: Required[Annotated[int, Field(alias="endtime")]]
@@ -231,7 +401,7 @@ class SetCheckInScheduleListBody(TypedDict, total=False):
     """
 
     group_id: Required[Annotated[int, Field(alias="groupid")]]
-    items: Required[list[JSONObject]]
+    items: Required[list[ShiftAssignment]]
     year_month: Required[Annotated[int, Field(alias="yearmonth")]]
 
 
@@ -244,4 +414,4 @@ class UpdateCheckInOptionBody(TypedDict, total=False):
     """
 
     effective_now: bool
-    group: JSONObject
+    group: CheckinGroup

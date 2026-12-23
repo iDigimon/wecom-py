@@ -32,7 +32,8 @@ class WebinarAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98870
 
         Args:
-            **fields: CancelBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id。
+            **fields: CancelBody 定义的关键字参数。
+                meeting_id: 必填。网络研讨会ID，协议字段 meetingid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -59,7 +60,31 @@ class WebinarAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98842
 
         Args:
-            **fields: CreateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 admin_user_id、title、start_time、end_time、admission_type。
+            **fields: CreateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                admin_user_id: 必填。网络研讨会管理员userid，协议字段 admin_userid。
+                title: 必填。网络研讨会主题（1~255位字符长度）。
+                start_time: 必填。会议开始时间戳（单位秒），不能少于当前时间戳半小时以上。
+                end_time: 必填。会议结束时间戳（单位秒）。
+                admission_type: 必填。观众观看条件，0 公开，1 须报名，2 须输入密码。
+                sponsor: 主办方名称（1~40位字符长度）。
+                hosts: 主持人的成员 ID，默认为网络研讨会管理员admin_userid。 注意：修改时传入，则会覆盖原有设置。每项须含 userid。
+                password: 观众观看密码（4~6位数字），当 admission_type = 2 时必传，
+                    且仅当 admission_type = 2 时才生效。
+                cover_url: 网络研讨会封面地址。
+                description: 网络研讨会描述详情，仅支持纯文本，1~5000位字符长度。该参数需要开启活动页配置（activity_page）。
+                enable_guest_invite_link: 是否允许通过邀请链接自动成为嘉宾，默认 False。
+                media_setting: 媒体参数配置。
+                    可传 enable_enter_mute、allow_unmute_self、allow_enter_before_host 等。
+                enable_qa: 是否开启问答，默认 True。
+                sensitive_words: 聊天敏感词，包含敏感词的观众公共聊天将不会出现在您的会议中，最多可添加50个敏感词，
+                    单个敏感词限制10个中文字符长度。
+                enable_manual_check: 是否开启人工审核，默认 False。
+                activity_page: 是否开启活动页，默认 True。
+                display_number_of_attendees: 启用 activity_page 后，传 1 显示已报名或已预约人数（默认），
+                    传 0 隐藏。
+                playback_for_audience: 是否允许观众观看回放，默认 False。
+                    开启时须将 auto_record_type 设为 "cloud"。
+                preparation_mode: 是否开启准备模式。
 
         Returns:
             CreateResponse 对象，保留微信返回的业务字段。
@@ -88,7 +113,9 @@ class WebinarAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98860
 
         Args:
-            **fields: GetBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 研讨会 ID，和会议号至少提供一项，同时传入时优先使用此 ID，协议字段 meetingid。
+                meeting_code: 研讨会会议号。未传 meeting_id 时必填。
 
         Returns:
             GetResponse 对象，保留微信返回的业务字段。
@@ -119,7 +146,9 @@ class WebinarAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98871
 
         Args:
-            **fields: ListGuestBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListGuestBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 研讨会 ID，和会议号至少提供一项，同时传入时优先使用此 ID，协议字段 meetingid。
+                meeting_code: 研讨会会议号。未传 meeting_id 时必填。
 
         Returns:
             ListGuestResponse 对象，保留微信返回的业务字段。
@@ -148,7 +177,31 @@ class WebinarAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98843
 
         Args:
-            **fields: UpdateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、title、start_time、end_time、admission_type。
+            **fields: UpdateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。网络研讨会ID，协议字段 meetingid。
+                title: 必填。网络研讨会主题（1~255位字符长度）。
+                start_time: 必填。会议开始时间戳（单位秒），不能少于当前时间戳半小时以上。
+                end_time: 必填。会议结束时间戳（单位秒）。
+                admission_type: 必填。观众观看条件，0 公开，1 须报名，2 须输入密码。
+                sponsor: 主办方名称（1~40位字符长度）。
+                hosts: 主持人的成员 ID，默认为网络研讨会管理员admin_userid。 注意：修改时传入，则会覆盖原有设置。每项须含 userid。
+                password: 观众观看密码（4~6位数字），当 admission_type = 2 时必传，
+                    且仅当 admission_type = 2 时才生效。
+                cover_url: 网络研讨会封面地址。
+                description: 网络研讨会描述详情，仅支持纯文本，1~5000位字符长度。该参数需要开启活动页配置（activity_page）。
+                enable_guest_invite_link: 是否允许通过邀请链接自动成为嘉宾，默认 False。
+                media_setting: 媒体参数配置。
+                    可传 enable_enter_mute、allow_unmute_self、allow_enter_before_host 等。
+                enable_qa: 是否开启问答，默认 True。
+                sensitive_words: 聊天敏感词，包含敏感词的观众公共聊天将不会出现在您的会议中，最多可添加50个敏感词，
+                    单个敏感词限制10个中文字符长度。
+                enable_manual_check: 是否开启人工审核，默认 False。
+                activity_page: 是否开启活动页，默认 True。
+                display_number_of_attendees: 启用 activity_page 后，传 1 显示已报名或已预约人数（默认），
+                    传 0 隐藏。
+                playback_for_audience: 是否允许观众观看回放，默认 False。
+                    开启时须将 auto_record_type 设为 "cloud"。
+                preparation_mode: 是否开启准备模式。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -177,7 +230,9 @@ class WebinarAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98872
 
         Args:
-            **fields: UpdateGuestListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、guests。
+            **fields: UpdateGuestListBody 定义的关键字参数。
+                meeting_id: 必填。网络研讨会ID，协议字段 meetingid。
+                guests: 必填。网络研讨会嘉宾列表。每项须含 guest_type。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -204,7 +259,11 @@ class WebinarAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98882
 
         Args:
-            **fields: UpdateWarmUpBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id。
+            **fields: UpdateWarmUpBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。网络研讨会ID，协议字段 meetingid。
+                warm_up_picture: 会前预热图片。
+                warm_up_video: 会前预热视频。
+                allow_attendees_invite_others: 是否允许参会者在暖场中邀请其他人，默认 True。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

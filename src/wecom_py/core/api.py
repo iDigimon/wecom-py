@@ -1,8 +1,10 @@
 """Constrain WeCom requests and returned download locations."""
 
-from typing import TYPE_CHECKING, Collection
+from typing import TYPE_CHECKING, Any, Callable, Collection, cast
 
 import httpx
+
+from .responses import ResultT
 
 if TYPE_CHECKING:
     from .._session import WorkSession
@@ -77,28 +79,62 @@ class Resource:
             raise ValueError("Expected a single rooted WeCom path")
         return httpx.URL(cls.BASE_URL.rstrip("/") + path)
 
-    def _request(self, method, path, **options):
+    def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        result_processor: Callable[[Any], ResultT],
+        **options,
+    ) -> ResultT:
         """Dispatch the synchronous request.
 
         Args:
             method: HTTP method.
             path: Relative path.
+            result_processor: Parser determining the type of the validated response.
             **options: Resource policies and HTTP arguments.
 
         Returns:
             Validated result.
         """
-        return self.client.request(method, path, api=type(self), **options)
+        return cast(
+            ResultT,
+            self.client.request(
+                method,
+                path,
+                api=type(self),
+                result_processor=result_processor,
+                **options,
+            ),
+        )
 
-    async def _arequest(self, method, path, **options):
+    async def _arequest(
+        self,
+        method: str,
+        path: str,
+        *,
+        result_processor: Callable[[Any], ResultT],
+        **options,
+    ) -> ResultT:
         """Dispatch without blocking the event loop.
 
         Args:
             method: HTTP method.
             path: Relative path.
+            result_processor: Parser determining the type of the validated response.
             **options: Resource policies and HTTP arguments.
 
         Returns:
             Validated result.
         """
-        return await self.client.arequest(method, path, api=type(self), **options)
+        return cast(
+            ResultT,
+            await self.client.arequest(
+                method,
+                path,
+                api=type(self),
+                result_processor=result_processor,
+                **options,
+            ),
+        )

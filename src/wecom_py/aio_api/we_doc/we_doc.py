@@ -52,7 +52,12 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97460
 
         Args:
-            **fields: CreateDocBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_type、doc_name。
+            **fields: CreateDocBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_type: 必填。文档类型, 3:文档 4:表格 10:智能表格 11:智能文档。
+                doc_name: 必填。文档名字（注意：文件名最多填255个字符, 超过255个字符会被截断）。
+                space_id: 空间spaceid。若指定`spaceid`，则`fatherid`也要同时指定，协议字段 spaceid。
+                father_id: 父目录fileid, 在根目录时为空间spaceid，协议字段 fatherid。
+                admin_users: 文档管理员userid。
 
         Returns:
             CreateDocResponse 对象，保留微信返回的业务字段。
@@ -76,7 +81,10 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97462
 
         Args:
-            **fields: CreateFormBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 form_info。
+            **fields: CreateFormBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                form_info: 必填。收集表信息。可传 form_title、form_desc、form_header 等。
+                space_id: 空间spaceid，协议字段 spaceid。
+                father_id: 父目录fileid, 在根目录时为空间spaceid，协议字段 fatherid。
 
         Returns:
             CreateFormResponse 对象，保留微信返回的业务字段。
@@ -97,12 +105,14 @@ class WeDocAPI(WorkAPI):
 
         该接口用于删除文档。
 
-        doc_id 和 form_id 至少提供一项。
+        doc_id 和 form_id 必须且只能提供一项。
 
         https://developer.work.weixin.qq.com/document/path/97735
 
         Args:
-            **fields: DelDocBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: DelDocBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 文档 ID，与 form_id 二选一，仅限本应用创建，协议字段 docid。
+                form_id: 收集表 ID，与 doc_id 二选一，仅限本应用创建，协议字段 formid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -114,7 +124,7 @@ class WeDocAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/wedoc/del_doc",
-            json=self._checked_body(DelDocBody, fields, any_of=("doc_id", "form_id")),
+            json=self._checked_body(DelDocBody, fields, one_of=("doc_id", "form_id")),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -128,7 +138,8 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97461
 
         Args:
-            **fields: DocGetAuthBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: DocGetAuthBody 定义的关键字参数。
+                doc_id: 必填。文档id，协议字段 docid。
 
         Returns:
             DocGetAuthResponse 对象，保留微信返回的业务字段。
@@ -149,12 +160,14 @@ class WeDocAPI(WorkAPI):
 
         该接口用于分享文档。
 
-        doc_id 和 form_id 至少提供一项。
+        doc_id 和 form_id 必须且只能提供一项。
 
         https://developer.work.weixin.qq.com/document/path/97733
 
         Args:
-            **fields: DocShareBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: DocShareBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 文档 ID，与 form_id 二选一，协议字段 docid。
+                form_id: 收集表 ID，与 doc_id 二选一，协议字段 formid。
 
         Returns:
             DocShareResponse 对象，保留微信返回的业务字段。
@@ -166,7 +179,7 @@ class WeDocAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/wedoc/doc_share",
-            json=self._checked_body(DocShareBody, fields, any_of=("doc_id", "form_id")),
+            json=self._checked_body(DocShareBody, fields, one_of=("doc_id", "form_id")),
             result_processor=response_parser(DocShareResponse),
         )
 
@@ -178,7 +191,10 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101870
 
         Args:
-            **fields: FileUploadBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、file_name、file_base64_content。
+            **fields: FileUploadBody 定义的关键字参数。
+                doc_id: 必填。文档id，通过创建后获得，协议字段 docid。
+                file_name: 必填。文件名字（注意：文件名最多填255个字符, 英文算1个, 汉字算2个）。
+                file_base64_content: 必填。Base64 编码的文件内容。
 
         Returns:
             FileUploadResponse 对象，保留微信返回的业务字段。
@@ -204,7 +220,8 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101871
 
         Args:
-            **fields: FileUploadFinishBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 upload_key。
+            **fields: FileUploadFinishBody 定义的关键字参数。
+                upload_key: 必填。文件上传凭证。不命中秒传时返回，作为file_upload_part参数。
 
         Returns:
             FileUploadFinishResponse 对象，保留微信返回的业务字段。
@@ -230,7 +247,11 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101871
 
         Args:
-            **fields: FileUploadInitBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、file_name、size、block_sha。
+            **fields: FileUploadInitBody 定义的关键字参数。
+                doc_id: 必填。文档id，通过创建后获得，协议字段 docid。
+                file_name: 必填。文件名字。
+                size: 必填。文件大小。最大支持20G。
+                block_sha: 必填。文件分块累积sha值，按分块顺序填入数组。
 
         Returns:
             FileUploadInitResponse 对象，保留微信返回的业务字段。
@@ -256,7 +277,12 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101871
 
         Args:
-            **fields: FileUploadPartBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 upload_key、index、file_base64_content。
+            **fields: FileUploadPartBody 定义的关键字参数。
+                upload_key: 必填。文件上传凭证。不命中秒传时返回，作为file_upload_part参数。
+                index: 必填。文件分块号。文件内容按2M分块，从1开始。
+                file_base64_content: 必填。分块的文件内容base64。
+                    （注意：只需要填入文件内容的Base64，
+                    不需要添加任何如："data:application/x-javascript;base64" 的数据类型描述信息）。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -282,7 +308,8 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97734
 
         Args:
-            **fields: GetDocBaseInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: GetDocBaseInfoBody 定义的关键字参数。
+                doc_id: 必填。文档docid，协议字段 docid。
 
         Returns:
             GetDocBaseInfoResponse 对象，保留微信返回的业务字段。
@@ -308,7 +335,9 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97819
 
         Args:
-            **fields: GetFormAnswerBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 repeated_id、answer_ids。
+            **fields: GetFormAnswerBody 定义的关键字参数。
+                repeated_id: 必填。操作的收集表周期id。
+                answer_ids: 必填。需要拉取的答案列表，批次大小最大100。
 
         Returns:
             GetFormAnswerResponse 对象，保留微信返回的业务字段。
@@ -334,7 +363,8 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97817
 
         Args:
-            **fields: GetFormInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 form_id。
+            **fields: GetFormInfoBody 定义的关键字参数。
+                form_id: 必填。操作的收集表ID，协议字段 formid。
 
         Returns:
             GetFormInfoResponse 对象，保留微信返回的业务字段。
@@ -362,7 +392,13 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97818
 
         Args:
-            **fields: GetFormStatisticBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 repeated_id、req_type。
+            **fields: GetFormStatisticBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                repeated_id: 必填。操作的收集表的repeated_id,来源于get_form_info的返回。
+                req_type: 必填。请求类型 1:只获取统计结果 2:获取已提交列表 3:获取未提交列表。
+                start_time: 仅 req_type 为 2 时与 end_time 一起传入，从起始日期的零时开始筛选。
+                end_time: 仅 req_type 为 2 时与 start_time 一起传入，筛选至结束日期的 23:59:59。
+                limit: 分页拉取时批次大小，最大10000。
+                cursor: 分页拉取的游标，首次不传。
 
         Returns:
             GetFormStatisticResponse 对象，保留微信返回的业务字段。
@@ -394,7 +430,9 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99933
 
         Args:
-            **fields: ImageUploadBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、base64_content。
+            **fields: ImageUploadBody 定义的关键字参数。
+                doc_id: 必填。文档ID，通过创建后获得，协议字段 docid。
+                base64_content: 必填。base64之后的图片内容。
 
         Returns:
             ImageUploadResponse 对象，保留微信返回的业务字段。
@@ -420,7 +458,19 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97778
 
         Args:
-            **fields: ModDocJoinRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: ModDocJoinRuleBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。操作的docid，协议字段 docid。
+                enable_corp_internal: 是否允许企业内成员浏览文档, 有值则覆盖。
+                corp_internal_auth: 企业内成员主动查看文档后获得的权限类型 1:只读 2:读写, 有值则覆盖。
+                enable_corp_external: 是否允许企业外成员浏览文档, 有值则覆盖。
+                corp_external_auth: 企业外成员查看文档后获得的权限，1 只读，2 读写。
+                corp_internal_approve_only_by_admin: 企业内成员加入文档是否必须由管理员审批，
+                    enable_corp_internal为false时，只能为true，有值则覆盖。设置为true之前，文档需要有至少一个管理员。
+                corp_external_approve_only_by_admin: 是否仅允许管理员审批企业外部的加入申请。
+                ban_share_external: 是否禁止文档分享到企业外, 有值则覆盖。
+                update_co_auth_list: 是否更新文档查看权限的特定部门, true时更新特定部门列表。
+                co_auth_list: 需要更新文档查看权限特定部门时, 覆盖之前部门, 特别的: 列表为空则清空。
+                    每项可传 type、userid、departmentid 等。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -446,7 +496,12 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97781
 
         Args:
-            **fields: ModDocMemberBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: ModDocMemberBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。操作的文档id，协议字段 docid。
+                update_file_member_list: 更新文档成员的列表, 批次大小最大100。
+                    每项可传 type、userid、departmentid 等。
+                del_file_member_list: 删除的文档成员列表，批次大小最大一百。
+                    每项可传 type、userid、departmentid 等。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -472,7 +527,10 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97782
 
         Args:
-            **fields: ModDocSaftySettingBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: ModDocSaftySettingBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。操作的文档id，协议字段 docid。
+                enable_read_only_copy: 是否允许只读成员复制、下载文档，有值则覆盖，协议字段 enable_readonly_copy。
+                watermark: 水印设置。可传 margin_type、show_visitor_name、show_text 等。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -496,7 +554,10 @@ class WeDocAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97816
 
         Args:
-            **fields: ModifyFormBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 oper、form_id。
+            **fields: ModifyFormBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                oper: 必填。操作类型。1：全量修改问题；2：全量修改设置。
+                form_id: 必填。收集表id，协议字段 formid。
+                form_info: 收集表配置。可传 form_title、form_desc、form_header 等。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -517,12 +578,15 @@ class WeDocAPI(WorkAPI):
 
         该接口用于重命名文档。
 
-        doc_id 和 form_id 至少提供一项。
+        doc_id 和 form_id 必须且只能提供一项。
 
         https://developer.work.weixin.qq.com/document/path/97736
 
         Args:
-            **fields: RenameDocBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 new_name。
+            **fields: RenameDocBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                new_name: 必填。重命名后的文档名 （注意：文档名最多填255个字符, 英文算1个, 汉字算2个, 超过255个字符会被截断）。
+                doc_id: 文档 ID，与 form_id 二选一，仅限本应用创建，协议字段 docid。
+                form_id: 收集表 ID，与 doc_id 二选一，仅限本应用创建，协议字段 formid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -535,7 +599,7 @@ class WeDocAPI(WorkAPI):
             "POST",
             "/cgi-bin/wedoc/rename_doc",
             json=self._checked_body(
-                RenameDocBody, fields, any_of=("doc_id", "form_id")
+                RenameDocBody, fields, one_of=("doc_id", "form_id")
             ),
             result_processor=response_parser(StatusResponse),
         )

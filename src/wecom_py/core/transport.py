@@ -3,10 +3,12 @@
 import asyncio
 from collections.abc import AsyncIterable, Iterable
 from inspect import iscoroutinefunction
+from typing import Optional
 
 import httpx
 
 from ..exceptions import WorkNetworkError, WorkSystemError
+from .session import MemoryTokenStore, TokenStore
 
 GATEWAYS = {502, 503, 504}
 
@@ -81,7 +83,7 @@ class ClientSession:
         max_retries=0,
         http_client=None,
         async_http_client=None,
-        token_store=None,
+        token_store: Optional[TokenStore] = None,
     ):
         """初始化当前实例的配置和状态.
 
@@ -96,7 +98,9 @@ class ClientSession:
             raise ValueError("max_retries must be a non-negative integer")
         self.max_retries = max_retries
         self.timeout = timeout
-        self.token_store = token_store
+        self.token_store = (
+            token_store if token_store is not None else MemoryTokenStore()
+        )
         self.http_client = http_client
         self._client = (
             http_client if http_client is not None else httpx.Client(timeout=timeout)
@@ -184,7 +188,7 @@ class ClientSession:
     async def aclose(self):
         """Close SDK-owned connections in both modes."""
         try:
-            if self._owned_async:
+            if self._owned_async and self._async_http is not None:
                 await self._async_http.aclose()
         finally:
             self._owned_async = False

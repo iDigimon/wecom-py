@@ -1,12 +1,102 @@
 """企业微信 external_contact.external_contact 数据模型."""
 
-from typing import Annotated, Union
+from typing import Annotated, Literal, Union
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import IntOption, JSONObject, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+from .content import (
+    CustomerAttachment,
+    CustomerImage,
+    CustomerLink,
+    CustomerMiniProgram,
+    CustomerText,
+    MemberScope,
+)
+
+
+class Conclusions(RequestFields, total=False):
+    """临时会话结束时发送的结束语.
+
+    Attributes:
+        text: 结束语正文。
+        image: 附图。
+        link: 链接。
+        miniprogram: 小程序。
+    """
+
+    text: CustomerText
+    image: CustomerImage
+    link: CustomerLink
+    miniprogram: CustomerMiniProgram
+
+
+class CustomerTag(RequestFields, total=False):
+    """客户标签定义.
+
+    Attributes:
+        name: 必填。标签名称。
+        order: 标签排序值。
+    """
+
+    name: Required[str]
+    order: int
+
+
+class CustomerTagGroup(RequestFields, total=False):
+    """一组客户标签.
+
+    Attributes:
+        tag_list: 标签标识列表。
+    """
+
+    tag_list: list[str]
+
+
+class TagFilter(RequestFields, total=False):
+    """筛选群发对象的标签组.
+
+    Attributes:
+        group_list: 客户标签条件。
+    """
+
+    group_list: list[CustomerTagGroup]
+
+
+class MomentScope(RequestFields, total=False):
+    """朋友圈的发送人与客户范围.
+
+    Attributes:
+        sender_list: 允许发送的成员及部门。
+        external_contact_list: 可见客户标签。
+    """
+
+    sender_list: MemberScope
+    external_contact_list: CustomerTagGroup
+
+
+class AlbumAttachment(RequestFields, total=False):
+    """商品图册附件.
+
+    Attributes:
+        type: 附件类型。
+        image: 商品图片。
+    """
+
+    type: str
+    image: CustomerImage
+
+
+class InterceptCondition(RequestFields, total=False):
+    """消息拦截附加条件.
+
+    Attributes:
+        semantics_list: 要匹配的语义类型。
+    """
+
+    semantics_list: list[int]
 
 
 class AddContactWayBody(TypedDict, total=False):
@@ -15,23 +105,23 @@ class AddContactWayBody(TypedDict, total=False):
     Attributes:
         type: 联系方式类型,1-单人, 2-多人，必填。
         scene: 场景，1-在小程序中联系，2-通过二维码联系，必填。
-        style: 在小程序中联系时使用的控件样式，详见附表。
+        style: 在小程序中联系时使用的控件样式。
         remark: 联系方式的备注信息，用于助记，不超过30个字符。
         skip_verify: 外部客户添加时是否无需验证，默认为true。
-        state: 企业自定义的state参数，用于区分不同的添加渠道，在调用“”时会返回该参数值，不超过30个字符。
+        state: 标识客户添加渠道的自定义字符串，最多 30 个字符。
         user: 使用该联系方式的用户userID列表，在type为1时为必填，且只能有一个。
         party: 使用该联系方式的部门id列表，只在type为2时有效。
         is_temp: 是否临时会话模式，true表示使用临时会话模式，默认为false。
         expires_in: 临时会话二维码有效期，以秒为单位。该参数仅在is_temp为true时有效，默认7天，最多为14天。
         chat_expires_in: 临时会话有效期，以秒为单位。该参数仅在is_temp为true时有效，默认为添加好友后24小时，最多为14天。
         union_id: 可进行临时会话的客户unionid，该参数仅在is_temp为true时有效，如不指定则不进行限制，协议字段 unionid。
-        is_exclusive: 是否开启同一**外部企业客户**只能添加同一个员工，默认为否，开启后，同一个企业的客户会优先添加到同一个跟进人。
+        is_exclusive: 是否开启同一外部企业客户只能添加同一个员工，默认为否，开启后，同一个企业的客户会优先添加到同一个跟进人。
         mark_source: 是否标记客户添加来源为该应用创建的「联系我」, 默认为true; 仅对「营销获客」应用生效。
-        conclusions: 结束语，会话结束时自动发送给客户，可参考“”，仅在is_temp为true时有效。
+        conclusions: 临时会话结束后自动发送给客户的结束语，仅 is_temp 为 True 时有效。
     """
 
-    type: Required[int]
-    scene: Required[int]
+    type: Required[IntOption[Literal[1, 2]]]
+    scene: Required[IntOption[Literal[1, 2]]]
     style: int
     remark: str
     skip_verify: bool
@@ -44,7 +134,7 @@ class AddContactWayBody(TypedDict, total=False):
     union_id: Annotated[str, Field(alias="unionid")]
     is_exclusive: bool
     mark_source: bool
-    conclusions: JSONObject
+    conclusions: Conclusions
 
 
 class AddContactWayResponse(StatusResponse):
@@ -64,7 +154,7 @@ class AddCorpTagBody(TypedDict, total=False):
 
     Attributes:
         group_id: 标签组id。
-        group_name: 标签组名称，最长为30个**字符**。
+        group_name: 标签组名称，最长为30个字符。
         order: 标签组次序值。order值大的排序靠前。有效的值范围是[0, 2^32)。
         tag: 客户标签信息。
         agent_id: 企业应用标识，协议字段 agentid。
@@ -73,7 +163,7 @@ class AddCorpTagBody(TypedDict, total=False):
     group_id: str
     group_name: str
     order: int
-    tag: list[JSONObject]
+    tag: list[CustomerTag]
     agent_id: Annotated[int, Field(alias="agentid")]
 
 
@@ -91,8 +181,8 @@ class AddFollowRuleBody(TypedDict, total=False):
     """添加规则配置的 JSON 业务字段.
 
     Attributes:
-        external_subscriber_range: 企业关注者（家长）的范围，必填。
-        user_range: 可被添加为好友的员工（老师）范围，必填。
+        external_subscriber_range: 适用规则的家长范围对象，按协议原名填写，必填。
+        user_range: 允许家长添加好友的教师范围对象，按协议原名填写，必填。
     """
 
     external_subscriber_range: Required[JSONObject]
@@ -117,14 +207,14 @@ class AddInterceptRuleBody(TypedDict, total=False):
         word_list: 敏感词列表，敏感词长度1~32个utf8字符，列表大小不能超过300个，必填。
         semantics_list: 额外的拦截语义规则，1：手机号、2：邮箱地址、3：红包。
         intercept_type: 拦截方式，1:警告并拦截发送；2:仅发警告，必填。
-        applicable_range: 敏感词适用范围，userid与department不能同时为不填，必填。
+        applicable_range: 需要执行拦截规则的成员和部门，必填。
     """
 
     rule_name: Required[str]
     word_list: Required[list[str]]
     semantics_list: list[int]
-    intercept_type: Required[int]
-    applicable_range: Required[JSONObject]
+    intercept_type: Required[IntOption[Literal[1, 2]]]
+    applicable_range: Required[MemberScope]
 
 
 class AddInterceptRuleResponse(StatusResponse):
@@ -141,14 +231,14 @@ class AddMomentTaskBody(TypedDict, total=False):
     """创建发表任务的 JSON 业务字段.
 
     Attributes:
-        text: 文本消息。
-        attachments: 附件，不能与text.content同时为空，最多支持9个图片类型，或者1个视频，或者1个链接。类型只能三选一，若传了不同类型，报错'invalid attachments msgtype'。
+        text: 朋友圈正文，与 attachments 至少提供一项。
+        attachments: 与 text 至少提供一项。可选择最多 9 张图片、1 个视频或 1 个链接，类型不能混用。
         visible_range: 指定的发表范围；若未指定，则表示执行者为应用可见范围内所有成员。
     """
 
-    text: JSONObject
-    attachments: list[JSONObject]
-    visible_range: JSONObject
+    text: CustomerText
+    attachments: list[CustomerAttachment]
+    visible_range: MomentScope
 
 
 class AddMomentTaskResponse(StatusResponse):
@@ -168,23 +258,23 @@ class AddMsgTemplateBody(TypedDict, total=False):
 
     Attributes:
         chat_type: 群发任务的类型，默认为single，表示发送给客户，group表示发送给客户群。
-        external_user_id: 客户的externaluserid列表，仅在chat_type为single时有效，最多可一次指定**1万**个客户，协议字段 external_userid。
-        chat_id_list: 客户群id列表，仅在chat_type为group时有效，最多可一次指定**2000**个客户群。指定群id之后，收到任务的群主无须再选择客户群，**仅对4.1.10及以上版本的企业微信终端生效**。
+        external_user_id: 客户的externaluserid列表，仅在chat_type为single时有效，最多可一次指定1万个客户，协议字段 external_userid。
+        chat_id_list: 客户群id列表，仅在chat_type为group时有效，最多可一次指定2000个客户群。指定群id之后，收到任务的群主无须再选择客户群，仅对4.1.10及以上版本的企业微信终端生效。
         tag_filter: 接收客户的标签筛选条件。
         sender: 发送企业群发消息的成员userid，当类型为发送给客户群时必填。
         allow_select: 是否允许成员在待发送客户列表中重新进行选择，默认为false，仅支持客户群发场景。
-        text: 文本消息内容。
-        attachments: 附件，最多支持添加9个附件。
+        text: 群发正文，与 attachments 至少提供一项。
+        attachments: 群发附件，最多 9 个，与 text 至少提供一项。
     """
 
-    chat_type: str
+    chat_type: Literal["single", "group"]
     external_user_id: Annotated[list[str], Field(alias="external_userid")]
     chat_id_list: list[str]
-    tag_filter: JSONObject
+    tag_filter: TagFilter
     sender: str
     allow_select: bool
-    text: JSONObject
-    attachments: list[JSONObject]
+    text: CustomerText
+    attachments: list[CustomerAttachment]
 
 
 class AddMsgTemplateResponse(StatusResponse):
@@ -207,7 +297,7 @@ class AddPendingSubsciberBody(TypedDict, total=False):
     """批量导入家长的 JSON 业务字段.
 
     Attributes:
-        pending_info: 需要导入的信息，最多支持一次导入1000条，必填。
+        pending_info: 每项为一名待导入家长的资料对象，按协议原名填写，每次最多 1000 项，必填。
     """
 
     pending_info: Required[list[JSONObject]]
@@ -238,7 +328,7 @@ class AddProductAlbumBody(TypedDict, total=False):
     description: Required[str]
     price: Required[int]
     product_sn: str
-    attachments: Required[list[JSONObject]]
+    attachments: Required[list[AlbumAttachment]]
 
 
 class AddProductAlbumResponse(StatusResponse):
@@ -257,7 +347,7 @@ class AddStrategyTagBody(TypedDict, total=False):
     Attributes:
         strategy_id: 规则组id，必填。
         group_id: 要查询的标签组id，返回该标签组以及其下的所有标签信息。
-        group_name: 标签组名称，最长为30个**字符**。
+        group_name: 标签组名称，最长为30个字符。
         order: 标签组次序值。order值大的排序靠前。有效的值范围是[0, 2^32)。
         tag: 客户标签信息。
     """
@@ -266,7 +356,7 @@ class AddStrategyTagBody(TypedDict, total=False):
     group_id: str
     group_name: str
     order: int
-    tag: list[JSONObject]
+    tag: list[CustomerTag]
 
 
 class AddStrategyTagResponse(StatusResponse):
@@ -479,7 +569,7 @@ class EditCorpTagBody(TypedDict, total=False):
 
     Attributes:
         id: 标签或标签组的id列表，必填。
-        name: 新的标签或标签组名称，最长为30个**字符**。
+        name: 新的标签或标签组名称，最长为30个字符。
         order: 标签组次序值。order值大的排序靠前。有效的值范围是[0, 2^32)。
         agent_id: 企业应用标识，协议字段 agentid。
     """
@@ -495,8 +585,8 @@ class EditFollowRuleBody(TypedDict, total=False):
 
     Attributes:
         rule_id: 规则id，从1开始自增，必填。
-        external_subscriber_range: 企业关注者（家长）的范围。
-        user_range: 可被添加为好友的员工（老师）范围。
+        external_subscriber_range: 适用规则的家长范围对象，按协议原名填写。
+        user_range: 允许家长添加好友的教师范围对象，按协议原名填写。
     """
 
     rule_id: Required[int]
@@ -509,7 +599,7 @@ class EditStrategyTagBody(TypedDict, total=False):
 
     Attributes:
         id: 标签或标签组的id，必填。
-        name: 新的标签或标签组名称，最长为30个**字符**。
+        name: 新的标签或标签组名称，最长为30个字符。
         order: 标签组次序值。order值大的排序靠前。有效的值范围是[0, 2^32)。
     """
 
@@ -524,7 +614,7 @@ class EditSubscriberBody(TypedDict, total=False):
     Attributes:
         external_user_id: 外部联系人userid，协议字段 external_userid，必填。
         tag_id: 默认标签id。
-        remark: 外部联系人的默认备注信息，最长为20个**字符**。
+        remark: 外部联系人的默认备注信息，最长为20个字符。
         remark_mobiles: 外部联系人的默认备注手机号。
     """
 
@@ -625,11 +715,11 @@ class GetGroupMsgListV2Body(TypedDict, total=False):
         cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
     """
 
-    chat_type: str
+    chat_type: Literal["single", "group"]
     start_time: Required[int]
     end_time: Required[int]
     creator: str
-    filter_type: int
+    filter_type: IntOption[Literal[0, 1, 2]]
     limit: int
     cursor: str
 
@@ -809,7 +899,7 @@ class GetMomentListBody(TypedDict, total=False):
     start_time: Required[int]
     end_time: Required[int]
     creator: str
-    filter_type: int
+    filter_type: IntOption[Literal[0, 1, 2]]
     cursor: str
     limit: int
 
@@ -940,7 +1030,7 @@ class GetPendingSubsciberBody(TypedDict, total=False):
     """获取家长信息的 JSON 业务字段.
 
     Attributes:
-        foreign_key: 由企业或服务商指定的关键字，同一个手机号只能对应同一个foreign_key，不同手机号对应的foreign_key必须不同；家长关注成功之后，在“”接口也会返回该foreign_key，必填。
+        foreign_key: 唯一关联家长手机号的自定义标识。同一手机号须使用同一标识，不同号码不能复用，必填。
     """
 
     foreign_key: Required[str]
@@ -1137,7 +1227,7 @@ class ListContactWayBody(TypedDict, total=False):
     Attributes:
         start_time: 「联系我」创建起始时间戳, 默认为90天前。
         end_time: 「联系我」创建结束时间戳, 默认为当前时间。
-        cursor: 分页查询使用的游标，为上次请求返回的 ```next_cursor```。
+        cursor: 分页查询使用的游标，为上次请求返回的 next_cursor。
         limit: 每次查询的分页大小，默认为100条，最多支持1000条。
     """
 
@@ -1216,7 +1306,7 @@ class ListSubscriberBody(TypedDict, total=False):
     """获取已关注「学校通知」的家长列表的 JSON 业务字段.
 
     Attributes:
-        tag_id: ，不支持标签组id，需要调用端自行展开为标签。
+        tag_id: 用于筛选的标签 ID。标签组须先展开为具体标签。
         offset: 分页查询的偏移量，默认为0。
         limit: 分页查询的每页大小，默认为1000条， 最大为10000条，大于10000条则按10000处理。
     """
@@ -1310,14 +1400,14 @@ class SendWelcomeMsgBody(TypedDict, total=False):
     """发送新客户欢迎语的 JSON 业务字段.
 
     Attributes:
-        welcome_code: 通过推送给企业的发送欢迎语的凭证，有效期为**20秒**，必填。
+        welcome_code: 通过推送给企业的发送欢迎语的凭证，有效期为20秒，必填。
         text: 文本消息内容。
         attachments: 附件，最多可添加9个附件。
     """
 
     welcome_code: Required[str]
-    text: JSONObject
-    attachments: list[JSONObject]
+    text: CustomerText
+    attachments: list[CustomerAttachment]
 
 
 class SetSubscribeModeBody(TypedDict, total=False):
@@ -1327,7 +1417,7 @@ class SetSubscribeModeBody(TypedDict, total=False):
         subscribe_mode: 关注模式, 1:可扫码填写资料加入, 2:禁止扫码填写资料加入，必填。
     """
 
-    subscribe_mode: Required[int]
+    subscribe_mode: Required[IntOption[Literal[1, 2]]]
 
 
 class ToServiceExternalUserIdBody(TypedDict, total=False):
@@ -1384,9 +1474,9 @@ class TransferResultBody(TypedDict, total=False):
     """查询客户接替状态的 JSON 业务字段.
 
     Attributes:
-        handover_user_id: 原添加成员的```userid```，协议字段 handover_userid，必填。
-        takeover_user_id: 接替成员的```userid```，协议字段 takeover_userid，必填。
-        cursor: 分页查询的cursor，每个分页返回的数据不会超过1000条；不填或为空表示获取第一个分页；。
+        handover_user_id: 原添加成员的userid，协议字段 handover_userid，必填。
+        takeover_user_id: 接替成员的userid，协议字段 takeover_userid，必填。
+        cursor: 分页查询的cursor，每个分页返回的数据不会超过1000条；不填或为空表示获取第一个分页。
     """
 
     handover_user_id: Required[Annotated[str, Field(alias="handover_userid")]]
@@ -1413,15 +1503,15 @@ class UpdateContactWayBody(TypedDict, total=False):
         config_id: 新增联系方式的配置id，必填。
         remark: 联系方式的备注信息，用于助记，不超过30个字符。
         skip_verify: 外部客户添加时是否无需验证，默认为true。
-        style: 在小程序中联系时使用的控件样式，详见附表。
-        state: 企业自定义的state参数，用于区分不同的添加渠道，在调用“”时会返回该参数值，不超过30个字符。
+        style: 在小程序中联系时使用的控件样式。
+        state: 标识客户添加渠道的自定义字符串，最多 30 个字符。
         user: 使用该联系方式的用户userID列表，在type为1时为必填，且只能有一个。
         party: 使用该联系方式的部门id列表，只在type为2时有效。
         expires_in: 临时会话二维码有效期，以秒为单位。该参数仅在is_temp为true时有效，默认7天，最多为14天。
         chat_expires_in: 临时会话有效期，以秒为单位。该参数仅在is_temp为true时有效，默认为添加好友后24小时，最多为14天。
         union_id: 可进行临时会话的客户unionid，该参数仅在is_temp为true时有效，如不指定则不进行限制，协议字段 unionid。
         mark_source: 是否标记客户添加来源为该应用创建的「联系我」, 默认为true; 仅对「营销获客」应用生效。
-        conclusions: 结束语，会话结束时自动发送给客户，可参考“”，仅在is_temp为true时有效。
+        conclusions: 临时会话结束后自动发送给客户的结束语，仅 is_temp 为 True 时有效。
     """
 
     config_id: Required[str]
@@ -1435,7 +1525,7 @@ class UpdateContactWayBody(TypedDict, total=False):
     chat_expires_in: int
     union_id: Annotated[str, Field(alias="unionid")]
     mark_source: bool
-    conclusions: JSONObject
+    conclusions: Conclusions
 
 
 class UpdateInterceptRuleBody(TypedDict, total=False):
@@ -1454,10 +1544,10 @@ class UpdateInterceptRuleBody(TypedDict, total=False):
     rule_id: Required[str]
     rule_name: str
     word_list: list[str]
-    extra_rule: JSONObject
-    intercept_type: int
-    add_applicable_range: JSONObject
-    remove_applicable_range: JSONObject
+    extra_rule: InterceptCondition
+    intercept_type: IntOption[Literal[1, 2]]
+    add_applicable_range: MemberScope
+    remove_applicable_range: MemberScope
 
 
 class UpdatePendingSubsciberBody(TypedDict, total=False):
@@ -1491,7 +1581,7 @@ class UpdateProductAlbumBody(TypedDict, total=False):
     description: str
     price: int
     product_sn: str
-    attachments: list[JSONObject]
+    attachments: list[AlbumAttachment]
 
 
 class PendingSubscriber(TypedDict):

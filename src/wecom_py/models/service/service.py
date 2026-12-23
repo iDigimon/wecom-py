@@ -1,12 +1,12 @@
 """企业微信 service.service 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
 from ...core.models import AccessTokenResponse as AccessTokenResponse
-from ...core.models import JSONObject, JSONValue
+from ...core.models import BinaryFlag, IntOption, JSONObject, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
 from ..credentials import (
     ProviderTokenResponse as ProviderTokenResponse,
@@ -14,6 +14,18 @@ from ..credentials import (
 from ..credentials import (
     SuiteTokenResponse as SuiteTokenResponse,
 )
+
+
+class SessionInfo(RequestFields, total=False):
+    """第三方应用授权配置.
+
+    Attributes:
+        appid: 授权的应用标识列表。
+        auth_type: 授权类型。
+    """
+
+    appid: list[int]
+    auth_type: int
 
 
 class AddDeviceBody(TypedDict, total=False):
@@ -42,7 +54,7 @@ class BatchAuthBody(TypedDict, total=False):
     """安装第三方应用的 JSON 业务字段.
 
     Attributes:
-        auth_app: 要安装的应用列表，必填。
+        auth_app: 每项为一个待安装的第三方应用授权对象，嵌套键使用协议原名，必填。
     """
 
     auth_app: Required[list[JSONObject]]
@@ -152,7 +164,7 @@ class GetAppQrCodeBody(TypedDict, total=False):
     app_id: Annotated[int, Field(alias="appid")]
     state: str
     style: int
-    result_type: int
+    result_type: IntOption[Literal[1, 2]]
 
 
 class GetAuthInfoResponse(StatusResponse):
@@ -277,7 +289,7 @@ class GetOrderListBody(TypedDict, total=False):
 
     start_time: Required[int]
     end_time: Required[int]
-    test_mode: int
+    test_mode: BinaryFlag
 
 
 class GetOrderListResponse(StatusResponse):
@@ -563,10 +575,10 @@ class SetSchoolConfigBody(TypedDict, total=False):
         manual_edit: 是否允许手工编辑通讯录，默认为false。
     """
 
-    follow_type: int
+    follow_type: IntOption[Literal[1, 2]]
     auto_subscribe: bool
     close_hongbao_invite: bool
-    chat_create_mode: int
+    chat_create_mode: BinaryFlag
     manual_edit: bool
 
 
@@ -579,7 +591,7 @@ class SetSessionInfoBody(TypedDict, total=False):
     """
 
     pre_auth_code: Required[str]
-    session_info: Required[JSONObject]
+    session_info: Required[SessionInfo]
 
 
 class GetPermanentCodeRequestBody(TypedDict):

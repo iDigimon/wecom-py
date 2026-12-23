@@ -1,12 +1,22 @@
 """企业微信 external_contact.group_chat 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import BinaryFlag, IntOption, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class GroupOwners(RequestFields, total=False):
+    """按客户群群主筛选.
+
+    Attributes:
+        userid_list: 群主的 UserID 列表。
+    """
+
+    userid_list: list[str]
 
 
 class AddJoinWayBody(TypedDict, total=False):
@@ -18,7 +28,7 @@ class AddJoinWayBody(TypedDict, total=False):
         auto_create_room: 当群满了后，是否自动新建群。0-否；1-是。 默认为1。
         room_base_name: 自动建群的群名前缀，当auto_create_room为1时有效。最长40个utf8字符。
         room_base_id: 自动建群的群起始序号，当auto_create_room为1时有效。
-        chat_id_list: 使用该配置的客户群ID列表，最多支持5个。普通应用通过获取群ID，营销获客类应用通过获取群ID，必填。
+        chat_id_list: 使用此配置的客户群 ID 列表，最多 5 个。普通应用取当前群 ID，营销获客类应用通过选择客户群取得，必填。
         state: 企业自定义的state参数，用于区分不同的入群渠道。不超过30个UTF-8字符如果有设置此参数，在调用获取客户群详情接口时会返回每个群成员对应的该参数值，详见文末。
         mark_source: 是否标记客户添加来源为该应用创建的「加入群聊」, 默认值为true; 仅对「营销获客」应用生效。
         room_template_id: 群模版id，如配置了群模板id，则会忽略room_base_name/room_base_id这两个字段，以群模板配置为准。
@@ -26,7 +36,7 @@ class AddJoinWayBody(TypedDict, total=False):
 
     scene: Required[int]
     remark: str
-    auto_create_room: int
+    auto_create_room: BinaryFlag
     room_base_name: str
     room_base_id: int
     chat_id_list: Required[list[str]]
@@ -60,11 +70,11 @@ class GetBody(TypedDict, total=False):
 
     Attributes:
         chat_id: 客户群ID，必填。
-        need_name: 是否需要返回群成员的名字```group_chat.member_list.name```。0-不返回；1-返回。默认不返回。
+        need_name: 是否需要返回群成员的名字group_chat.member_list.name。0-不返回；1-返回。默认不返回。
     """
 
     chat_id: Required[str]
-    need_name: int
+    need_name: BinaryFlag
 
 
 class GetJoinWayBody(TypedDict, total=False):
@@ -163,8 +173,8 @@ class ListBody(TypedDict, total=False):
         limit: 分页，预期请求的数据量，取值范围 1 ~ 1000，必填。
     """
 
-    status_filter: int
-    owner_filter: JSONObject
+    status_filter: IntOption[Literal[0, 1, 2, 3]]
+    owner_filter: GroupOwners
     cursor: str
     limit: Required[int]
 
@@ -210,7 +220,7 @@ class StatisticBody(TypedDict, total=False):
 
     Attributes:
         day_begin_time: 起始日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天，必填。
-        day_end_time: 结束日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天。**如果不填，默认同 day_begin_time（即默认取一天的数据）**。
+        day_end_time: 结束日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天。如果不填，默认同 day_begin_time（即默认取一天的数据）。
         owner_filter: 群主过滤。如果不填，表示获取应用可见范围内全部群主的数据（但是不建议这么用，如果可见范围人数超过1000人，为了防止数据包过大，会报错 81017）。
         order_by: 排序方式。1 - 新增群的数量2 - 群总数3 - 新增群人数4 - 群总人数默认为1。
         order_asc: 是否升序。0-否；1-是。默认降序。
@@ -220,9 +230,9 @@ class StatisticBody(TypedDict, total=False):
 
     day_begin_time: Required[int]
     day_end_time: int
-    owner_filter: JSONObject
+    owner_filter: GroupOwners
     order_by: int
-    order_asc: int
+    order_asc: BinaryFlag
     offset: int
     limit: int
 
@@ -232,13 +242,13 @@ class StatisticGroupByDayBody(TypedDict, total=False):
 
     Attributes:
         day_begin_time: 起始日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天，必填。
-        day_end_time: 结束日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天。**如果不填，默认同 day_begin_time（即默认取一天的数据）**。
+        day_end_time: 结束日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天。如果不填，默认同 day_begin_time（即默认取一天的数据）。
         owner_filter: 群主过滤。如果不填，表示获取应用可见范围内全部群主的数据（但是不建议这么用，如果可见范围人数超过1000人，为了防止数据包过大，会报错 81017）。
     """
 
     day_begin_time: Required[int]
     day_end_time: int
-    owner_filter: JSONObject
+    owner_filter: GroupOwners
 
 
 class StatisticGroupByDayResponse(StatusResponse):
@@ -297,7 +307,7 @@ class UpdateJoinWayBody(TypedDict, total=False):
         auto_create_room: 当群满了后，是否自动新建群。0-否；1-是。 默认为1。
         room_base_name: 自动建群的群名前缀，当auto_create_room为1时有效。最长40个utf8字符。
         room_base_id: 自动建群的群起始序号，当auto_create_room为1时有效。
-        chat_id_list: 使用该配置的客户群ID列表，最多支持5个。普通应用通过获取群ID，营销获客类应用通过获取群ID，必填。
+        chat_id_list: 使用此配置的客户群 ID 列表，最多 5 个。普通应用取当前群 ID，营销获客类应用通过选择客户群取得，必填。
         state: 企业自定义的state参数，用于区分不同的入群渠道。不超过30个UTF-8字符如果有设置此参数，在调用获取客户群详情接口时会返回每个群成员对应的该参数值，详见文末。
         mark_source: 是否标记客户添加来源为该应用创建的「加入群聊」, 默认值为true; 仅对「营销获客」应用生效。
         room_template_id: 群模版id，如配置了群模板id，则会忽略room_base_name/room_base_id这两个字段，以群模板配置为准。
@@ -306,7 +316,7 @@ class UpdateJoinWayBody(TypedDict, total=False):
     config_id: Required[str]
     scene: Required[int]
     remark: str
-    auto_create_room: int
+    auto_create_room: BinaryFlag
     room_base_name: str
     room_base_id: int
     chat_id_list: Required[list[str]]

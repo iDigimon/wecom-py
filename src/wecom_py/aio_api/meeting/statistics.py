@@ -24,7 +24,12 @@ class StatisticsAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99651
 
         Args:
-            **fields: GetStartListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 type、begin_time、end_time。
+            **fields: GetStartListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                type: 必填。查询会议记录，1 表示成功发起，2 表示因企业并发会议数达到上限而发起失败。
+                begin_time: 必填。查询范围起始时间戳，单位为秒。
+                end_time: 必填。查询范围结束时间戳，单位为秒。
+                limit: 每次拉取的数据量，默认值200，最大值1000。
+                cursor: 用于分页查询的游标，由上一次调用返回，首次调用可不填。
 
         Returns:
             GetStartListResponse 对象，保留微信返回的业务字段。

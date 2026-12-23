@@ -24,10 +24,22 @@ class AppAPI(WorkAPI):
 
         该接口用于发送普通邮件。
 
+        to 中的 emails 和 userids 至少提供一项。
+
         https://developer.work.weixin.qq.com/document/path/97445
 
         Args:
-            **fields: ComposeSendBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 to、subject、content。
+            **fields: ComposeSendBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                to: 必填。收件人，to.emails 和 to.userids 至少传一个。可传 emails、userids。
+                subject: 必填。邮件主题。
+                content: 必填。邮件正文，格式由 content_type 指定。
+                cc: 抄送。可传 emails、userids。
+                bcc: 密送。可传 emails、userids。
+                attachment_list: 附件相关。每项须含 file_name、content。
+                enable_id_trans: 第三方应用可传 1 转译主题、正文和附件名中的 ID，默认 0。
+                meeting: 邮件附带的会议资料。须含 meeting_admins。
+                schedule: 邮件附带的日程资料。可传 method、location、start_time 等。
+                content_type: 正文格式，"html" 为 HTML（默认），"text" 为纯文本。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -51,7 +63,7 @@ class AppAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97991
 
         Args:
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             GetEmailAliasResponse 对象，保留微信返回的业务字段。
@@ -75,7 +87,11 @@ class AppAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97369
 
         Args:
-            **fields: GetMailListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 begin_time、end_time。
+            **fields: GetMailListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                begin_time: 必填。开始时间，unix时间戳。
+                end_time: 必填。结束时间，unix时间戳。
+                cursor: 上一次调用时返回的next_cursor，第一次拉取可以不填。
+                limit: 期望请求的数据量，默认值为100，最大值为1000。
 
         Returns:
             GetMailListResponse 对象，保留微信返回的业务字段。
@@ -99,7 +115,8 @@ class AppAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97979
 
         Args:
-            **fields: ReadMailBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 mail_id。
+            **fields: ReadMailBody 定义的关键字参数。
+                mail_id: 必填。邮件id。
 
         Returns:
             ReadMailResponse 对象，保留微信返回的业务字段。
@@ -125,7 +142,8 @@ class AppAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97373
 
         Args:
-            **fields: UpdateEmailAliasBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 new_email。
+            **fields: UpdateEmailAliasBody 定义的关键字参数。
+                new_email: 必填。修改后的应用邮箱账号。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

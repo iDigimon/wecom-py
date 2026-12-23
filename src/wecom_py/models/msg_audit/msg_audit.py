@@ -1,11 +1,23 @@
 """企业微信 msg_audit.msg_audit 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue, StatusResponse
+from ...core.models import IntOption, JSONValue, RequestFields, StatusResponse
+
+
+class Conversation(RequestFields, total=False):
+    """需要确认存档同意状态的单聊.
+
+    Attributes:
+        userid: 必填。企业成员 UserID。
+        exteranalopenid: 必填。外部成员标识，保留该接口的协议拼写。
+    """
+
+    userid: Required[str]
+    exteranalopenid: Required[str]
 
 
 class CheckRoomAgreeBody(TypedDict, total=False):
@@ -35,7 +47,7 @@ class CheckSingleAgreeBody(TypedDict, total=False):
         info: 待查询的会话信息，数组，必填。
     """
 
-    info: Required[list[JSONObject]]
+    info: Required[list[Conversation]]
 
 
 class CheckSingleAgreeResponse(StatusResponse):
@@ -55,7 +67,7 @@ class GetPermitUserListBody(TypedDict, total=False):
         type: 拉取对应版本的开启成员列表。1表示办公版；2表示服务版；3表示企业版。非必填，不填写的时候返回全量成员列表。
     """
 
-    type: int
+    type: IntOption[Literal[1, 2, 3]]
 
 
 class GetPermitUserListResponse(StatusResponse):

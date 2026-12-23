@@ -25,7 +25,8 @@ class PstnCcAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/91627
 
         Args:
-            **fields: CallBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 callee_user_id。
+            **fields: CallBody 定义的关键字参数。
+                callee_user_id: 必填。需要呼叫的列表，协议字段 callee_userid。
 
         Returns:
             CallResponse 对象，保留微信返回的业务字段。
@@ -52,7 +53,9 @@ class PstnCcAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/91628
 
         Args:
-            **fields: GetStatesBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 callee_user_id、call_id。
+            **fields: GetStatesBody 定义的关键字参数。
+                callee_user_id: 必填。用户id，协议字段 callee_userid。
+                call_id: 必填。发起自动语音来电callid，协议字段 callid。
 
         Returns:
             GetStatesResponse 对象，保留微信返回的业务字段。

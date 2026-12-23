@@ -19,7 +19,8 @@ class GroupChatAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92951
 
         Args:
-            **fields: GetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 room_id。
+            **fields: GetBody 定义的关键字参数。
+                room_id: 必填。待查询的群id，协议字段 roomid。
 
         Returns:
             GetResponse 对象，保留微信返回的业务字段。

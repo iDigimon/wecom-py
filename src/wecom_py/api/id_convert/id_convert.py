@@ -34,7 +34,8 @@ class IdConvertAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99601
 
         Args:
-            **fields: ApplyToUpgradeChatIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 upgrade_time。
+            **fields: ApplyToUpgradeChatIdBody 定义的关键字参数。
+                upgrade_time: 必填。完成升级的时间戳。不得设置早于当前时间或7天之后的时间。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -61,7 +62,8 @@ class IdConvertAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99601
 
         Args:
-            **fields: ChatIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chat_id_list。
+            **fields: ChatIdBody 定义的关键字参数。
+                chat_id_list: 必填。需要转换的群ID列表，最多输入100个。
 
         Returns:
             ChatIdResponse 对象，保留微信返回的业务字段。
@@ -88,7 +90,11 @@ class IdConvertAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98729
 
         Args:
-            **fields: ConvertTmpExternalUserIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 business_type、user_type、tmp_external_user_id_list。
+            **fields: ConvertTmpExternalUserIdBody 定义的关键字参数。
+                business_type: 必填。业务类型。1-会议 2-收集表 3-智能表。
+                user_type: 必填。转换的目标用户类型。1-客户 2-企业互联 3-上下游 4-互联企业（圈子）。
+                tmp_external_user_id_list: 必填。外部用户临时id，最多不超过100个，
+                    协议字段 tmp_external_userid_list。
 
         Returns:
             ConvertTmpExternalUserIdResponse 对象，保留微信返回的业务字段。
@@ -116,7 +122,9 @@ class IdConvertAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96169
 
         Args:
-            **fields: ExternalTagIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 external_tag_id_list。
+            **fields: ExternalTagIdBody 定义的关键字参数。
+                external_tag_id_list: 必填。企业主体下的客户标签ID或标签组ID列表，最多不超过1000个，
+                    协议字段 external_tagid_list。
 
         Returns:
             ExternalTagIdResponse 对象，保留微信返回的业务字段。
@@ -143,7 +151,8 @@ class IdConvertAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97064
 
         Args:
-            **fields: OpenKfIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 open_kf_id_list。
+            **fields: OpenKfIdBody 定义的关键字参数。
+                open_kf_id_list: 必填。微信客服ID列表，最多不超过1000个，协议字段 open_kfid_list。
 
         Returns:
             OpenKfIdResponse 对象，保留微信返回的业务字段。
@@ -172,7 +181,11 @@ class IdConvertAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95900
 
         Args:
-            **fields: UnionIdToExternalUserIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 union_id、open_id。
+            **fields: UnionIdToExternalUserIdBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                union_id: 必填。微信客户的unionid，协议字段 unionid。
+                open_id: 必填。微信客户的openid，协议字段 openid。
+                subject_type: 小程序或公众号的主体类型：0表示主体名称是企业的 (默认)，1表示主体名称是服务商的。
+                mass_call_ticket: 批量调用的临时票据。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

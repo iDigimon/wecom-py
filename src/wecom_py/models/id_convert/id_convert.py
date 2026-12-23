@@ -1,11 +1,11 @@
 """企业微信 id_convert.id_convert 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import BinaryFlag, IntOption, JSONObject, JSONValue
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -49,12 +49,12 @@ class ConvertTmpExternalUserIdBody(TypedDict, total=False):
 
     Attributes:
         business_type: 业务类型。1-会议 2-收集表 3-智能表，必填。
-        user_type: 转换的目标用户类型。1-客户 2-企业互联 3-上下游 4-互联企业（圈子）详见上面关于user_type的说明，必填。
+        user_type: 转换的目标用户类型。1-客户 2-企业互联 3-上下游 4-互联企业（圈子），必填。
         tmp_external_user_id_list: 外部用户临时id，最多不超过100个，协议字段 tmp_external_userid_list，必填。
     """
 
-    business_type: Required[int]
-    user_type: Required[int]
+    business_type: Required[IntOption[Literal[1, 2, 3]]]
+    user_type: Required[IntOption[Literal[1, 2, 3, 4]]]
     tmp_external_user_id_list: Required[
         Annotated[list[str], Field(alias="tmp_external_userid_list")]
     ]
@@ -140,5 +140,5 @@ class UnionIdToExternalUserIdBody(TypedDict, total=False):
 
     union_id: Required[Annotated[str, Field(alias="unionid")]]
     open_id: Required[Annotated[str, Field(alias="openid")]]
-    subject_type: int
+    subject_type: BinaryFlag
     mass_call_ticket: str

@@ -27,7 +27,7 @@ class DocDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101488
 
         Args:
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             GetAuthInfoResponse 对象，保留微信返回的业务字段。
@@ -54,7 +54,9 @@ class DocDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101873
 
         Args:
-            **fields: GetAuthUserListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetAuthUserListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                cursor: 上一次调用时返回的next_cursor，第一次拉取可以不填。
+                limit: 本次查询返回的最大条数。不超过1000，默认200条。
 
         Returns:
             GetAuthUserListResponse 对象，保留微信返回的业务字段。

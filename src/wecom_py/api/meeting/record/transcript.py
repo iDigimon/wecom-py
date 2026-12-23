@@ -27,7 +27,11 @@ class TranscriptAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98211
 
         Args:
-            **fields: GetDetailBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 record_file_id、meeting_id。
+            **fields: GetDetailBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                record_file_id: 必填。录制文件 ID。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                pid: 查询的起始段落 ID。获取 pid 后（含）的段落，默认从0开始。示例："1111"。
+                limit: 查询的段落数，默认查询全量数据。
 
         Returns:
             GetDetailResponse 对象，保留微信返回的业务字段。
@@ -56,7 +60,9 @@ class TranscriptAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98212
 
         Args:
-            **fields: GetParagraphListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 record_file_id、meeting_id。
+            **fields: GetParagraphListBody 定义的关键字参数。
+                record_file_id: 必填。录制文件 ID。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
 
         Returns:
             GetParagraphListResponse 对象，保留微信返回的业务字段。
@@ -83,7 +89,10 @@ class TranscriptAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98213
 
         Args:
-            **fields: SearchBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 record_file_id、meeting_id、text。
+            **fields: SearchBody 定义的关键字参数。
+                record_file_id: 必填。会议录制文件ID。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                text: 必填。搜索的文本。
 
         Returns:
             SearchResponse 对象，保留微信返回的业务字段。

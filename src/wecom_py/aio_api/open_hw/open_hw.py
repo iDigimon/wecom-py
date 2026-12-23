@@ -28,7 +28,8 @@ class OpenHwAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95993
 
         Args:
-            **fields: GetDeviceSecretBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 auth_code。
+            **fields: GetDeviceSecretBody 定义的关键字参数。
+                auth_code: 必填。企业绑定设备时，企业微信回调的授权code，长度为64至512个字节。 仅支持消费一次。
 
         Returns:
             GetDeviceSecretResponse 对象，保留微信返回的业务字段。
@@ -58,11 +59,11 @@ class OpenHwAPI(WorkAPI):
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
         """
-        self.client._require_role("hardware")
+        client = self.client._require_role("hardware")
         return await self._arequest(
             "POST",
             "/cgi-bin/openhw/get_device_token",
-            json=self.client._device_credentials(),
+            json=client._device_credentials(),
             credential="model",
             result_processor=response_parser(DeviceTokenResponse),
         )
@@ -80,11 +81,11 @@ class OpenHwAPI(WorkAPI):
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
         """
-        self.client._require_role("hardware")
+        client = self.client._require_role("hardware")
         return await self._arequest(
             "POST",
             "/cgi-bin/openhw/get_model_token",
-            json=self.client._model_credentials(),
+            json=client._model_credentials(),
             credential=None,
             result_processor=response_parser(ModelTokenResponse),
         )

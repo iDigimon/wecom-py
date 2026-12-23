@@ -19,7 +19,9 @@ class BookInfoAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93620
 
         Args:
-            **fields: GetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_room_id、booking_id。
+            **fields: GetBody 定义的关键字参数。
+                meeting_room_id: 必填。会议室id，协议字段 meetingroom_id。
+                booking_id: 必填。会议室的预定id。
 
         Returns:
             GetResponse 对象，保留微信返回的业务字段。

@@ -32,7 +32,11 @@ class LayoutAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98845
 
         Args:
-            **fields: AddBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、layout_list。
+            **fields: AddBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议 ID，协议字段 meetingid。
+                layout_list: 必填。布局对象列表。每项可传 layout_name、page_list。
+                default_layout_order: 布局列表中会议需要应用的布局序号，从1开始计数（首次添加时若该参数不送，
+                    则默认选中第一个布局作为会议应用的布局）。
 
         Returns:
             AddResponse 对象，保留微信返回的业务字段。
@@ -58,7 +62,10 @@ class LayoutAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98851
 
         Args:
-            **fields: AddBackgroundBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、image_list。
+            **fields: AddBackgroundBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议 ID，协议字段 meetingid。
+                image_list: 必填。图片对象列表。每项可传 image_md5、image_url。
+                default_image_order: 图片列表中会议需要使用的背景图片序号，从1开始计数。不填默认为1。
 
         Returns:
             AddBackgroundResponse 对象，保留微信返回的业务字段。
@@ -84,7 +91,9 @@ class LayoutAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98854
 
         Args:
-            **fields: BatchDeleteBackgroundBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、background_id_list。
+            **fields: BatchDeleteBackgroundBody 定义的关键字参数。
+                meeting_id: 必填。会议 ID，协议字段 meetingid。
+                background_id_list: 必填。背景 ID 列表。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -110,7 +119,9 @@ class LayoutAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98853
 
         Args:
-            **fields: DeleteBackgroundBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、background_id。
+            **fields: DeleteBackgroundBody 定义的关键字参数。
+                meeting_id: 必填。会议 ID，协议字段 meetingid。
+                background_id: 必填。背景 ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -136,7 +147,8 @@ class LayoutAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98856
 
         Args:
-            **fields: ListBackgroundBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id。
+            **fields: ListBackgroundBody 定义的关键字参数。
+                meeting_id: 必填。会议 ID，协议字段 meetingid。
 
         Returns:
             ListBackgroundResponse 对象，保留微信返回的业务字段。
@@ -179,7 +191,9 @@ class LayoutAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98847
 
         Args:
-            **fields: SetDefaultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、selected_layout_id。
+            **fields: SetDefaultBody 定义的关键字参数。
+                meeting_id: 必填。会议 ID，协议字段 meetingid。
+                selected_layout_id: 必填。会议应用的布局 ID（若送空""，表示恢复成会议自带的默认原始布局）。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -205,7 +219,9 @@ class LayoutAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98852
 
         Args:
-            **fields: SetDefaultBackgroundBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、selected_background_id。
+            **fields: SetDefaultBackgroundBody 定义的关键字参数。
+                meeting_id: 必填。会议 ID，协议字段 meetingid。
+                selected_background_id: 必填。会议应用的背景 ID（若送空""，则表示恢复成会议默认的黑色背景）。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -229,7 +245,12 @@ class LayoutAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98846
 
         Args:
-            **fields: UpdateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、layout_id、page_list。
+            **fields: UpdateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议 ID，协议字段 meetingid。
+                layout_id: 必填。布局 ID。
+                page_list: 必填。布局对象列表。
+                    每项可传 layout_template_id、user_seat_list、enable_polling 等。
+                enable_set_default: 是否设置为会议应用的布局，默认不设置。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

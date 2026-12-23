@@ -45,7 +45,9 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98041
 
         Args:
-            **fields: AddCheckInOptionBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: AddCheckInOptionBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                effective_now: 是否立即生效, 默认为false。
+                group: 打卡规则详细定义。可传 groupid、grouptype、groupname 等。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -74,7 +76,8 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99647
 
         Args:
-            **fields: AddCheckInRecordBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 records。
+            **fields: AddCheckInRecordBody 定义的关键字参数。
+                records: 必填。打卡记录，一批最多200个。每项须含 userid、checkin_time。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -103,7 +106,9 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93378
 
         Args:
-            **fields: AddCheckInUserFaceBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: AddCheckInUserFaceBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                user_id: 成员标识，协议字段 userid。
+                user_face: 需要录入的人脸图片数据，需要将图片数据base64处理后填入，对已录入的人脸会进行更新处理，协议字段 userface。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -132,7 +137,10 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98041
 
         Args:
-            **fields: ClearCheckInOptionArrayFieldBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 group_id、clear_field。
+            **fields: ClearCheckInOptionArrayFieldBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                group_id: 必填。打卡规则id，协议字段 groupid。
+                clear_field: 必填。要清空的打卡规则字段。
+                effective_now: 是否立即生效, 默认为false。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -161,7 +169,9 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98041
 
         Args:
-            **fields: DelCheckInOptionBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 group_id。
+            **fields: DelCheckInOptionBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                group_id: 必填。打卡规则id，协议字段 groupid。
+                effective_now: 是否立即生效, 默认为false。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -188,7 +198,11 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93374
 
         Args:
-            **fields: GetCheckInDayDataBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 start_time、end_time、user_id_list。
+            **fields: GetCheckInDayDataBody 定义的关键字参数。
+                start_time: 必填。获取日报的开始时间。0点Unix时间戳，协议字段 starttime。
+                end_time: 必填。获取日报的结束时间。0点Unix时间戳，协议字段 endtime。
+                user_id_list: 必填。获取日报的userid列表。
+                    单个userid不少于1字节，不多于64字节可填充个数：1 ~ 100，协议字段 useridlist。
 
         Returns:
             GetCheckInDayDataResponse 对象，保留微信返回的业务字段。
@@ -214,7 +228,10 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93387
 
         Args:
-            **fields: GetCheckInMonthDataBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 start_time、end_time、user_id_list。
+            **fields: GetCheckInMonthDataBody 定义的关键字参数。
+                start_time: 必填。获取月报的开始时间。0点Unix时间戳，协议字段 starttime。
+                end_time: 必填。获取月报的结束时间。0点Unix时间戳，协议字段 endtime。
+                user_id_list: 必填。-不少于1字节不多于64字节可填充个数：1 ~ 100，协议字段 useridlist。
 
         Returns:
             GetCheckInMonthDataResponse 对象，保留微信返回的业务字段。
@@ -240,7 +257,12 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/90262
 
         Args:
-            **fields: GetCheckInDataBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 open_check_in_data_type、start_time、end_time、user_id_list。
+            **fields: GetCheckInDataBody 定义的关键字参数。
+                open_check_in_data_type: 必填。打卡类型。
+                    1：上下班打卡；2：外出打卡；3：全部打卡，协议字段 opencheckindatatype。
+                start_time: 必填。获取打卡记录的开始时间。Unix时间戳，协议字段 starttime。
+                end_time: 必填。获取打卡记录的结束时间。Unix时间戳，协议字段 endtime。
+                user_id_list: 必填。需要获取打卡记录的用户列表，协议字段 useridlist。
 
         Returns:
             GetCheckInDataResponse 对象，保留微信返回的业务字段。
@@ -266,7 +288,9 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/90263
 
         Args:
-            **fields: GetCheckInOptionBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 datetime、user_id_list。
+            **fields: GetCheckInOptionBody 定义的关键字参数。
+                datetime: 必填。需要获取规则的日期当天0点的Unix时间戳。
+                user_id_list: 必填。需要获取打卡规则的用户列表，协议字段 useridlist。
 
         Returns:
             GetCheckInOptionResponse 对象，保留微信返回的业务字段。
@@ -292,7 +316,10 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93380
 
         Args:
-            **fields: GetCheckInScheduleListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 start_time、end_time、user_id_list。
+            **fields: GetCheckInScheduleListBody 定义的关键字参数。
+                start_time: 必填。获取排班信息的开始时间。Unix时间戳，协议字段 starttime。
+                end_time: 必填。获取排班信息的结束时间。Unix时间戳（与starttime跨度不超过一个月），协议字段 endtime。
+                user_id_list: 必填。需要获取排班信息的用户列表（不超过100个），协议字段 useridlist。
 
         Returns:
             GetCheckInScheduleListResponse 对象，保留微信返回的业务字段。
@@ -320,7 +347,7 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93384
 
         Args:
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             GetCorpCheckInOptionResponse 对象，保留微信返回的业务字段。
@@ -349,7 +376,13 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95803
 
         Args:
-            **fields: PunchCorrectionBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id、schedule_date_time、check_in_time。
+            **fields: PunchCorrectionBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                user_id: 必填。成员标识，协议字段 userid。
+                schedule_date_time: 必填。应打卡日期，为当天0点的Unix时间戳。
+                check_in_time: 必填。实际打卡时间，Unix时间戳。
+                    相对于schedule_checkin_time的实际打卡时间，具体可以表现为正常/迟到/早退，协议字段 checkin_time。
+                schedule_check_in_time: 排班规定的打卡时间，协议字段 schedule_checkin_time。
+                remark: 备注信息不超过512字节。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -376,7 +409,11 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93385
 
         Args:
-            **fields: SetCheckInScheduleListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 group_id、items、year_month。
+            **fields: SetCheckInScheduleListBody 定义的关键字参数。
+                group_id: 必填。打卡规则的规则id，可通过“获取打卡规则”、“获取打卡数据”、“获取打卡人员排班信息”等相关接口获取，
+                    协议字段 groupid。
+                items: 必填。排班表信息。每项须含 userid、day、schedule_id。
+                year_month: 必填。排班表月份，格式为年月，如202011，协议字段 yearmonth。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -404,7 +441,9 @@ class CheckInAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98041
 
         Args:
-            **fields: UpdateCheckInOptionBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: UpdateCheckInOptionBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                effective_now: 是否立即生效, 默认为false。
+                group: 打卡规则详细定义。可传 groupid、grouptype、groupname 等。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

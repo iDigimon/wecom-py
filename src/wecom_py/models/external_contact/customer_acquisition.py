@@ -5,8 +5,21 @@ from typing import Annotated
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue, max_utf8_bytes
+from ...core.models import JSONValue, RequestFields, max_utf8_bytes
 from ...core.models import StatusResponse as StatusResponse
+from .content import MemberScope
+
+
+class PriorityOption(RequestFields, total=False):
+    """获客链接优先分配策略.
+
+    Attributes:
+        priority_type: 分配方式。
+        priority_userid_list: 优先接待成员的 UserID 列表。
+    """
+
+    priority_type: int
+    priority_userid_list: list[str]
 
 
 class CreateLinkBody(TypedDict, total=False):
@@ -21,9 +34,9 @@ class CreateLinkBody(TypedDict, total=False):
     """
 
     link_name: Required[str]
-    range: JSONObject
+    range: MemberScope
     skip_verify: bool
-    priority_option: JSONObject
+    priority_option: PriorityOption
     mark_source: bool
 
 
@@ -236,7 +249,7 @@ class UpdateLinkBody(TypedDict, total=False):
 
     link_id: Required[str]
     link_name: str
-    range: JSONObject
+    range: MemberScope
     skip_verify: bool
-    priority_option: JSONObject
+    priority_option: PriorityOption
     mark_source: bool

@@ -23,7 +23,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96516
 
         Args:
-            **fields: FinishExternalUserIdMigrationBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id。
+            **fields: FinishExternalUserIdMigrationBody 定义的关键字参数。
+                corp_id: 必填。待获取的企业ID，协议字段 corpid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

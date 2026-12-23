@@ -1,12 +1,24 @@
 """企业微信 living 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, JSONValue
+from ..core.models import IntOption, JSONValue, RequestFields
 from ..core.models import StatusResponse as StatusResponse
+
+
+class LiveActivity(RequestFields, total=False):
+    """活动直播的详情.
+
+    Attributes:
+        description: 活动说明。
+        image_list: 活动图片列表。
+    """
+
+    description: str
+    image_list: list[str]
 
 
 class CancelBody(TypedDict, total=False):
@@ -41,12 +53,12 @@ class CreateBody(TypedDict, total=False):
     living_start: Required[int]
     living_duration: Required[int]
     description: str
-    type: int
+    type: IntOption[Literal[0, 1, 2, 3, 4]]
     agent_id: Annotated[int, Field(alias="agentid")]
     remind_time: int
     activity_cover_media_id: Annotated[str, Field(alias="activity_cover_mediaid")]
     activity_share_media_id: Annotated[str, Field(alias="activity_share_mediaid")]
-    activity_detail: JSONObject
+    activity_detail: LiveActivity
 
 
 class CreateResponse(StatusResponse):
@@ -266,5 +278,5 @@ class ModifyBody(TypedDict, total=False):
     living_start: int
     living_duration: int
     description: str
-    type: int
+    type: IntOption[Literal[0, 1, 2, 3, 4]]
     remind_time: int

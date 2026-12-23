@@ -1,12 +1,44 @@
 """企业微信 we_drive.we_drive 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import IntOption, JSONObject, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class DriveMember(RequestFields, total=False):
+    """微盘空间或文件的授权对象.
+
+    Attributes:
+        type: 1 个人，2 部门。
+        userid: 个人授权的成员 UserID。
+        departmentid: 部门授权的部门标识。
+        auth: 授予的权限级别。
+    """
+
+    type: IntOption[Literal[1, 2]]
+    userid: str
+    departmentid: int
+    auth: int
+
+
+class DriveWatermark(RequestFields, total=False):
+    """微盘水印选项.
+
+    Attributes:
+        margin_type: 间距类型。
+        show_visitor_name: 是否显示访问者名称。
+        show_text: 是否显示水印文字。
+        text: 自定义文字。
+    """
+
+    margin_type: int
+    show_visitor_name: bool
+    show_text: bool
+    text: str
 
 
 class FileAclAddBody(TypedDict, total=False):
@@ -14,13 +46,13 @@ class FileAclAddBody(TypedDict, total=False):
 
     Attributes:
         user_id: 成员标识，协议字段 userid。
-        file_id: 文件fileid，协议字段 fileid，必填。
+        file_id: 微盘文件 ID，协议字段 fileid，必填。
         auth_info: 添加成员的信息，必填。
     """
 
     user_id: Annotated[str, Field(alias="userid")]
     file_id: Required[Annotated[str, Field(alias="fileid")]]
-    auth_info: Required[list[JSONObject]]
+    auth_info: Required[list[DriveMember]]
 
 
 class FileAclDelBody(TypedDict, total=False):
@@ -28,13 +60,13 @@ class FileAclDelBody(TypedDict, total=False):
 
     Attributes:
         user_id: 成员标识，协议字段 userid。
-        file_id: 文件fileid，协议字段 fileid，必填。
+        file_id: 微盘文件 ID，协议字段 fileid，必填。
         auth_info: 被移除的成员信息，必填。
     """
 
     user_id: Annotated[str, Field(alias="userid")]
     file_id: Required[Annotated[str, Field(alias="fileid")]]
-    auth_info: Required[list[JSONObject]]
+    auth_info: Required[list[DriveMember]]
 
 
 class FileCreateBody(TypedDict, total=False):
@@ -51,7 +83,7 @@ class FileCreateBody(TypedDict, total=False):
     user_id: Annotated[str, Field(alias="userid")]
     space_id: Required[Annotated[str, Field(alias="spaceid")]]
     father_id: Required[Annotated[str, Field(alias="fatherid")]]
-    file_type: Required[int]
+    file_type: Required[IntOption[Literal[1, 3, 4]]]
     file_name: Required[str]
 
 
@@ -74,7 +106,7 @@ class FileDeleteBody(TypedDict, total=False):
 
     Attributes:
         user_id: 成员标识，协议字段 userid。
-        file_id: 文件fileid，协议字段 fileid，必填。
+        file_id: 微盘文件 ID，协议字段 fileid，必填。
     """
 
     user_id: Annotated[str, Field(alias="userid")]
@@ -86,8 +118,8 @@ class FileDownloadBody(TypedDict, total=False):
 
     Attributes:
         user_id: 成员标识，协议字段 userid。
-        file_id: 文件fileid（只支持下载普通文件，不支持下载文件夹），协议字段 fileid。
-        selected_ticket: 客户端选择操作产生的临时票据。
+        file_id: 待下载的普通文件 ID，不支持文件夹。和 selected_ticket 至少提供一项，协议字段 fileid。
+        selected_ticket: 客户端选择文件时返回的临时票据，和 file_id 至少提供一项。
     """
 
     user_id: Annotated[str, Field(alias="userid")]
@@ -114,7 +146,7 @@ class FileInfoBody(TypedDict, total=False):
 
     Attributes:
         user_id: 成员标识，协议字段 userid。
-        file_id: 文件fileid，协议字段 fileid，必填。
+        file_id: 微盘文件 ID，协议字段 fileid，必填。
     """
 
     user_id: Annotated[str, Field(alias="userid")]
@@ -146,7 +178,9 @@ class FileListBody(TypedDict, total=False):
     user_id: Annotated[str, Field(alias="userid")]
     space_id: Required[Annotated[str, Field(alias="spaceid")]]
     father_id: Required[Annotated[str, Field(alias="fatherid")]]
-    sort_type: Required[Annotated[int, Field(ge=1, le=6)]]
+    sort_type: Required[
+        Annotated[IntOption[Literal[1, 2, 3, 4, 5, 6]], Field(ge=1, le=6)]
+    ]
     start: Required[Annotated[int, Field(ge=0)]]
     limit: Required[Annotated[int, Field(ge=0, le=1000)]]
 
@@ -173,8 +207,8 @@ class FileMoveBody(TypedDict, total=False):
     Attributes:
         user_id: 成员标识，协议字段 userid。
         father_id: 当前目录的fileid,根目录时为空间spaceid，协议字段 fatherid，必填。
-        replace: 如果移动到的目标目录与需要移动的文件重名时，是否覆盖。true:重名文件覆盖 false:重名文件进行冲突重命名处理（移动后文件名格式如xxx(1).txt xxx(1).doc等）。
-        file_id: 文件fileid，协议字段 fileid，必填。
+        replace: 目标目录存在同名文件时，传 True 覆盖，传 False 自动重命名移入的文件。
+        file_id: 微盘文件 ID，协议字段 fileid，必填。
     """
 
     user_id: Annotated[str, Field(alias="userid")]
@@ -198,7 +232,7 @@ class FileRenameBody(TypedDict, total=False):
 
     Attributes:
         user_id: 成员标识，协议字段 userid。
-        file_id: 文件fileid，协议字段 fileid，必填。
+        file_id: 微盘文件 ID，协议字段 fileid，必填。
         new_name: 重命名后的文件名，必填。
     """
 
@@ -221,12 +255,12 @@ class FileSecureSettingBody(TypedDict, total=False):
     """修改文件安全设置的 JSON 业务字段.
 
     Attributes:
-        file_id: 文件fileid，协议字段 fileid，必填。
+        file_id: 微盘文件 ID，协议字段 fileid，必填。
         watermark: 文件水印设置。
     """
 
     file_id: Required[Annotated[str, Field(alias="fileid")]]
-    watermark: JSONObject
+    watermark: DriveWatermark
 
 
 class FileSettingBody(TypedDict, total=False):
@@ -234,15 +268,15 @@ class FileSettingBody(TypedDict, total=False):
 
     Attributes:
         user_id: 成员标识，协议字段 userid。
-        file_id: 文件fileid，协议字段 fileid，必填。
+        file_id: 微盘文件 ID，协议字段 fileid，必填。
         auth_scope: 权限范围：1:指定人 2:企业内 3:企业外，必填。
-        auth: 权限信息。
+        auth: 传 1 允许浏览和下载。专业版企业对普通文档可传 4 仅允许预览，省略则保持原权限。
     """
 
     user_id: Annotated[str, Field(alias="userid")]
     file_id: Required[Annotated[str, Field(alias="fileid")]]
-    auth_scope: Required[int]
-    auth: int
+    auth_scope: Required[IntOption[Literal[1, 2, 3]]]
+    auth: IntOption[Literal[1, 4]]
 
 
 class FileShareBody(TypedDict, total=False):
@@ -250,7 +284,7 @@ class FileShareBody(TypedDict, total=False):
 
     Attributes:
         user_id: 成员标识，协议字段 userid。
-        file_id: 文件fileid，协议字段 fileid，必填。
+        file_id: 微盘文件 ID，协议字段 fileid，必填。
     """
 
     user_id: Annotated[str, Field(alias="userid")]
@@ -272,8 +306,8 @@ class FileUploadBody(TypedDict, total=False):
 
     Attributes:
         user_id: 成员标识，协议字段 userid。
-        space_id: 空间spaceid。通过，协议字段 spaceid。
-        father_id: 父目录fileid, 在根目录时为空间spaceid，协议字段 fatherid。
+        space_id: 未传 selected_ticket 时必填。目标空间 ID，协议字段 spaceid。
+        father_id: 未传 selected_ticket 时必填。父目录 ID，根目录使用空间 ID，协议字段 fatherid。
         file_name: 文件名字，必填。
         file_base64_content: 文件内容base64（注意：只需要填入文件内容的Base64，不需要添加任何如："data:application/x-javascript;base64" 的数据类型描述信息），必填。
         selected_ticket: 客户端选择操作产生的临时票据。
@@ -301,7 +335,7 @@ class FileUploadFinishResponse(StatusResponse):
     """分块上传完成的返回字段.
 
     Attributes:
-        file_id: 文件fileid，协议字段 fileid。
+        file_id: 微盘文件 ID，协议字段 fileid。
     """
 
     file_id: Optional[str] = Field(None, alias="fileid", description="文件fileid")
@@ -335,7 +369,7 @@ class FileUploadInitResponse(StatusResponse):
     Attributes:
         hit_exist: 是否命中秒传。
         upload_key: 文件上传凭证。
-        file_id: 文件fileid，协议字段 fileid。
+        file_id: 微盘文件 ID，协议字段 fileid。
     """
 
     hit_exist: Optional[bool] = Field(None, description="是否命中秒传")
@@ -348,7 +382,7 @@ class FileUploadPartBody(TypedDict, total=False):
 
     Attributes:
         upload_key: 文件上传凭证。不命中秒传时返回，作为file_upload_part参数，必填。
-        index: 文件分块号。文件内容按2M分块，**从1开始**，必填。
+        index: 文件分块号。文件内容按2M分块，从1开始，必填。
         file_base64_content: 分块的文件内容base64。（注意：只需要填入文件内容的Base64，不需要添加任何如："data:application/x-javascript;base64" 的数据类型描述信息），必填。
     """
 
@@ -371,7 +405,7 @@ class GetFilePermissionBody(TypedDict, total=False):
     """获取文件权限信息的 JSON 业务字段.
 
     Attributes:
-        file_id: 文件fileid，协议字段 fileid，必填。
+        file_id: 微盘文件 ID，协议字段 fileid，必填。
     """
 
     file_id: Required[Annotated[str, Field(alias="fileid")]]
@@ -467,7 +501,7 @@ class SpaceAclAddBody(TypedDict, total=False):
 
     user_id: Annotated[str, Field(alias="userid")]
     space_id: Required[Annotated[str, Field(alias="spaceid")]]
-    auth_info: Required[list[JSONObject]]
+    auth_info: Required[list[DriveMember]]
 
 
 class SpaceAclDelBody(TypedDict, total=False):
@@ -481,7 +515,7 @@ class SpaceAclDelBody(TypedDict, total=False):
 
     user_id: Annotated[str, Field(alias="userid")]
     space_id: Required[Annotated[str, Field(alias="spaceid")]]
-    auth_info: Required[list[JSONObject]]
+    auth_info: Required[list[DriveMember]]
 
 
 class SpaceCreateBody(TypedDict, total=False):
@@ -496,7 +530,7 @@ class SpaceCreateBody(TypedDict, total=False):
 
     user_id: Annotated[str, Field(alias="userid")]
     space_name: Required[str]
-    auth_info: list[JSONObject]
+    auth_info: list[DriveMember]
     space_sub_type: int
 
 
@@ -564,10 +598,10 @@ class SpaceSettingBody(TypedDict, total=False):
     Attributes:
         user_id: 成员标识，协议字段 userid。
         space_id: 空间spaceid，协议字段 spaceid，必填。
-        enable_watermark: （本字段仅专业版企业可设置）启用水印。false:关 true:开 ;如果不填充此字段为保持原有状态。
-        add_member_only_admin: 仅管理员可增减空间成员和修改文件分享设置。false:关 true:开 ；如果不填充此字段为保持原有状态。
-        enable_share_url: 启用成员邀请链接。false:关 true:开 ；如果不填充此字段为保持原有状态。
-        share_url_no_approve: 通过链接加入空间无需审批。false:关； true:开； 如果不填充此字段为保持原有状态。
+        enable_watermark: 是否启用水印。仅专业版企业可设置，省略则保持原设置。
+        add_member_only_admin: 是否仅允许管理员增减空间成员和修改文件分享设置，省略则保持原设置。
+        enable_share_url: 是否启用成员邀请链接，省略则保持原设置。
+        share_url_no_approve: 是否允许通过链接免审批加入空间，省略则保持原设置。
         share_url_no_approve_default_auth: 邀请链接默认权限。1:仅浏览（可下载）2:可编辑 4:可预览（仅专业版企业可设置）；如果不填充此字段为保持原有状态。
         ban_share_external: 是否禁止分享到企业外部。
         default_file_scope: 空间中文件的默认访问范围。
@@ -580,7 +614,7 @@ class SpaceSettingBody(TypedDict, total=False):
     add_member_only_admin: bool
     enable_share_url: bool
     share_url_no_approve: bool
-    share_url_no_approve_default_auth: int
+    share_url_no_approve_default_auth: IntOption[Literal[1, 2, 4]]
     ban_share_external: bool
     default_file_scope: int
     enable_confidential_mode: bool

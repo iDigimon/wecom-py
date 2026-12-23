@@ -5,8 +5,19 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject
+from ...core.models import JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+from .seating import LayoutPage, ScreenLayout
+
+
+class LayoutViewer(RequestFields, total=False):
+    """布局的应用对象.
+
+    Attributes:
+        tmp_openid: 必填。参会者临时标识。
+    """
+
+    tmp_openid: Required[str]
 
 
 class AddBody(TypedDict, total=False):
@@ -14,11 +25,11 @@ class AddBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议 ID，协议字段 meetingid，必填。
-        layout_list: 布局对象列表，详见**LayoutRequest**，必填。
+        layout_list: 布局对象列表，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    layout_list: Required[list[JSONObject]]
+    layout_list: Required[list[ScreenLayout]]
 
 
 class AddResponse(StatusResponse):
@@ -39,12 +50,12 @@ class ApplyBody(TypedDict, total=False):
     Attributes:
         meeting_id: 会议 ID，协议字段 meetingid，必填。
         layout_id: 会议画面布局标识，必填。
-        user_list: 用户列表对象数组。如果该字段为空，为会议设置高级自定义布局；如果该字段携带用户，则只为指定用户设置个性布局。单次最多支持20个用户。详见**User**。
+        user_list: 用户列表对象数组。如果该字段为空，为会议设置高级自定义布局；如果该字段携带用户，则只为指定用户设置个性布局。单次最多支持20个用户。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     layout_id: Required[str]
-    user_list: list[JSONObject]
+    user_list: list[LayoutViewer]
 
 
 class BatchDeleteBody(TypedDict, total=False):
@@ -122,10 +133,10 @@ class UpdateBody(TypedDict, total=False):
         meeting_id: 会议 ID，协议字段 meetingid，必填。
         layout_id: 布局 ID，必填。
         layout_name: 布局名称。
-        page_list: 布局单页对象列表，详见**LayoutPage**，必填。
+        page_list: 布局单页对象列表，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     layout_id: Required[str]
     layout_name: str
-    page_list: Required[list[JSONObject]]
+    page_list: Required[list[LayoutPage]]

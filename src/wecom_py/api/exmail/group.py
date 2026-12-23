@@ -29,7 +29,17 @@ class GroupAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95510
 
         Args:
-            **fields: CreateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 group_id、group_name。
+            **fields: CreateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                group_id: 必填。邮件群组ID，邮箱格式，协议字段 groupid。
+                group_name: 必填。邮件群组名称，不能与其他群组重名，长度限定200字节，协议字段 groupname。
+                email_list: 邮件组包含的邮箱地址。可传 list。
+                tag_list: 邮件群组包含的标签 ID。可传 list。
+                department_list: 邮件群组包含的部门 ID。可传 list。
+                group_list: 群组内包含的群组邮箱。可传 list。
+                allow_type: 群组使用权限，0 企业成员，1 任何人，2 组内成员，3 自定义成员。
+                allow_email_list: 允许使用群组群发的成员邮箱地址，读取成员的字段，协议字段 allow_emaillist。可传 list。
+                allow_department_list: 允许使用群组群发的部门ID，协议字段 allow_departmentlist。可传 list。
+                allow_tag_list: 允许使用群组群发的标签ID，协议字段 allow_taglist。可传 list。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -53,7 +63,8 @@ class GroupAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97996
 
         Args:
-            **fields: DeleteBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 group_id。
+            **fields: DeleteBody 定义的关键字参数。
+                group_id: 必填。邮件群组ID，邮箱格式，协议字段 groupid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -128,7 +139,21 @@ class GroupAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97995
 
         Args:
-            **fields: UpdateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 group_id。
+            **fields: UpdateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                group_id: 必填。邮件群组ID，邮箱格式，协议字段 groupid。
+                group_name: 邮件群组名称，不能与其他群组重名，长度限定200字节，协议字段 groupname。
+                email_list: 群组内成员邮箱地址，读取成员的字段，不传则不变，传空则清空。
+                    成员由email_list，group_list，department_list，tag_list共同组成，不允许全部清空。
+                    可传 list。
+                tag_list: 群组内包含的，不传则不变，传空为清空。可传 list。
+                department_list: 群组内包含的，不传则不变，传空为清空。可传 list。
+                group_list: 群组内包含的群组邮箱ID，不传则不变，传空为清空。可传 list。
+                allow_type: 群组使用权限，0 企业成员，1 任何人，2 组内成员，3 自定义成员。
+                allow_email_list: 允许使用群组群发的成员邮箱地址，不传则不变，传空为清空，协议字段 allow_emaillist。
+                    可传 list。
+                allow_department_list: 允许使用群组群发的部门ID，不传则不变，传空为清空，
+                    协议字段 allow_departmentlist。可传 list。
+                allow_tag_list: 允许使用群组群发的标签ID，不传则不变，传空为清空，协议字段 allow_taglist。可传 list。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

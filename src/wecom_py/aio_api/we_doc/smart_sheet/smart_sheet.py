@@ -60,7 +60,11 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101100
 
         Args:
-            **fields: AddFieldGroupBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、name。
+            **fields: AddFieldGroupBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。表格ID。
+                name: 必填。编组名称，不能和已有名称重复。
+                children: 编组内容。每项可传 field_id。
 
         Returns:
             AddFieldGroupResponse 对象，保留微信返回的业务字段。
@@ -84,7 +88,10 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99904
 
         Args:
-            **fields: AddFieldsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、fields。
+            **fields: AddFieldsBody 定义的关键字参数。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。表格ID。
+                fields: 必填。字段详情。每项可传 field_id、field_title、field_type。
 
         Returns:
             AddFieldsResponse 对象，保留微信返回的业务字段。
@@ -108,7 +115,12 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99907
 
         Args:
-            **fields: AddRecordsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、records。
+            **fields: AddRecordsBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。Smartsheet 子表ID。
+                records: 必填。待添加的行，例如 [{"values": {"数量": 1}}]。
+                key_type: 单元格键的类型，使用字段标题传 CELL_VALUE_KEY_TYPE_FIELD_TITLE，
+                    使用字段 ID 传 CELL_VALUE_KEY_TYPE_FIELD_ID。
 
         Returns:
             AddRecordsResponse 对象，保留微信返回的业务字段。
@@ -132,7 +144,9 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99896
 
         Args:
-            **fields: AddSheetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: AddSheetBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                properties: 智能表属性。可传 sheet_id、title、index。
 
         Returns:
             AddSheetResponse 对象，保留微信返回的业务字段。
@@ -156,7 +170,15 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99900
 
         Args:
-            **fields: AddViewBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、view_title、view_type。
+            **fields: AddViewBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。Smartsheet 子表ID。
+                view_title: 必填。视图标题。
+                view_type: 必填。视图类型，可选表格、看板、画册、甘特图或日历。甘特图和日历需提供对应属性。
+                property_gantt: 甘特视图属性,添加甘特图时必填。
+                    须含 start_date_field_id、end_date_field_id。
+                property_calendar: 日历视图属性，添加日历视图时必填。
+                    须含 start_date_field_id、end_date_field_id。
 
         Returns:
             AddViewResponse 对象，保留微信返回的业务字段。
@@ -182,7 +204,10 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101102
 
         Args:
-            **fields: DeleteFieldGroupsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、field_group_ids。
+            **fields: DeleteFieldGroupsBody 定义的关键字参数。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。子表ID。
+                field_group_ids: 必填。要删除的编组 ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -206,7 +231,10 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99905
 
         Args:
-            **fields: DeleteFieldsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、field_ids。
+            **fields: DeleteFieldsBody 定义的关键字参数。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。表格ID。
+                field_ids: 必填。需要删除的字段id列表。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -232,7 +260,10 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99908
 
         Args:
-            **fields: DeleteRecordsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、record_ids。
+            **fields: DeleteRecordsBody 定义的关键字参数。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。Smartsheet 子表ID。
+                record_ids: 必填。要删除的记录 ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -256,7 +287,9 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99899
 
         Args:
-            **fields: DeleteSheetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id。
+            **fields: DeleteSheetBody 定义的关键字参数。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。删除的Smartsheet 子表 ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -280,7 +313,10 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99901
 
         Args:
-            **fields: DeleteViewsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、view_ids。
+            **fields: DeleteViewsBody 定义的关键字参数。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。Smartsheet 子表ID。
+                view_ids: 必填。要删除的视图ID列表。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -306,7 +342,11 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101103
 
         Args:
-            **fields: GetFieldGroupsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id。
+            **fields: GetFieldGroupsBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。表格ID。
+                offset: 偏移量，初始值为 0。
+                limit: 分页大小 , 每页返回多少条数据。
 
         Returns:
             GetFieldGroupsResponse 对象，保留微信返回的业务字段。
@@ -330,7 +370,15 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101157
 
         Args:
-            **fields: GetFieldsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id。
+            **fields: GetFieldsBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。表格ID。
+                offset: 偏移量，初始值为 0。
+                limit: 分页大小 , 每页返回多少条数据；当不填写该参数或将该参数设置为 0 时，如果总数大于 1000，一次性返回 1000 个字段，
+                    当总数小于 1000 时，返回全部字段；limit 最大值为 1000。
+                view_id: 视图 ID。
+                field_ids: 由字段 ID 组成的 JSON 数组。
+                field_titles: 由字段标题组成的 JSON 数组。
 
         Returns:
             GetFieldsResponse 对象，保留微信返回的业务字段。
@@ -354,7 +402,24 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101158
 
         Args:
-            **fields: GetRecordsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id。
+            **fields: GetRecordsBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。Smartsheet 子表ID。
+                view_id: 视图 ID。
+                record_ids: 由记录 ID 组成的 JSON 数组。
+                key_type: 单元格键的类型，使用字段标题传 CELL_VALUE_KEY_TYPE_FIELD_TITLE，
+                    使用字段 ID 传 CELL_VALUE_KEY_TYPE_FIELD_ID。
+                field_titles: 返回指定列，由字段标题组成的 JSON 数组 ，
+                    key_type 为 `CELL_VALUE_KEY_TYPE_FIELD_TITLE` 时有效。
+                field_ids: 返回指定列，由字段 ID 组成的 JSON 数组 ，
+                    key_type 为 `CELL_VALUE_KEY_TYPE_FIELD_ID` 时有效。
+                sort: 对返回记录进行排序。每项须含 field_title。
+                offset: 偏移量，初始值为 0。
+                limit: 分页大小 , 每页返回多少条数据；当不填写该参数或将该参数设置为 0 时，如果总数大于 1000，一次性返回 1000 行记录，
+                    当总数小于 1000 时，返回全部记录；limit 最大值为 1000。
+                ver: 版本号。
+                filter_spec: 过滤设置，不支持和sort一起使用。可传 conjunction、conditions。
+                need_formula_result: 是否返回公式、引用的结果。
 
         Returns:
             GetRecordsResponse 对象，保留微信返回的业务字段。
@@ -378,7 +443,10 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101154
 
         Args:
-            **fields: GetSheetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: GetSheetBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 指定子表ID查询。
+                need_all_type_sheet: 获取所有类型子表。为true时可获取包含仪表盘和说明页在内的所有类型的子表。
 
         Returns:
             GetSheetResponse 对象，保留微信返回的业务字段。
@@ -402,7 +470,13 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101155
 
         Args:
-            **fields: GetViewsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id。
+            **fields: GetViewsBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。Smartsheet 子表ID。
+                view_ids: 需要查询的视图 ID 数组。
+                offset: 偏移量，初始值为 0。
+                limit: 分页大小 , 每页返回多少条数据；当不填写该参数或将该参数设置为 0 时，如果总数大于 1000，一次性返回 1000 个视图，
+                    当总数小于 1000 时，返回全部视图；limit 最大值为 1000。
 
         Returns:
             GetViewsResponse 对象，保留微信返回的业务字段。
@@ -428,7 +502,12 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101101
 
         Args:
-            **fields: UpdateFieldGroupBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、field_group_id。
+            **fields: UpdateFieldGroupBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。表格ID。
+                field_group_id: 必填。编组id。
+                name: 编组名称，不能和已有名称重复。
+                children: 编组内容。每项可传 field_id。
 
         Returns:
             UpdateFieldGroupResponse 对象，保留微信返回的业务字段。
@@ -454,7 +533,10 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99906
 
         Args:
-            **fields: UpdateFieldsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、fields。
+            **fields: UpdateFieldsBody 定义的关键字参数。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。表格ID。
+                fields: 必填。字段详情。每项可传 field_id、field_title、field_type。
 
         Returns:
             UpdateFieldsResponse 对象，保留微信返回的业务字段。
@@ -480,7 +562,12 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99909
 
         Args:
-            **fields: UpdateRecordsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、records。
+            **fields: UpdateRecordsBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。Smartsheet 子表ID。
+                records: 必填。要修改的行，例如 [{"record_id": "row", "values": {"数量": 2}}]。
+                key_type: 单元格键的类型，使用字段标题传 CELL_VALUE_KEY_TYPE_FIELD_TITLE，
+                    使用字段 ID 传 CELL_VALUE_KEY_TYPE_FIELD_ID。
 
         Returns:
             UpdateRecordsResponse 对象，保留微信返回的业务字段。
@@ -504,7 +591,9 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99898
 
         Args:
-            **fields: UpdateSheetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: UpdateSheetBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                properties: 要更新的工作表属性。可传 sheet_id、title、index。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -528,7 +617,12 @@ class SmartSheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99902
 
         Args:
-            **fields: UpdateViewBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、view_id。
+            **fields: UpdateViewBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                sheet_id: 必填。Smartsheet 子表ID。
+                view_id: 必填。视图ID。
+                view_title: 视图标题。
+                property: 视图的排序/过滤/分组/填色配置。可传 auto_sort、sort_spec、group_spec 等。
 
         Returns:
             UpdateViewResponse 对象，保留微信返回的业务字段。
@@ -557,7 +651,9 @@ class SmartSheetAPI(WorkAPI):
 
         Args:
             key: 目标智能表格 Webhook 地址中的 key。
-            **fields: WebhookBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: WebhookBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                add_records: 新增记录，与 update_records 至少提供一项。每项须含 values。
+                update_records: 更新记录，与 add_records 至少提供一项。每项须含 values、record_id。
 
         Returns:
             WebhookResponse 对象，保留微信返回的业务字段。

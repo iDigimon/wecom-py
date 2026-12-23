@@ -52,7 +52,9 @@ class BatchAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97062
 
         Args:
-            **fields: UserIdToOpenUserIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 open_user_id_list、source_bot_id。
+            **fields: UserIdToOpenUserIdBody 定义的关键字参数。
+                open_user_id_list: 必填。该服务商主体下的密文userid，协议字段 open_userid_list。
+                source_bot_id: 必填。企业智能机器人ID，协议字段 source_botid。
 
         Returns:
             UserIdToOpenUserIdResponse 对象，保留微信返回的业务字段。

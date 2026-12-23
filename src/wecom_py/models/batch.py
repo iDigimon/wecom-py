@@ -5,7 +5,21 @@ from typing import Annotated
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, JSONValue, StatusResponse
+from ..core.models import JSONValue, RequestFields, StatusResponse
+
+
+class BatchCallback(RequestFields, total=False):
+    """批量任务完成后的回调配置.
+
+    Attributes:
+        url: 接收回调事件的地址。
+        token: 验证回调来源的令牌。
+        encodingaeskey: 回调消息的加密密钥。
+    """
+
+    url: str
+    token: str
+    encodingaeskey: str
 
 
 class GetResultResponse(StatusResponse):
@@ -99,7 +113,7 @@ class ReplacePartyBody(TypedDict, total=False):
     """
 
     media_id: Required[str]
-    callback: JSONObject
+    callback: BatchCallback
 
 
 class ReplacePartyResponse(StatusResponse):
@@ -125,7 +139,7 @@ class ReplaceUserBody(TypedDict, total=False):
 
     media_id: Required[str]
     to_invite: bool
-    callback: JSONObject
+    callback: BatchCallback
 
 
 class ReplaceUserResponse(StatusResponse):
@@ -151,7 +165,7 @@ class SyncUserBody(TypedDict, total=False):
 
     media_id: Required[str]
     to_invite: bool
-    callback: JSONObject
+    callback: BatchCallback
 
 
 class SyncUserResponse(StatusResponse):

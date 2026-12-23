@@ -52,7 +52,38 @@ class MiniAppPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98973
 
         Args:
-            **fields: ApplyMchBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 out_request_no、organization_type、business_license_info、merchant_short_name、id_card_info、contact_info、account_info、sales_scene_info、business_id、user_id。
+            **fields: ApplyMchBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                out_request_no: 必填。业务申请编号，长度限制为1~32个字符。
+                organization_type: 必填。主体类型。
+                business_license_info: 必填。营业执照/登记证书信息，1、主体为“个体/企业”时，请上传营业执照。
+                    2、主体为“事业单位/社会团体组织”时，请上传登记证书。
+                    可传 cert_type、business_license_copy_open_wx_pay_media_id、
+                    business_license_number 等。
+                merchant_short_name: 必填。商户简称，UTF-8格式，中文占3个字节，即最多21个汉字长度。
+                    将在支付完成页向买家展示，需与商家的实际售卖商品相符。
+                id_card_info: 必填。经营者/法人证件信息。
+                    可传 id_card_copy_open_wx_pay_media_id、
+                    id_card_national_open_wx_pay_media_id、id_card_name 等。
+                contact_info: 必填。超级管理员信息，超级管理员需在开户后进行签约，并可接收日常重要管理信息和进行资金操作，
+                    请确定其为商户法定代表人或负责人。
+                    可传 contact_type、contact_info、
+                    business_authorization_letter_open_wx_pay_media_id 等。
+                account_info: 必填。结算账户信息，请填写商家提现收款的银行账户信息。
+                    可传 bank_account_type、account_bank、account_name 等。
+                sales_scene_info: 必填。经营场景证明。
+                    可传 type、store_url、store_pic_open_wx_pay_media_id 等。
+                business_id: 必填。经营范围，不同的主体类型可以选择的经营范围是不同的。
+                user_id: 必填。成员标识，协议字段 userid。
+                finance_institution_info: 金融机构许可证信息，当主体是金融机构时必填。
+                    可传 finance_type、finance_license_pics_open_wx_pay_media_id。
+                owner: 经营者/法人是否为受益人，主体类型为企业时，需要填写：1、若经营者/法人是最终受益人，则填写：true。
+                    2、若经营者/法人不是最终受益人，则填写：false。
+                ubo_info: 最终受益人信息。
+                    可传 id_card_copy_open_wx_pay_media_id、
+                    id_card_national_open_wx_pay_media_id、id_card_name 等。
+                qualifications: 商户资质材料。可传 id。
+                business_addition_pics: 补充材料，根据实际审核情况，额外要求提供。
+                    最多可上传5张照片，请填写通过预先上传图片生成好的图片ID。可传 id。
 
         Returns:
             ApplyMchResponse 对象，保留微信返回的业务字段。
@@ -77,7 +108,9 @@ class MiniAppPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97324
 
         Args:
-            **fields: CloseOrderBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 mch_id、out_trade_no。
+            **fields: CloseOrderBody 定义的关键字参数。
+                mch_id: 必填。商户号，协议字段 mchid。
+                out_trade_no: 必填。商户系统内的订单号。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -103,7 +136,19 @@ class MiniAppPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97322
 
         Args:
-            **fields: CreateOrderBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 app_id、mch_id、out_trade_no、description、amount、payer。
+            **fields: CreateOrderBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                app_id: 必填。支付应用标识，协议字段 appid。
+                mch_id: 必填。商户号，协议字段 mchid。
+                out_trade_no: 必填。商户系统内的订单号。
+                description: 必填。订单商品描述。
+                amount: 必填。交易金额信息。须含 total、currency。
+                payer: 必填。付款人信息。须含 openid。
+                scene_key: 交易场景标识，协议字段 scenekey。
+                time_expire: 订单支付截止时间。
+                attach: 商户随订单附带的数据。
+                goods_tag: 商品优惠标记。
+                scene_info: 交易场景及终端信息。须含 payer_client_ip。
+                detail: 订单优惠明细。可传 cost_price、invoice_id、goods_detail。
 
         Returns:
             CreateOrderResponse 对象，保留微信返回的业务字段。
@@ -131,7 +176,8 @@ class MiniAppPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98974
 
         Args:
-            **fields: GetApplymentStatusBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 out_request_no。
+            **fields: GetApplymentStatusBody 定义的关键字参数。
+                out_request_no: 必填。业务申请编号，长度限制为1~32个字符，在中提交。
 
         Returns:
             GetApplymentStatusResponse 对象，保留微信返回的业务字段。
@@ -156,7 +202,11 @@ class MiniAppPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98115
 
         Args:
-            **fields: GetBillBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 bill_date、mch_id。
+            **fields: GetBillBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                bill_date: 必填。账单所属日期。
+                mch_id: 必填。商户号，协议字段 mchid。
+                bill_type: 需要下载的账单类型。
+                tar_type: 账单文件压缩格式。
 
         Returns:
             GetBillResponse 对象，保留微信返回的业务字段。
@@ -182,7 +232,9 @@ class MiniAppPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97323
 
         Args:
-            **fields: GetOrderBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 mch_id、out_trade_no。
+            **fields: GetOrderBody 定义的关键字参数。
+                mch_id: 必填。商户号，协议字段 mchid。
+                out_trade_no: 必填。商户系统内的订单号。
 
         Returns:
             GetOrderResponse 对象，保留微信返回的业务字段。
@@ -208,7 +260,9 @@ class MiniAppPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97352
 
         Args:
-            **fields: GetRefundDetailBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 mch_id、out_refund_no。
+            **fields: GetRefundDetailBody 定义的关键字参数。
+                mch_id: 必填。商户号，协议字段 mchid。
+                out_refund_no: 必填。商户系统内的退款单号，最短长度 1。
 
         Returns:
             GetRefundDetailResponse 对象，保留微信返回的业务字段。
@@ -232,7 +286,12 @@ class MiniAppPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98130
 
         Args:
-            **fields: GetSignBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 app_id、prepay_id、nonce、timestamp。
+            **fields: GetSignBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                app_id: 必填。支付应用标识，协议字段 appid。
+                prepay_id: 必填。预支付交易会话标识，最短长度 1。
+                nonce: 必填。支付请求随机串。
+                timestamp: 必填。支付请求时间戳。
+                sign_type: 支付签名算法类型。
 
         Returns:
             GetSignResponse 对象，保留微信返回的业务字段。
@@ -256,7 +315,14 @@ class MiniAppPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97333
 
         Args:
-            **fields: RefundBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 mch_id、app_id、out_trade_no、out_refund_no、amount。
+            **fields: RefundBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                mch_id: 必填。商户号，协议字段 mchid。
+                app_id: 必填。支付应用标识，协议字段 appid。
+                out_trade_no: 必填。商户系统内的订单号。
+                out_refund_no: 必填。商户系统内的退款单号，最短长度 1。
+                amount: 必填。交易金额信息。须含 total、currency、refund。
+                reason: 申请退款的原因。
+                funds_account: 退款资金来源账户。
 
         Returns:
             RefundResponse 对象，保留微信返回的业务字段。

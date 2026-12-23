@@ -66,7 +66,9 @@ class CgiBinAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94345
 
         Args:
-            **fields: GetLaunchCodeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 operator_user_id、single_chat。
+            **fields: GetLaunchCodeBody 定义的关键字参数。
+                operator_user_id: 必填。当前操作者的userid，协议字段 operator_userid。
+                single_chat: 必填。参数数据结构体。须含 userid。
 
         Returns:
             GetLaunchCodeResponse 对象，保留微信返回的业务字段。

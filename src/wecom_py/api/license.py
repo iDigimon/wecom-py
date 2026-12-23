@@ -68,7 +68,10 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95553
 
         Args:
-            **fields: ActiveAccountBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 active_code、corp_id、user_id。
+            **fields: ActiveAccountBody 定义的关键字参数。
+                active_code: 必填。账号激活码。
+                corp_id: 必填。激活码所属企业corpid，协议字段 corpid。
+                user_id: 必填。成员标识，协议字段 userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -95,7 +98,10 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95553
 
         Args:
-            **fields: ActiveAccountByTypeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 type、corp_id、user_id。
+            **fields: ActiveAccountByTypeBody 定义的关键字参数。
+                type: 必填。账号类型。1：基础账号 2：互通账号。
+                corp_id: 必填。激活码所属企业corpid，协议字段 corpid。
+                user_id: 必填。成员标识，协议字段 userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -122,7 +128,9 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95553
 
         Args:
-            **fields: BatchActiveAccountBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id、active_list。
+            **fields: BatchActiveAccountBody 定义的关键字参数。
+                corp_id: 必填。激活码所属企业corpid，协议字段 corpid。
+                active_list: 必填。需要激活的账号列表。每项须含 active_code、userid。
 
         Returns:
             BatchActiveAccountResponse 对象，保留微信返回的业务字段。
@@ -149,7 +157,9 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95552
 
         Args:
-            **fields: BatchGetActiveInfoByCodeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id、active_code_list。
+            **fields: BatchGetActiveInfoByCodeBody 定义的关键字参数。
+                corp_id: 必填。要查询的企业的corpid，协议字段 corpid。
+                active_code_list: 必填。激活码列表，最多不超过1000个。
 
         Returns:
             BatchGetActiveInfoByCodeResponse 对象，保留微信返回的业务字段。
@@ -176,7 +186,13 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96059
 
         Args:
-            **fields: BatchShareActiveCodeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 from_corp_id、to_corp_id、share_list。
+            **fields: BatchShareActiveCodeBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                from_corp_id: 必填。上游/上级企业corpid，协议字段 from_corpid。
+                to_corp_id: 必填。下游/下级企业corpid，协议字段 to_corpid。
+                share_list: 必填。分配的接口许可列表。
+                    每次分配激活码不可超过1000个，且每次分配给下游/下级企业的激活码数不可超过上下游/企业互联通讯录中该下游企业人数的2倍。
+                    每项须含 active_code。
+                corp_link_type: 分配场景，0 表示上下游，1 表示企业互联，默认 0。
 
         Returns:
             BatchShareActiveCodeResponse 对象，保留微信返回的业务字段。
@@ -203,7 +219,9 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95673
 
         Args:
-            **fields: BatchTransferLicenseBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id、transfer_list。
+            **fields: BatchTransferLicenseBody 定义的关键字参数。
+                corp_id: 必填。待绑定激活的成员所属企业corpid，协议字段 corpid。
+                transfer_list: 必填。继承信息列表。每项须含 handover_userid、takeover_userid。
 
         Returns:
             BatchTransferLicenseResponse 对象，保留微信返回的业务字段。
@@ -228,7 +246,9 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96106
 
         Args:
-            **fields: CancelOrderBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 order_id。
+            **fields: CancelOrderBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                order_id: 必填。订单id。
+                corp_id: 企业id。如果是多企业新购订单时不填，否则必填，协议字段 corpid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -255,7 +275,16 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95644
 
         Args:
-            **fields: CreateNewOrderBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id、buyer_user_id、account_count、account_duration。
+            **fields: CreateNewOrderBody 定义的关键字参数。
+                corp_id: 必填。企业id，协议字段 corpid。
+                buyer_user_id: 必填。下单人。服务商企业内成员的明文userid。
+                    该userid必须登录过企业微信，并且企业微信已绑定微信，且必须为服务商企业内具有“购买接口许可”权限的管理员。
+                    最终也支持由其他人支付，协议字段 buyer_userid。
+                account_count: 必填。账号个数详情，基础账号跟互通账号不能同时为0。
+                    可传 base_count、external_contact_count。
+                account_duration: 必填。账号购买时长。
+                    总购买时长为(months*31+days)天，最少购买1个月(31天)，最多购买60个月(1860天)。
+                    若企业为服务商测试企业，只支持购买1个月，不支持指定天购买。可传 months、days。
 
         Returns:
             CreateNewOrderResponse 对象，保留微信返回的业务字段。
@@ -282,7 +311,11 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98892
 
         Args:
-            **fields: CreateNewOrderJobBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 buy_list。
+            **fields: CreateNewOrderJobBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                buy_list: 必填。企业新购信息列表。每次最多传10个，每个jobid最多关联100000个BuyInfo。
+                    每项可传 corpid、account_count、account_duration 等。
+                job_id: 多企业新购任务id：不传：默认创建一个新任务。
+                    有传：必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid。
 
         Returns:
             CreateNewOrderJobResponse 对象，保留微信返回的业务字段。
@@ -309,7 +342,12 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95646
 
         Args:
-            **fields: CreateRenewOrderJobBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id、account_list。
+            **fields: CreateRenewOrderJobBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                corp_id: 必填。企业id，协议字段 corpid。
+                account_list: 必填。续期的账号列表，每次最多1000个。
+                    同一个jobid最多关联1000000个基础账号跟1000000个互通账号。每项须含 userid、type。
+                job_id: 任务id，若不传则默认创建一个新任务。
+                    若指定第一次调用后拿到jobid，可以通过该接口将jobid关联多个userid，协议字段 jobid。
 
         Returns:
             CreateRenewOrderJobResponse 对象，保留微信返回的业务字段。
@@ -336,7 +374,9 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95552
 
         Args:
-            **fields: GetActiveInfoByCodeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id、active_code。
+            **fields: GetActiveInfoByCodeBody 定义的关键字参数。
+                corp_id: 必填。要查询的企业的corpid，协议字段 corpid。
+                active_code: 必填。激活码。
 
         Returns:
             GetActiveInfoByCodeResponse 对象，保留微信返回的业务字段。
@@ -363,7 +403,9 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95555
 
         Args:
-            **fields: GetActiveInfoByUserBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id、user_id。
+            **fields: GetActiveInfoByUserBody 定义的关键字参数。
+                corp_id: 必填。企业corpid，协议字段 corpid。
+                user_id: 必填。成员标识，协议字段 userid。
 
         Returns:
             GetActiveInfoByUserResponse 对象，保留微信返回的业务字段。
@@ -390,7 +432,10 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95844
 
         Args:
-            **fields: GetAppLicenseInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id、suite_id。
+            **fields: GetAppLicenseInfoBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                corp_id: 必填。企业id，协议字段 corpid。
+                suite_id: 必填。套件id。
+                app_id: 旧的多应用套件中的应用id，新开发者请忽略，协议字段 appid。
 
         Returns:
             GetAppLicenseInfoResponse 对象，保留微信返回的业务字段。
@@ -417,7 +462,8 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95874
 
         Args:
-            **fields: GetAutoActiveStatusBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id。
+            **fields: GetAutoActiveStatusBody 定义的关键字参数。
+                corp_id: 必填。查询的企业corpid。要求服务商为企业购买过接口许可才有查询结果，协议字段 corpid。
 
         Returns:
             GetAutoActiveStatusResponse 对象，保留微信返回的业务字段。
@@ -442,7 +488,8 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95648
 
         Args:
-            **fields: GetOrderBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 order_id。
+            **fields: GetOrderBody 定义的关键字参数。
+                order_id: 必填。订单id。
 
         Returns:
             GetOrderResponse 对象，保留微信返回的业务字段。
@@ -469,7 +516,10 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98893
 
         Args:
-            **fields: GetUnionOrderBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 order_id。
+            **fields: GetUnionOrderBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                order_id: 必填。订单id。
+                limit: 返回的最大记录数，整型，最大值1000，默认值500。
+                cursor: 用于分页查询的游标，字符串类型，填写上一次调用返回的 next_cursor，首次调用可不填。
 
         Returns:
             GetUnionOrderResponse 对象，保留微信返回的业务字段。
@@ -496,7 +546,10 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95544
 
         Args:
-            **fields: ListActivedAccountBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id。
+            **fields: ListActivedAccountBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                corp_id: 必填。企业corpid。若为上下游场景，为上游企业corpid，协议字段 corpid。
+                limit: 返回的最大记录数，整型，最大值1000，默认值500。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
 
         Returns:
             ListActivedAccountResponse 对象，保留微信返回的业务字段。
@@ -521,7 +574,14 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95647
 
         Args:
-            **fields: ListOrderBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListOrderBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                corp_id: 企业id。若指定corpid且corpid为服务商测试企业，则返回的订单列表为测试订单列表。
+                    否则只返回正式订单列表，协议字段 corpid。
+                start_time: 开始时间,下单时间。可不填。但是不能单独指定该字段，start_time跟end_time必须同时指定。
+                end_time: 结束时间,下单时间。起始时间跟结束时间不能超过31天。可不填。
+                    但是不能单独指定该字段，start_time跟end_time必须同时指定。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+                limit: 返回的最大记录数，整型，最大值1000，默认值500。
 
         Returns:
             ListOrderResponse 对象，保留微信返回的业务字段。
@@ -548,7 +608,10 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95649
 
         Args:
-            **fields: ListOrderAccountBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 order_id。
+            **fields: ListOrderAccountBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                order_id: 必填。订单号。
+                limit: 返回的最大记录数，整型，最大值1000，默认值500。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
 
         Returns:
             ListOrderAccountResponse 对象，保留微信返回的业务字段。
@@ -575,7 +638,9 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98892
 
         Args:
-            **fields: NewOrderJobResultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 job_id。
+            **fields: NewOrderJobResultBody 定义的关键字参数。
+                job_id: 必填。多企业新购任务id：不传：默认创建一个新任务。
+                    有传：必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid。
 
         Returns:
             NewOrderJobResultResponse 对象，保留微信返回的业务字段。
@@ -602,7 +667,8 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99415
 
         Args:
-            **fields: PayJobResultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 job_id。
+            **fields: PayJobResultBody 定义的关键字参数。
+                job_id: 必填。支付任务的jobid，协议字段 jobid。
 
         Returns:
             PayJobResultResponse 对象，保留微信返回的业务字段。
@@ -629,7 +695,9 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95873
 
         Args:
-            **fields: SetAutoActiveStatusBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id、auto_active_status。
+            **fields: SetAutoActiveStatusBody 定义的关键字参数。
+                corp_id: 必填。企业corpid，要求服务商为企业购买过接口许可，购买指支付完成，购买并退款成功包括在内，协议字段 corpid。
+                auto_active_status: 必填。许可自动激活状态。0：关闭，1：打开。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -656,7 +724,12 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98892
 
         Args:
-            **fields: SubmitNewOrderJobBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 job_id、buyer_user_id。
+            **fields: SubmitNewOrderJobBody 定义的关键字参数。
+                job_id: 必填。多企业新购任务id：不传：默认创建一个新任务。
+                    有传：必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid。
+                buyer_user_id: 必填。下单人，服务商企业内成员的明文userid。
+                    该userid必须登录过企业微信，并且企业微信已绑定微信，且必须为服务商企业内具有“购买接口许可”权限的管理员，
+                    协议字段 buyer_userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -683,7 +756,13 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95646
 
         Args:
-            **fields: SubmitOrderJobBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 job_id、buyer_user_id、account_duration。
+            **fields: SubmitOrderJobBody 定义的关键字参数。
+                job_id: 必填。任务id，若不传则默认创建一个新任务。
+                    若指定第一次调用后拿到jobid，可以通过该接口将jobid关联多个userid，协议字段 jobid。
+                buyer_user_id: 必填。下单人，服务商企业内成员的明文userid。
+                    该userid必须登录过企业微信，并且企业微信已绑定微信，且必须为服务商企业内具有“购买接口许可”权限的管理员，
+                    协议字段 buyer_userid。
+                account_duration: 必填。账号购买时长。可传 months、days。
 
         Returns:
             SubmitOrderJobResponse 对象，保留微信返回的业务字段。
@@ -710,7 +789,11 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99415
 
         Args:
-            **fields: SubmitPayJobBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 payer_user_id、order_id。
+            **fields: SubmitPayJobBody 定义的关键字参数。
+                payer_user_id: 必填。支付人，服务商企业内成员的明文userid，用于充值账户的流水记录。
+                    该userid必须登录过企业微信，并且企业微信已绑定微信，且必须为服务商企业内具有“购买接口许可”权限的管理员，
+                    协议字段 payer_userid。
+                order_id: 必填。要使用充值账户余额支付的接口许可订单id。
 
         Returns:
             SubmitPayJobResponse 对象，保留微信返回的业务字段。
@@ -737,7 +820,8 @@ class LicenseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96515
 
         Args:
-            **fields: SupportPolicyQueryBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 corp_id。
+            **fields: SupportPolicyQueryBody 定义的关键字参数。
+                corp_id: 必填。企业id，支持加密和非加密的corpid，协议字段 corpid。
 
         Returns:
             SupportPolicyQueryResponse 对象，保留微信返回的业务字段。

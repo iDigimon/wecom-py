@@ -24,7 +24,9 @@ class ServiceStateAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94669
 
         Args:
-            **fields: GetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 open_kf_id、external_user_id。
+            **fields: GetBody 定义的关键字参数。
+                open_kf_id: 必填。客服账号ID，协议字段 open_kfid。
+                external_user_id: 必填。微信客户的external_userid，协议字段 external_userid。
 
         Returns:
             GetResponse 对象，保留微信返回的业务字段。
@@ -48,7 +50,12 @@ class ServiceStateAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94669
 
         Args:
-            **fields: TransBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 open_kf_id、external_user_id、service_state。
+            **fields: TransBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                open_kf_id: 必填。客服账号ID，协议字段 open_kfid。
+                external_user_id: 必填。微信客户的external_userid，协议字段 external_userid。
+                service_state: 必填。当前的会话状态，状态定义参考概述中的表格。
+                servicer_user_id: 接待人员的userid。第三方应用为密文userid，即open_userid。
+                    仅当state=3时有效，协议字段 servicer_userid。
 
         Returns:
             TransResponse 对象，保留微信返回的业务字段。

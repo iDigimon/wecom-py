@@ -1,12 +1,34 @@
 """企业微信 security.trust_device 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import IntOption, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class TrustedDevice(RequestFields, total=False):
+    """导入的可信设备.
+
+    Attributes:
+        system: 必填。操作系统。
+        mac_addr: 网卡地址列表，Windows 设备必填。
+        motherboard_uuid: 主板标识。
+        harddisk_uuid: 硬盘序列号列表。
+        domain: 域名。
+        pc_name: 计算机名。
+        seq_no: Mac 序列号，导入 Mac 时必填。
+    """
+
+    system: Required[Literal["Windows", "Mac"]]
+    mac_addr: list[str]
+    motherboard_uuid: str
+    harddisk_uuid: list[str]
+    domain: str
+    pc_name: str
+    seq_no: str
 
 
 class ApproveBody(TypedDict, total=False):
@@ -39,7 +61,7 @@ class DeleteBody(TypedDict, total=False):
         device_code_list: 设备编码列表，必填。
     """
 
-    type: Required[int]
+    type: Required[IntOption[Literal[1, 2, 3]]]
     device_code_list: Required[list[str]]
 
 
@@ -52,7 +74,7 @@ class GetByUserBody(TypedDict, total=False):
     """
 
     last_login_user_id: Required[Annotated[str, Field(alias="last_login_userid")]]
-    type: Required[int]
+    type: Required[IntOption[Literal[1, 2, 3]]]
 
 
 class GetByUserResponse(StatusResponse):
@@ -72,7 +94,7 @@ class ImportBody(TypedDict, total=False):
         device_list: 可信设备列表，必填。
     """
 
-    device_list: Required[list[JSONObject]]
+    device_list: Required[list[TrustedDevice]]
 
 
 class ImportResponse(StatusResponse):
@@ -96,7 +118,7 @@ class ListBody(TypedDict, total=False):
 
     cursor: str
     limit: int
-    type: Required[int]
+    type: Required[IntOption[Literal[1, 2, 3]]]
 
 
 class ListResponse(StatusResponse):

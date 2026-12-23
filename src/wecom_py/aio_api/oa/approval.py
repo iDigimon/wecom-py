@@ -30,7 +30,9 @@ class ApprovalAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92630
 
         Args:
-            **fields: CopyTemplateBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: CopyTemplateBody 定义的关键字参数。
+                open_template_id: 必填。服务商审批模板的唯一标识id。
+                    可在“获取审批单据详情”、“审批状态变化回调通知”中获得，也可在服务商后台-应用管理-审批模板的模板编辑页面中获得。
 
         Returns:
             CopyTemplateResponse 对象，保留微信返回的业务字段。
@@ -59,7 +61,9 @@ class ApprovalAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97437
 
         Args:
-            **fields: CreateTemplateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 template_name、template_content。
+            **fields: CreateTemplateBody 定义的关键字参数。
+                template_name: 必填。模版名称数组。每项须含 text、lang。
+                template_content: 必填。审批模版控件设置，由多个表单控件及其内容组成，其中包含需要对控件赋值的信息。须含 controls。
 
         Returns:
             CreateTemplateResponse 对象，保留微信返回的业务字段。
@@ -88,7 +92,10 @@ class ApprovalAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97438
 
         Args:
-            **fields: UpdateTemplateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 template_id、template_name、template_content。
+            **fields: UpdateTemplateBody 定义的关键字参数。
+                template_id: 必填。模版id。
+                template_name: 必填。模版名称数组。每项须含 text、lang。
+                template_content: 必填。审批模版控件设置，可以参考一节 template_content 参数说明。须含 controls。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

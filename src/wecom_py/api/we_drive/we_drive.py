@@ -63,7 +63,10 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93039
 
         Args:
-            **fields: FileAclAddBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 file_id、auth_info。
+            **fields: FileAclAddBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                file_id: 必填。微盘文件 ID，协议字段 fileid。
+                auth_info: 必填。添加成员的信息。每项可传 type、userid、departmentid 等。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -87,7 +90,10 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93040
 
         Args:
-            **fields: FileAclDelBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 file_id、auth_info。
+            **fields: FileAclDelBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                file_id: 必填。微盘文件 ID，协议字段 fileid。
+                auth_info: 必填。被移除的成员信息。每项可传 type、userid、departmentid 等。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -111,7 +117,12 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93034
 
         Args:
-            **fields: FileCreateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 space_id、father_id、file_type、file_name。
+            **fields: FileCreateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                space_id: 必填。空间spaceid，协议字段 spaceid。
+                father_id: 必填。父目录fileid, 在根目录时为空间spaceid，协议字段 fatherid。
+                file_type: 必填。文件类型, 1:文件夹 3:微文档(文档) 4:微文档(表格)。
+                file_name: 必填。文件名字。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             FileCreateResponse 对象，保留微信返回的业务字段。
@@ -135,7 +146,9 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93037
 
         Args:
-            **fields: FileDeleteBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 file_id。
+            **fields: FileDeleteBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                file_id: 必填。微盘文件 ID，协议字段 fileid。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -161,7 +174,10 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93033
 
         Args:
-            **fields: FileDownloadBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: FileDownloadBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                user_id: 成员标识，协议字段 userid。
+                file_id: 待下载的普通文件 ID，不支持文件夹。和 selected_ticket 至少提供一项，协议字段 fileid。
+                selected_ticket: 客户端选择文件时返回的临时票据，和 file_id 至少提供一项。
 
         Returns:
             FileDownloadResponse 对象，保留微信返回的业务字段。
@@ -189,7 +205,9 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93038
 
         Args:
-            **fields: FileInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 file_id。
+            **fields: FileInfoBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                file_id: 必填。微盘文件 ID，协议字段 fileid。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             FileInfoResponse 对象，保留微信返回的业务字段。
@@ -213,7 +231,13 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93031
 
         Args:
-            **fields: FileListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 space_id、father_id、sort_type、start、limit。
+            **fields: FileListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                space_id: 必填。空间spaceid，协议字段 spaceid。
+                father_id: 必填。当前目录的fileid,根目录时为空间spaceid，协议字段 fatherid。
+                sort_type: 必填。列表排序方式 1:名字升序；2:名字降序；3:大小升序；4:大小降序；5:修改时间升序；6:修改时间降序。
+                start: 必填。首次填0, 后续填上一次请求返回的next_start。
+                limit: 必填。分批拉取最大文件数, 不超过1000。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             FileListResponse 对象，保留微信返回的业务字段。
@@ -237,7 +261,11 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93036
 
         Args:
-            **fields: FileMoveBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 father_id、file_id。
+            **fields: FileMoveBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                father_id: 必填。当前目录的fileid,根目录时为空间spaceid，协议字段 fatherid。
+                file_id: 必填。微盘文件 ID，协议字段 fileid。
+                user_id: 成员标识，协议字段 userid。
+                replace: 目标目录存在同名文件时，传 True 覆盖，传 False 自动重命名移入的文件。
 
         Returns:
             FileMoveResponse 对象，保留微信返回的业务字段。
@@ -261,7 +289,10 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93035
 
         Args:
-            **fields: FileRenameBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 file_id、new_name。
+            **fields: FileRenameBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                file_id: 必填。微盘文件 ID，协议字段 fileid。
+                new_name: 必填。重命名后的文件名。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             FileRenameResponse 对象，保留微信返回的业务字段。
@@ -287,7 +318,9 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97892
 
         Args:
-            **fields: FileSecureSettingBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 file_id。
+            **fields: FileSecureSettingBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                file_id: 必填。微盘文件 ID，协议字段 fileid。
+                watermark: 文件水印设置。可传 margin_type、show_visitor_name、show_text 等。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -311,7 +344,11 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93041
 
         Args:
-            **fields: FileSettingBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 file_id、auth_scope。
+            **fields: FileSettingBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                file_id: 必填。微盘文件 ID，协议字段 fileid。
+                auth_scope: 必填。权限范围：1:指定人 2:企业内 3:企业外。
+                user_id: 成员标识，协议字段 userid。
+                auth: 传 1 允许浏览和下载。专业版企业对普通文档可传 4 仅允许预览，省略则保持原权限。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -335,7 +372,9 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93042
 
         Args:
-            **fields: FileShareBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 file_id。
+            **fields: FileShareBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                file_id: 必填。微盘文件 ID，协议字段 fileid。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             FileShareResponse 对象，保留微信返回的业务字段。
@@ -361,7 +400,14 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93032
 
         Args:
-            **fields: FileUploadBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 file_name、file_base64_content。
+            **fields: FileUploadBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                file_name: 必填。文件名字。
+                file_base64_content: 必填。文件内容base64（注意：只需要填入文件内容的Base64，
+                    不需要添加任何如："data:application/x-javascript;base64" 的数据类型描述信息）。
+                user_id: 成员标识，协议字段 userid。
+                space_id: 未传 selected_ticket 时必填。目标空间 ID，协议字段 spaceid。
+                father_id: 未传 selected_ticket 时必填。父目录 ID，根目录使用空间 ID，协议字段 fatherid。
+                selected_ticket: 客户端选择操作产生的临时票据。
 
         Returns:
             FileUploadResponse 对象，保留微信返回的业务字段。
@@ -393,7 +439,8 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98004
 
         Args:
-            **fields: FileUploadFinishBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 upload_key。
+            **fields: FileUploadFinishBody 定义的关键字参数。
+                upload_key: 必填。文件上传凭证。不命中秒传时返回，作为file_upload_part参数。
 
         Returns:
             FileUploadFinishResponse 对象，保留微信返回的业务字段。
@@ -419,7 +466,14 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98004
 
         Args:
-            **fields: FileUploadInitBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 file_name、size、block_sha。
+            **fields: FileUploadInitBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                file_name: 必填。文件名字。
+                size: 必填。文件大小。最大支持20G。
+                block_sha: 必填。文件分块累积sha值，按分块顺序填入数组。
+                space_id: 空间spaceid，协议字段 spaceid。
+                father_id: 当前目录的fileid，根目录时为空间spaceid，协议字段 fatherid。
+                selected_ticket: 返回的selectedTicket。若填此参数，则不需要填`spaceid`/`fatherid`。
+                skip_push_card: 文件创建完成时是否推送企业微信卡片。默认false，即默认推送卡片。
 
         Returns:
             FileUploadInitResponse 对象，保留微信返回的业务字段。
@@ -443,7 +497,12 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98004
 
         Args:
-            **fields: FileUploadPartBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 upload_key、index、file_base64_content。
+            **fields: FileUploadPartBody 定义的关键字参数。
+                upload_key: 必填。文件上传凭证。不命中秒传时返回，作为file_upload_part参数。
+                index: 必填。文件分块号。文件内容按2M分块，从1开始。
+                file_base64_content: 必填。分块的文件内容base64。
+                    （注意：只需要填入文件内容的Base64，
+                    不需要添加任何如："data:application/x-javascript;base64" 的数据类型描述信息）。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -469,7 +528,8 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97891
 
         Args:
-            **fields: GetFilePermissionBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 file_id。
+            **fields: GetFilePermissionBody 定义的关键字参数。
+                file_id: 必填。微盘文件 ID，协议字段 fileid。
 
         Returns:
             GetFilePermissionResponse 对象，保留微信返回的业务字段。
@@ -493,7 +553,7 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95856
 
         Args:
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             MngCapacityResponse 对象，保留微信返回的业务字段。
@@ -517,7 +577,7 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95856
 
         Args:
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             MngProInfoResponse 对象，保留微信返回的业务字段。
@@ -543,7 +603,8 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97878
 
         Args:
-            **fields: NewSpaceInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 space_id。
+            **fields: NewSpaceInfoBody 定义的关键字参数。
+                space_id: 必填。空间spaceid，协议字段 spaceid。
 
         Returns:
             NewSpaceInfoResponse 对象，保留微信返回的业务字段。
@@ -567,7 +628,10 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93027
 
         Args:
-            **fields: SpaceAclAddBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 space_id、auth_info。
+            **fields: SpaceAclAddBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                space_id: 必填。空间spaceid，协议字段 spaceid。
+                auth_info: 必填。被添加的空间成员信息。每项可传 type、userid、departmentid 等。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -591,7 +655,10 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93028
 
         Args:
-            **fields: SpaceAclDelBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 space_id、auth_info。
+            **fields: SpaceAclDelBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                space_id: 必填。空间spaceid，协议字段 spaceid。
+                auth_info: 必填。被移除的空间成员信息。每项可传 type、userid、departmentid 等。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -615,7 +682,11 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93023
 
         Args:
-            **fields: SpaceCreateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 space_name。
+            **fields: SpaceCreateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                space_name: 必填。空间标题。
+                user_id: 成员标识，协议字段 userid。
+                auth_info: 空间其他成员信息。每项可传 type、userid、departmentid 等。
+                space_sub_type: 微盘空间的子类型。
 
         Returns:
             SpaceCreateResponse 对象，保留微信返回的业务字段。
@@ -639,7 +710,9 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93025
 
         Args:
-            **fields: SpaceDismissBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 space_id。
+            **fields: SpaceDismissBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                space_id: 必填。空间spaceid，协议字段 spaceid。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -663,7 +736,9 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93026
 
         Args:
-            **fields: SpaceInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 space_id。
+            **fields: SpaceInfoBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                space_id: 必填。空间spaceid，协议字段 spaceid。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             SpaceInfoResponse 对象，保留微信返回的业务字段。
@@ -687,7 +762,10 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93024
 
         Args:
-            **fields: SpaceRenameBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 space_id、space_name。
+            **fields: SpaceRenameBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                space_id: 必填。空间spaceid，协议字段 spaceid。
+                space_name: 必填。重命名后的空间名。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -711,7 +789,18 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93029
 
         Args:
-            **fields: SpaceSettingBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 space_id。
+            **fields: SpaceSettingBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                space_id: 必填。空间spaceid，协议字段 spaceid。
+                user_id: 成员标识，协议字段 userid。
+                enable_watermark: 是否启用水印。仅专业版企业可设置，省略则保持原设置。
+                add_member_only_admin: 是否仅允许管理员增减空间成员和修改文件分享设置，省略则保持原设置。
+                enable_share_url: 是否启用成员邀请链接，省略则保持原设置。
+                share_url_no_approve: 是否允许通过链接免审批加入空间，省略则保持原设置。
+                share_url_no_approve_default_auth: 邀请链接默认权限。
+                    1:仅浏览（可下载）2:可编辑 4:可预览（仅专业版企业可设置）；如果不填充此字段为保持原有状态。
+                ban_share_external: 是否禁止分享到企业外部。
+                default_file_scope: 空间中文件的默认访问范围。
+                enable_confidential_mode: 是否开启保密模式。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -735,7 +824,9 @@ class WeDriveAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93030
 
         Args:
-            **fields: SpaceShareBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 space_id。
+            **fields: SpaceShareBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                space_id: 必填。空间spaceid，协议字段 spaceid。
+                user_id: 成员标识，协议字段 userid。
 
         Returns:
             SpaceShareResponse 对象，保留微信返回的业务字段。

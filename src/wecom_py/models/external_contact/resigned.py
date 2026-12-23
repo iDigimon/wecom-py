@@ -36,8 +36,8 @@ class TransferResultBody(TypedDict, total=False):
     """查询客户接替状态的 JSON 业务字段.
 
     Attributes:
-        handover_user_id: 原添加成员的```userid```，协议字段 handover_userid，必填。
-        takeover_user_id: 接替成员的```userid```，协议字段 takeover_userid，必填。
+        handover_user_id: 原添加成员的userid，协议字段 handover_userid，必填。
+        takeover_user_id: 接替成员的userid，协议字段 takeover_userid，必填。
         cursor: 分页查询的cursor，每个分页返回的数据不会超过1000条；不填或为空表示获取第一个分页。
     """
 

@@ -1,5 +1,7 @@
 """企业微信 chat_data 接口."""
 
+from typing import Literal
+
 from typing_extensions import Unpack
 
 from .._field_names import wire_body
@@ -47,7 +49,8 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99966
 
         Args:
-            **fields: AsyncProgramResultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 job_id。
+            **fields: AsyncProgramResultBody 定义的关键字参数。
+                job_id: 必填。任务id，协议字段 jobid。
 
         Returns:
             AsyncProgramResultResponse 对象，保留微信返回的业务字段。
@@ -73,7 +76,10 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99966
 
         Args:
-            **fields: AsyncProgramTaskBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 program_id、ability_id、request_data。
+            **fields: AsyncProgramTaskBody 定义的关键字参数。
+                program_id: 必填。应用关联的程序id。
+                ability_id: 必填。程序关联的能力id。
+                request_data: 必填。请求的输入JSON，要求与配置的格式匹配。
 
         Returns:
             AsyncProgramTaskResponse 对象，保留微信返回的业务字段。
@@ -99,7 +105,8 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/100113
 
         Args:
-            **fields: CheckDebugModeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 program_id。
+            **fields: CheckDebugModeBody 定义的关键字参数。
+                program_id: 必填。应用关联的程序id。
 
         Returns:
             CheckDebugModeResponse 对象，保留微信返回的业务字段。
@@ -123,7 +130,8 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/100088
 
         Args:
-            **fields: CloseDebugModeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 program_id。
+            **fields: CloseDebugModeBody 定义的关键字参数。
+                program_id: 必填。应用关联的程序id。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -149,7 +157,9 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99962
 
         Args:
-            **fields: GetAuthUserListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetAuthUserListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                cursor: 上一次调用时返回的next_cursor，第一次拉取可以不填。
+                limit: 本次查询返回的最大条数。不超过1000，默认200条。
 
         Returns:
             GetAuthUserListResponse 对象，保留微信返回的业务字段。
@@ -175,7 +185,7 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/100244
 
         Args:
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             GetCorpAuthInfoResponse 对象，保留微信返回的业务字段。
@@ -202,7 +212,8 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/100139
 
         Args:
-            **fields: GetHideSensitiveInfoConfigBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id。
+            **fields: GetHideSensitiveInfoConfigBody 定义的关键字参数。
+                user_id: 必填。成员标识，协议字段 userid。
 
         Returns:
             GetHideSensitiveInfoConfigResponse 对象，保留微信返回的业务字段。
@@ -226,7 +237,8 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/100108
 
         Args:
-            **fields: GetLogLevelBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 program_id。
+            **fields: GetLogLevelBody 定义的关键字参数。
+                program_id: 必填。应用关联的程序id。
 
         Returns:
             GetLogLevelResponse 对象，保留微信返回的业务字段。
@@ -250,7 +262,9 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/100087
 
         Args:
-            **fields: OpenDebugModeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 program_id、debug_token。
+            **fields: OpenDebugModeBody 定义的关键字参数。
+                program_id: 必填。应用关联的程序id。
+                debug_token: 必填。程序的调试凭证。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -276,7 +290,9 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/100139
 
         Args:
-            **fields: SetHideSensitiveInfoConfigBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id、config。
+            **fields: SetHideSensitiveInfoConfigBody 定义的关键字参数。
+                user_id: 必填。成员标识，协议字段 userid。
+                config: 必填。敏感信息隐藏配置，详见Config结构说明。可传 hide_mobile、hide_idcard、hide_bankno。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -300,7 +316,9 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/100108
 
         Args:
-            **fields: SetLogLevelBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 program_id、log_level。
+            **fields: SetLogLevelBody 定义的关键字参数。
+                program_id: 必填。应用关联的程序id。
+                log_level: 必填。日志级别。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -324,7 +342,9 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99961
 
         Args:
-            **fields: SetPublicKeyBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 public_key、public_key_ver。
+            **fields: SetPublicKeyBody 定义的关键字参数。
+                public_key: 必填。开发者为该企业生成的公钥，可以参考下方使用openssl命令生成。
+                public_key_ver: 必填。公钥对应的版本号，当重复调用该接口更换公钥时要求比旧公钥版本号大。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -350,7 +370,9 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99963
 
         Args:
-            **fields: SetReceiveCallbackBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 program_id。
+            **fields: SetReceiveCallbackBody 定义的关键字参数。
+                program_id: 必填。应用关联的程序id，同一个应用只能设置一个程序接收。
+                    若先设置了程序A接收，再调用该接口设置程序B时，会更改为程序B接收。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -376,7 +398,12 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99965
 
         Args:
-            **fields: SyncCallProgramBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 program_id、ability_id、request_data。
+            **fields: SyncCallProgramBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                program_id: 必填。应用关联的程序id。
+                ability_id: 必填。程序关联的能力id。
+                request_data: 必填。请求的输入JSON，要求与配置的输入协议格式匹配，如需使用，
+                    请留意Java版本demo的输入无需在request_data内包裹一层input对象。
+                notify_id: 专区通知应用时返回的通知 ID。
 
         Returns:
             SyncCallProgramResponse 对象，保留微信返回的业务字段。
@@ -394,7 +421,9 @@ class ChatDataAPI(WorkAPI):
 
     @renamed_keywords(type="media_type")
     @validate_request
-    def upload_media(self, *, media_type: str, media: Upload) -> MediaUploadResponse:
+    def upload_media(
+        self, *, media_type: Literal["file"], media: Upload
+    ) -> MediaUploadResponse:
         """接口英文名：upload_media.
 
         该接口用于上传临时文件到专区。
@@ -402,7 +431,7 @@ class ChatDataAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/100174
 
         Args:
-            media_type: 上传素材的类型，按此接口支持的微信素材类型填写。
+            media_type: 上传的素材类型，支持 file。
             media: 要上传的文件，可传字节、二进制文件对象或含文件名的元组。
 
         Returns:

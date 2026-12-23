@@ -39,7 +39,12 @@ class CustomerAcquisitionAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97297
 
         Args:
-            **fields: CreateLinkBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 link_name。
+            **fields: CreateLinkBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                link_name: 必填。链接名称,最长为30个字符。
+                range: 业务规则适用的成员或部门范围。可传 user_list、department_list。
+                skip_verify: 是否无需验证，默认为true。
+                priority_option: 获客链接的优先分配选项。可传 priority_type、priority_userid_list。
+                mark_source: 是否标记客户添加来源为该应用创建的获客链接, 默认值为true; 仅对「营销获客」应用生效。
 
         Returns:
             CreateLinkResponse 对象，保留微信返回的业务字段。
@@ -65,7 +70,9 @@ class CustomerAcquisitionAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99603
 
         Args:
-            **fields: CreateOnceKeyBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 link_id。
+            **fields: CreateOnceKeyBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                link_id: 必填。获客链接id。
+                key_num: 生成的代支付key数量，默认100，最大可填写1000。
 
         Returns:
             CreateOnceKeyResponse 对象，保留微信返回的业务字段。
@@ -89,7 +96,10 @@ class CustomerAcquisitionAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97298
 
         Args:
-            **fields: CustomerBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 link_id。
+            **fields: CustomerBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                link_id: 必填。获客链接id。需要是当前应用创建。
+                limit: 返回的最大记录数，整型，最大值1000。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
 
         Returns:
             CustomerResponse 对象，保留微信返回的业务字段。
@@ -113,7 +123,8 @@ class CustomerAcquisitionAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97297
 
         Args:
-            **fields: DeleteLinkBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 link_id。
+            **fields: DeleteLinkBody 定义的关键字参数。
+                link_id: 必填。获客链接id。需要是当前应用创建。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -137,7 +148,9 @@ class CustomerAcquisitionAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97297
 
         Args:
-            **fields: GetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 link_id。
+            **fields: GetBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                link_id: 必填。获客链接id。需要是当前应用创建。
+                extra: 需要额外获取的获客信息。
 
         Returns:
             GetResponse 对象，保留微信返回的业务字段。
@@ -163,7 +176,8 @@ class CustomerAcquisitionAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/100130
 
         Args:
-            **fields: GetChatInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chat_key。
+            **fields: GetChatInfoBody 定义的关键字参数。
+                chat_key: 必填。中回调的会话信息凭据ChatKey，回调后30分钟内有效。
 
         Returns:
             GetChatInfoResponse 对象，保留微信返回的业务字段。
@@ -187,7 +201,7 @@ class CustomerAcquisitionAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99610
 
         Args:
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             GetCompAuthInfoResponse 对象，保留微信返回的业务字段。
@@ -211,7 +225,9 @@ class CustomerAcquisitionAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97297
 
         Args:
-            **fields: ListLinkBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListLinkBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                limit: 返回的最大记录数，整型，最大值100。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
 
         Returns:
             ListLinkResponse 对象，保留微信返回的业务字段。
@@ -235,7 +251,10 @@ class CustomerAcquisitionAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97375
 
         Args:
-            **fields: StatisticBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 link_id、start_time、end_time。
+            **fields: StatisticBody 定义的关键字参数。
+                link_id: 必填。获客链接的id。
+                start_time: 必填。统计起始时间戳。
+                end_time: 必填。统计结束时间戳。
 
         Returns:
             StatisticResponse 对象，保留微信返回的业务字段。
@@ -259,7 +278,13 @@ class CustomerAcquisitionAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97297
 
         Args:
-            **fields: UpdateLinkBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 link_id。
+            **fields: UpdateLinkBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                link_id: 必填。获客链接id。需要是当前应用创建。
+                link_name: 链接名称,最长为30个字符。
+                range: 业务规则适用的成员或部门范围。可传 user_list、department_list。
+                skip_verify: 是否无需验证，默认为true。
+                priority_option: 获客链接的优先分配选项。可传 priority_type、priority_userid_list。
+                mark_source: 是否标记客户添加来源为该应用创建的获客链接, 默认值为true; 仅对「营销获客」应用生效。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

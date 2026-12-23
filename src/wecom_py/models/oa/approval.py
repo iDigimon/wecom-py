@@ -3,8 +3,85 @@
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import BinaryFlag, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+from .content import LocalizedText
+
+
+class ControlProperty(RequestFields, total=False):
+    """审批模板的控件属性.
+
+    Attributes:
+        control: 控件类型。
+        id: 控件标识。
+        title: 控件标题。
+        placeholder: 输入提示。
+        require: 是否必填。
+        un_print: 是否不参与打印。
+    """
+
+    control: str
+    id: str
+    title: list[LocalizedText]
+    placeholder: list[LocalizedText]
+    require: BinaryFlag
+    un_print: BinaryFlag
+
+
+class Choice(RequestFields, total=False):
+    """审批选项.
+
+    Attributes:
+        key: 选项标识。
+        value: 选项文字。
+    """
+
+    key: str
+    value: LocalizedText
+
+
+class ChoiceConfig(RequestFields, total=False):
+    """选择控件配置.
+
+    Attributes:
+        type: 选择方式。
+        options: 可选项。
+    """
+
+    type: str
+    options: list[Choice]
+
+
+class ControlConfig(RequestFields, total=False):
+    """按审批控件类型提供的配置.
+
+    Attributes:
+        selector: 选择控件参数。
+    """
+
+    selector: ChoiceConfig
+
+
+class TemplateControl(RequestFields, total=False):
+    """审批模板的控件定义.
+
+    Attributes:
+        property: 基础属性。
+        config: 控件配置。
+    """
+
+    property: ControlProperty
+    config: ControlConfig
+
+
+class TemplateContent(RequestFields, total=False):
+    """审批模板内容.
+
+    Attributes:
+        controls: 必填。控件定义列表。
+    """
+
+    controls: Required[list[TemplateControl]]
 
 
 class CopyTemplateResponse(StatusResponse):
@@ -28,8 +105,8 @@ class CreateTemplateBody(TypedDict, total=False):
         template_content: 审批模版控件设置，由多个表单控件及其内容组成，其中包含需要对控件赋值的信息，必填。
     """
 
-    template_name: Required[list[JSONObject]]
-    template_content: Required[JSONObject]
+    template_name: Required[list[LocalizedText]]
+    template_content: Required[TemplateContent]
 
 
 class CreateTemplateResponse(StatusResponse):
@@ -52,8 +129,8 @@ class UpdateTemplateBody(TypedDict, total=False):
     """
 
     template_id: Required[str]
-    template_name: Required[list[JSONObject]]
-    template_content: Required[JSONObject]
+    template_name: Required[list[LocalizedText]]
+    template_content: Required[TemplateContent]
 
 
 class CopyTemplateBody(TypedDict):

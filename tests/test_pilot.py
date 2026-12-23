@@ -250,3 +250,70 @@ def test_examples(monkeypatch, tmp_path):
         "/cgi-bin/gettoken",
         "/cgi-bin/user/get",
     ]
+
+
+def test_nested_wire_fields():
+    """Preserve nested extensions and explicit zeroes in both execution modes."""
+    card = {
+        "title": "Test",
+        "description": "Example",
+        "url": "https://example.org/",
+        "btntxt": "Open",
+        "extra": {"user_id": "example", "visible": False, "other": None},
+    }
+    image = {"base64": "AA==", "md5": "example"}
+    sent = []
+
+    def reply(request):
+        """Check the exact wire object and authentication scope.
+
+        Args:
+            request: HTTPX request under test.
+
+        Returns:
+            Successful protocol response.
+        """
+        sent.append(request.url.path)
+        if request.url.path == "/cgi-bin/message/send":
+            assert dict(request.url.params) == {"access_token": "stored", "debug": "0"}
+            assert json.loads(request.content) == {
+                "agentid": 1,
+                "toparty": "1",
+                "msgtype": "textcard",
+                "textcard": card,
+                "safe": 0,
+                "future_key": {"agent_id": 2},
+            }
+        else:
+            assert request.url.path == "/cgi-bin/webhook/send"
+            assert dict(request.url.params) == {"key": "example"}
+            assert json.loads(request.content) == {"msgtype": "image", "image": image}
+        return httpx.Response(200, json={"errcode": 0})
+
+    async def exercise():
+        """Exercise the same payload on both clients."""
+        message = dict(
+            agent_id=1,
+            to_party="1",
+            msg_type="textcard",
+            text_card=card,
+            safe=0,
+            debug=0,
+            future_key={"agent_id": 2},
+        )
+        webhook = dict(key="example", msg_type="image", image=image)
+        with httpx.Client(
+            transport=httpx.MockTransport(reply), trust_env=False
+        ) as sync:
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(reply), trust_env=False
+            ) as aio:
+                async with Client(http_client=sync, async_http_client=aio) as client:
+                    client.token_store.set("access_token", "stored")
+                    MessageAPI(client).send(**message)
+                    WebhookAPI(client).send(**webhook)
+                    await AsyncMessageAPI(client).send(**message)
+                    await AsyncWebhookAPI(client).send(**webhook)
+
+    asyncio.run(exercise())
+    assert sent == ["/cgi-bin/message/send", "/cgi-bin/webhook/send"] * 2

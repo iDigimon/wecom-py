@@ -32,7 +32,11 @@ class MomentStrategyAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94890
 
         Args:
-            **fields: CreateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 strategy_name、admin_list。
+            **fields: CreateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                strategy_name: 必填。规则组名称。
+                admin_list: 必填。规则组管理员userid列表。
+                parent_id: 父规则组id， 如果当前规则组没父规则组，则为0。
+                range: 业务规则适用的成员或部门范围。每项可传 type、userid、partyid。
 
         Returns:
             CreateResponse 对象，保留微信返回的业务字段。
@@ -56,7 +60,8 @@ class MomentStrategyAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94890
 
         Args:
-            **fields: DelBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 strategy_id。
+            **fields: DelBody 定义的关键字参数。
+                strategy_id: 必填。规则组id。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -80,7 +85,14 @@ class MomentStrategyAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94890
 
         Args:
-            **fields: EditBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 strategy_id。
+            **fields: EditBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                strategy_id: 必填。规则组id。
+                strategy_name: 规则组名称。
+                admin_list: 规则组管理员userid列表。
+                privilege: 权限配置，如果为空则不对权限做编辑，如果有则覆盖旧的权限配置。
+                    可传 view_moment_list、send_moment、manage_moment_cover_and_sign。
+                range_add: 新纳入规则的对象。每项可传 type、userid、partyid。
+                range_del: 从规则范围中移除的对象。每项可传 type、userid、partyid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -104,7 +116,8 @@ class MomentStrategyAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94890
 
         Args:
-            **fields: GetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 strategy_id。
+            **fields: GetBody 定义的关键字参数。
+                strategy_id: 必填。规则组id。
 
         Returns:
             GetResponse 对象，保留微信返回的业务字段。
@@ -128,7 +141,10 @@ class MomentStrategyAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94890
 
         Args:
-            **fields: GetRangeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 strategy_id。
+            **fields: GetRangeBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                strategy_id: 必填。规则组id。
+                cursor: 分页查询游标，首次调用可不填。
+                limit: 分页大小,默认为1000，最大不超过1000。
 
         Returns:
             GetRangeResponse 对象，保留微信返回的业务字段。
@@ -152,7 +168,9 @@ class MomentStrategyAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94890
 
         Args:
-            **fields: ListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                cursor: 分页查询游标，首次调用可不填。
+                limit: 分页大小,默认为1000，最大不超过1000。
 
         Returns:
             ListResponse 对象，保留微信返回的业务字段。

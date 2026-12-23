@@ -29,7 +29,9 @@ class ReimburseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/90284
 
         Args:
-            **fields: GetInvoiceInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 card_id、encrypt_code。
+            **fields: GetInvoiceInfoBody 定义的关键字参数。
+                card_id: 必填。发票id。
+                encrypt_code: 必填。加密code。
 
         Returns:
             GetInvoiceInfoResponse 对象，保留微信返回的业务字段。
@@ -55,7 +57,8 @@ class ReimburseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/90287
 
         Args:
-            **fields: GetInvoiceInfoBatchBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 item_list。
+            **fields: GetInvoiceInfoBatchBody 定义的关键字参数。
+                item_list: 必填。发票列表。每项须含 card_id、encrypt_code。
 
         Returns:
             GetInvoiceInfoBatchResponse 对象，保留微信返回的业务字段。
@@ -81,7 +84,10 @@ class ReimburseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/90285
 
         Args:
-            **fields: UpdateInvoiceStatusBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 card_id、encrypt_code、reimburse_status。
+            **fields: UpdateInvoiceStatusBody 定义的关键字参数。
+                card_id: 必填。发票id。
+                encrypt_code: 必填。加密code。
+                reimburse_status: 必填。发票报销状态。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -107,7 +113,10 @@ class ReimburseAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/90286
 
         Args:
-            **fields: UpdateStatusBatchBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 open_id、reimburse_status、invoice_list。
+            **fields: UpdateStatusBatchBody 定义的关键字参数。
+                open_id: 必填。用户openid，可用获取，协议字段 openid。
+                reimburse_status: 必填。发票报销状态。
+                invoice_list: 必填。发票列表，必须全部属于同一个openid。每项须含 card_id、encrypt_code。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

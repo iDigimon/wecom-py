@@ -5,8 +5,32 @@ from typing import Annotated
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ....core.models import JSONObject, JSONValue
+from ....core.models import BinaryFlag, JSONValue, RequestFields
 from ....core.models import StatusResponse as StatusResponse
+
+
+class Coordinates(RequestFields, total=False):
+    """会议室坐标.
+
+    Attributes:
+        latitude: 纬度字符串。
+        longitude: 经度字符串。
+    """
+
+    latitude: str
+    longitude: str
+
+
+class RoomScope(RequestFields, total=False):
+    """会议室使用范围.
+
+    Attributes:
+        user_list: 成员 UserID 列表。
+        department_list: 部门标识列表。
+    """
+
+    user_list: list[str]
+    department_list: list[int]
 
 
 class AddBody(TypedDict, total=False):
@@ -18,7 +42,7 @@ class AddBody(TypedDict, total=False):
         city: 会议室所在城市。
         building: 会议室所在楼宇。
         floor: 会议室所在楼层。
-        equipment: 会议室支持的设备列表,参数详细含义见。
+        equipment: 会议室设备的类型编号列表。
         coordinate: 会议室地理坐标。
         range: 业务规则适用的成员或部门范围。
     """
@@ -29,8 +53,8 @@ class AddBody(TypedDict, total=False):
     building: str
     floor: str
     equipment: list[int]
-    coordinate: JSONObject
-    range: JSONObject
+    coordinate: Coordinates
+    range: RoomScope
 
 
 class AddResponse(StatusResponse):
@@ -70,7 +94,7 @@ class BookByMeetingBody(TypedDict, total=False):
 
     Attributes:
         meeting_room_id: 会议室id，协议字段 meetingroom_id，必填。
-        meeting_id: 会议id，**仅可使用同应用创建的会议**，协议字段 meetingid，必填。
+        meeting_id: 会议id，仅可使用同应用创建的会议，协议字段 meetingid，必填。
         booker: 预定人的userid，必填。
     """
 
@@ -143,7 +167,7 @@ class CancelBookBody(TypedDict, total=False):
     """
 
     booking_id: Required[str]
-    keep_schedule: int
+    keep_schedule: BinaryFlag
     cancel_date: int
 
 
@@ -167,7 +191,7 @@ class EditBody(TypedDict, total=False):
         city: 会议室所在城市。
         building: 会议室所在楼宇。
         floor: 会议室所在楼层。
-        equipment: 会议室支持的设备列表,参数详细含义见。
+        equipment: 会议室设备的类型编号列表。
         coordinate: 会议室地理坐标。
         range: 业务规则适用的成员或部门范围。
     """
@@ -179,8 +203,8 @@ class EditBody(TypedDict, total=False):
     building: str
     floor: str
     equipment: list[int]
-    coordinate: JSONObject
-    range: JSONObject
+    coordinate: Coordinates
+    range: RoomScope
 
 
 class GetBookingInfoBody(TypedDict, total=False):
@@ -220,7 +244,7 @@ class ListBody(TypedDict, total=False):
         city: 会议室所在城市。
         building: 会议室所在楼宇。
         floor: 会议室所在楼层。
-        equipment: 会议室支持的设备列表,参数详细含义见。
+        equipment: 会议室设备的类型编号列表。
     """
 
     city: str

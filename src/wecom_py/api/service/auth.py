@@ -25,7 +25,8 @@ class AuthAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/91122
 
         Args:
-            **fields: GetUserDetail3rdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_ticket。
+            **fields: GetUserDetail3rdBody 定义的关键字参数。
+                user_ticket: 必填。成员票据。
 
         Returns:
             GetUserDetail3rdResponse 对象，保留微信返回的业务字段。

@@ -27,7 +27,8 @@ class HardwareAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92739
 
         Args:
-            **fields: GetDeviceFeatureBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetDeviceFeatureBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                device_sn: 设备序列号。
 
         Returns:
             GetDeviceFeatureResponse 对象，保留微信返回的业务字段。
@@ -56,7 +57,13 @@ class HardwareAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94126
 
         Args:
-            **fields: GetHardwareCheckInDataBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 start_time、end_time、user_id_list。
+            **fields: GetHardwareCheckInDataBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                start_time: 必填。Unix时间戳，当filter_type为1时，表示打卡的开始时间；当filter_type为2时，
+                    表示设备上传记录的开始时间，协议字段 starttime。
+                end_time: 必填。Unix时间戳，当filter_type为1时，表示打卡的结束时间；当filter_type为2时，
+                    表示设备上传记录的结束时间，协议字段 endtime。
+                user_id_list: 必填。需要获取打卡记录的用户列表，协议字段 useridlist。
+                filter_type: 过滤类型，1表示按打卡时间过滤，2表示按设备上传打卡记录的时间过滤，默认值是1。
 
         Returns:
             GetHardwareCheckInDataResponse 对象，保留微信返回的业务字段。

@@ -55,11 +55,11 @@ class AiBotAPI(WorkAPI):
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
         """
-        self.client._require_role("bot")
+        client = self.client._require_role("bot")
         return self._request(
             "POST",
             "/cgi-bin/aibot/get_token",
-            json=self.client._bot_signature(),
+            json=client._bot_signature(),
             credential=None,
             result_processor=response_parser(BotTokenResponse),
         )
@@ -71,11 +71,17 @@ class AiBotAPI(WorkAPI):
 
         该接口用于使用响应码主动回复机器人消息。
 
+        须提供消息类型和对应内容。
+
         https://developer.work.weixin.qq.com/document/path/101138
 
         Args:
             response_code: 机器人收到消息时取得的响应码，用于回复该消息。
-            **fields: ResponseBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ResponseBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                msg_type: 必填。消息类型，须与消息内容字段相匹配，协议字段 msgtype。
+                markdown: msg_type 为 "markdown" 时必填。Markdown 正文。须含 content。
+                template_card: msg_type 为 "template_card" 时必填。模板卡片。须含 card_type。
+                to_ai_assistant: 仅智能助理场景传入。嵌套键按智能助理回复协议填写。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -88,7 +94,7 @@ class AiBotAPI(WorkAPI):
             "POST",
             "/cgi-bin/aibot/response",
             params=ResponseCodeParams(response_code=response_code).to_payload(),
-            json=self._checked_body(ResponseBody, fields),
+            json=self._checked_body(ResponseBody, fields, content_key="msg_type"),
             credential=None,
             result_processor=response_parser(StatusResponse),
         )
@@ -101,7 +107,8 @@ class AiBotAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101948
 
         Args:
-            **fields: SetCompatSyncBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 stop_compat_from_channel。
+            **fields: SetCompatSyncBody 定义的关键字参数。
+                stop_compat_from_channel: 必填。`true`：停止「群聊通道」同步；`false`：恢复「群聊通道」同步。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -128,7 +135,10 @@ class AiBotAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101917
 
         Args:
-            **fields: UploadMediaChunkBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 upload_id、chunk_index、base64_data。
+            **fields: UploadMediaChunkBody 定义的关键字参数。
+                upload_id: 必填。本次上传操作的 ID，用于后续分片上传和完成上传。
+                chunk_index: 必填。分片序号，从 0 开始。
+                base64_data: 必填。分片内容经过 Base64 编码后的数据，编码前单个分片不超过 512KB。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -155,7 +165,8 @@ class AiBotAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101917
 
         Args:
-            **fields: UploadMediaFinishBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 upload_id。
+            **fields: UploadMediaFinishBody 定义的关键字参数。
+                upload_id: 必填。本次上传操作的 ID，用于后续分片上传和完成上传。
 
         Returns:
             UploadMediaFinishResponse 对象，保留微信返回的业务字段。
@@ -182,7 +193,12 @@ class AiBotAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101917
 
         Args:
-            **fields: UploadMediaInitBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 type、file_name、total_size、total_chunks。
+            **fields: UploadMediaInitBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                type: 必填。文件类型：`file`（普通文件）/ `image`（图片）/ `voice`（语音）/ `video`（视频）。
+                file_name: 必填。文件名，不超过 256 字节，协议字段 filename。
+                total_size: 必填。文件总大小（字节）。图片不超过 10MB，语音不超过 2MB，视频不超过 10MB，普通文件不超过 20MB。
+                total_chunks: 必填。分片数量，不超过 100 个。
+                md5: 文件 MD5，服务端合并后校验完整性。
 
         Returns:
             UploadMediaInitResponse 对象，保留微信返回的业务字段。

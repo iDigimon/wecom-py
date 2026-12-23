@@ -34,7 +34,8 @@ class CorpGroupAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97442
 
         Args:
-            **fields: GetCorpSharedChainListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetCorpSharedChainListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                corp_id: 已加入企业id，协议字段 corpid。
 
         Returns:
             GetCorpSharedChainListResponse 对象，保留微信返回的业务字段。
@@ -85,7 +86,10 @@ class CorpGroupAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95821
 
         Args:
-            **fields: ImportChainContactBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chain_id、contact_list。
+            **fields: ImportChainContactBody 定义的关键字参数。
+                chain_id: 必填。上下游id。文件中的联系人将会被导入此上下游中。
+                contact_list: 必填。上下游联系人列表。这些联系人将会被导入此上下游中。
+                    每项可传 corp_name、group_path、custom_id 等。
 
         Returns:
             ImportChainContactResponse 对象，保留微信返回的业务字段。
@@ -111,7 +115,11 @@ class CorpGroupAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95818
 
         Args:
-            **fields: UnionIdToExternalUserIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 union_id、open_id。
+            **fields: UnionIdToExternalUserIdBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                union_id: 必填。微信客户的unionid，协议字段 unionid。
+                open_id: 必填。微信客户的openid，协议字段 openid。
+                corp_id: 需要换取的企业corpid，不填则拉取所有企业，协议字段 corpid。
+                mass_call_ticket: 数据初始化时使用的大批量调用票据，受获取和使用次数限制。
 
         Returns:
             UnionIdToExternalUserIdResponse 对象，保留微信返回的业务字段。
@@ -137,7 +145,9 @@ class CorpGroupAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97357
 
         Args:
-            **fields: UnionIdToPendingIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 union_id、open_id。
+            **fields: UnionIdToPendingIdBody 定义的关键字参数。
+                union_id: 必填。微信客户的unionid，协议字段 unionid。
+                open_id: 必填。微信客户的openid，协议字段 openid。
 
         Returns:
             UnionIdToPendingIdResponse 对象，保留微信返回的业务字段。

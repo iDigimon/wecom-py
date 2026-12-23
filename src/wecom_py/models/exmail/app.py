@@ -1,12 +1,135 @@
 """企业微信 exmail.app 数据模型."""
 
-from typing import Optional
+from typing import Annotated, Literal, Optional
 
-from pydantic import Field
+from pydantic import AfterValidator, Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject
+from ...core.models import BinaryFlag, IntOption, JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class MailMeetingOptions(RequestFields, total=False):
+    """会议邮件的入会设置.
+
+    Attributes:
+        password: 四至六位数字的入会密码。
+        auto_record: 0 关闭，1 本地录制，2 云录制。
+        enable_waiting_room: 是否启用等候室。
+        allow_enter_before_host: 是否允许提前入会。
+        enter_restraint: 0 所有人，2 仅企业内部。
+        enable_screen_watermark: 是否启用屏幕水印。
+        enable_enter_mute: 入会静音设置。
+        remind_scope: 1 不提醒，2 仅主持人，3 所有人。
+    """
+
+    password: str
+    auto_record: IntOption[Literal[0, 1, 2]]
+    enable_waiting_room: bool
+    allow_enter_before_host: bool
+    enter_restraint: IntOption[Literal[0, 2]]
+    enable_screen_watermark: bool
+    enable_enter_mute: IntOption[Literal[0, 1, 2]]
+    remind_scope: IntOption[Literal[1, 2, 3]]
+
+
+class MailRecipients(RequestFields, total=False):
+    """邮件接收对象.
+
+    Attributes:
+        emails: 邮箱地址列表。
+        userids: 企业成员 UserID 列表。
+    """
+
+    emails: list[str]
+    userids: list[str]
+
+
+class MailMeeting(RequestFields, total=False):
+    """邮件附带的会议.
+
+    Attributes:
+        hosts: 主持人，最多十名，使用 userids。
+        meeting_admins: 必填。指定一名同企业的会议管理员。
+        option: 入会设置。
+    """
+
+    hosts: MailRecipients
+    meeting_admins: Required[MailRecipients]
+    option: MailMeetingOptions
+
+
+class MailAttachment(RequestFields, total=False):
+    """邮件附件.
+
+    Attributes:
+        file_name: 必填。文件名。
+        content: 必填。文件内容的 Base64 编码。
+    """
+
+    file_name: Required[str]
+    content: Required[str]
+
+
+class MailReminder(RequestFields, total=False):
+    """邮件日程提醒.
+
+    Attributes:
+        is_remind: 是否提醒。
+        remind_before_event_mins: 提前提醒的分钟数。
+        is_repeat: 是否重复。
+        repeat_type: 重复类型。
+        repeat_interval: 重复间隔。
+        repeat_day_of_week: 每周重复日。
+        repeat_day_of_month: 每月重复日。
+        repeat_until: 结束重复的时间戳。
+        timezone: 时区。
+    """
+
+    is_remind: BinaryFlag
+    remind_before_event_mins: int
+    is_repeat: BinaryFlag
+    repeat_type: int
+    repeat_interval: int
+    repeat_day_of_week: list[int]
+    repeat_day_of_month: list[int]
+    repeat_until: int
+    timezone: int
+
+
+class MailSchedule(RequestFields, total=False):
+    """邮件日程邀请.
+
+    Attributes:
+        method: 邀请操作。
+        location: 日程地点。
+        start_time: 开始时间戳。
+        end_time: 结束时间戳。
+        reminders: 提醒及重复规则。
+    """
+
+    method: str
+    location: str
+    start_time: int
+    end_time: int
+    reminders: MailReminder
+
+
+def _check_recipients(to: MailRecipients) -> MailRecipients:
+    """确认邮件至少有一位收件人.
+
+    Args:
+        to: 主送对象。
+
+    Returns:
+        已指定邮箱或企业成员的收件人信息。
+
+    Raises:
+        ValueError: 邮箱和成员列表均为空或未提供。
+    """
+    if not (to.get("emails") or to.get("userids")):
+        raise ValueError("Provide to.emails or to.userids")
+    return to
 
 
 class ComposeSendBody(TypedDict, total=False):
@@ -16,25 +139,25 @@ class ComposeSendBody(TypedDict, total=False):
         to: 收件人，to.emails 和 to.userids 至少传一个，必填。
         cc: 抄送。
         bcc: 密送。
-        subject: 标题，必填。
-        content: 内容，必填。
+        subject: 邮件主题，必填。
+        content: 邮件正文，格式由 content_type 指定，必填。
         attachment_list: 附件相关。
-        enable_id_trans: 是否开启标识转换。
+        enable_id_trans: 第三方应用可传 1 转译主题、正文和附件名中的 ID，默认 0。
         meeting: 邮件附带的会议资料。
         schedule: 邮件附带的日程资料。
-        content_type: 内容类型 html，text（默认是html）。
+        content_type: 正文格式，"html" 为 HTML（默认），"text" 为纯文本。
     """
 
-    to: Required[JSONObject]
-    cc: JSONObject
-    bcc: JSONObject
+    to: Required[Annotated[MailRecipients, AfterValidator(_check_recipients)]]
+    cc: MailRecipients
+    bcc: MailRecipients
     subject: Required[str]
     content: Required[str]
-    attachment_list: list[JSONObject]
-    enable_id_trans: int
-    meeting: JSONObject
-    schedule: JSONObject
-    content_type: str
+    attachment_list: list[MailAttachment]
+    enable_id_trans: BinaryFlag
+    meeting: MailMeeting
+    schedule: MailSchedule
+    content_type: Literal["html", "text"]
 
 
 class GetEmailAliasResponse(StatusResponse):

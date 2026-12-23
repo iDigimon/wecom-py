@@ -1,12 +1,23 @@
 """企业微信 message 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, JSONValue
+from ..core.models import BinaryFlag, JSONValue, RequestFields
 from ..core.models import StatusResponse as StatusResponse
+from .message_content import (
+    MaterialNews,
+    MediaMessage,
+    MiniProgramNotice,
+    NewsMessage,
+    TaskCard,
+    TemplateCard,
+    TextCard,
+    TextMessage,
+    VideoMessage,
+)
 
 
 class RecallBody(TypedDict, total=False):
@@ -54,6 +65,16 @@ class SendResponse(StatusResponse):
     )
 
 
+class ButtonUpdate(RequestFields, total=False):
+    """替换卡片中的交互按钮.
+
+    Attributes:
+        replace_name: 必填。替换原按钮的文案。
+    """
+
+    replace_name: Required[str]
+
+
 class UpdateTemplateCardBody(TypedDict, total=False):
     """更新模版卡片消息的 JSON 业务字段.
 
@@ -63,9 +84,9 @@ class UpdateTemplateCardBody(TypedDict, total=False):
         tag_ids: 企业的标签ID列表（最多支持100个），协议字段 tagids。
         at_all: 更新整个任务接收人员，协议字段 atall。
         agent_id: 企业应用标识，协议字段 agentid，必填。
-        response_code: 更新卡片所需要消费的code，可通过发消息接口和回调接口返回值获取，一个code只能调用一次该接口，且只能在72小时内调用，必填。
-        button: 模板卡片按钮的更新内容。
-        template_card: 模板卡片的完整内容。
+        response_code: 用于更新卡片的响应码，从发送结果或回调中获取，72 小时内有效且只能使用一次，必填。
+        button: 只更新按钮时提供，例如 {"replace_name": "已处理"}。
+        template_card: 更新卡片时提供，和 button 至少传一项。
         enable_id_trans: 表示是否开启id转译，0表示否，1表示是，默认0。
     """
 
@@ -75,9 +96,9 @@ class UpdateTemplateCardBody(TypedDict, total=False):
     at_all: Annotated[int, Field(alias="atall")]
     agent_id: Required[Annotated[int, Field(alias="agentid")]]
     response_code: Required[str]
-    button: JSONObject
-    template_card: JSONObject
-    enable_id_trans: int
+    button: ButtonUpdate
+    template_card: TemplateCard
+    enable_id_trans: BinaryFlag
 
 
 class UpdateTemplateCardResponse(StatusResponse):
@@ -92,51 +113,67 @@ class UpdateTemplateCardResponse(StatusResponse):
     )
 
 
+MessageType = Literal[
+    "text",
+    "image",
+    "voice",
+    "video",
+    "file",
+    "textcard",
+    "news",
+    "mpnews",
+    "markdown",
+    "miniprogram_notice",
+    "interactive_taskcard",
+    "template_card",
+]
+
+
 class SendBody(TypedDict, total=False):
     """应用消息的顶层请求字段.
 
     Attributes:
-        to_user: 接收成员，协议字段 touser。
-        to_party: 接收部门，协议字段 toparty。
-        to_tag: 接收标签，协议字段 totag。
-        agent_id: 企业应用标识，协议字段 agentid，必填。
-        msg_type: 消息类型，须与消息内容字段相匹配，协议字段 msgtype，必填。
-        text: 文本消息内容。
-        image: 图片消息内容。
-        voice: 语音消息内容。
-        video: 视频消息内容。
-        file: 文件消息内容。
-        text_card: 文本卡片消息内容，协议字段 textcard。
-        news: 图文消息条目。
-        mp_news: 图文素材消息内容，协议字段 mpnews。
-        markdown: Markdown 格式的消息内容。
-        mini_program_notice: 小程序通知消息内容，协议字段 miniprogram_notice。
-        interactive_task_card: 任务卡片的交互配置，协议字段 interactive_taskcard。
-        template_card: 模板卡片的完整内容。
-        safe: 表示是否是保密消息，0表示可对外分享，1表示不能分享且内容显示水印，默认为0。
-        enable_id_trans: 表示是否开启id转译，0表示否，1表示是，默认0。
-        enable_duplicate_check: 表示是否开启重复消息检查，0表示否，1表示是，默认0。
-        duplicate_check_interval: 表示是否重复消息检查的时间间隔，默认1800s，最大不超过4小时。
+        agent_id: 发送消息的应用 ID，协议字段 agentid，必填。
+        msg_type: 消息类型，例如 "text"、"image"，须同时提供对应内容，协议字段 msgtype，必填。
+        to_user: 未指定部门和标签时必填。用 | 分隔最多 1000 个 UserID，"@all" 发给全员，协议字段 touser。
+        to_party: 未指定成员和标签时必填。用 | 分隔最多 100 个部门 ID。全员消息忽略此项，协议字段 toparty。
+        to_tag: 未指定成员和部门时必填。用 | 分隔最多 100 个标签 ID。全员消息忽略此项，协议字段 totag。
+        text: msg_type 为 "text" 时必填。文本正文，例如 {"content": "你好"}。
+        image: msg_type 为 "image" 时必填。图片素材，例如 {"media_id": "IMAGE_ID"}。
+        voice: msg_type 为 "voice" 时必填。语音素材。
+        video: msg_type 为 "video" 时必填。视频素材及说明。
+        file: msg_type 为 "file" 时必填。文件素材。
+        text_card: msg_type 为 "textcard" 时必填。文本卡片。
+        news: msg_type 为 "news" 时必填。图文列表。
+        mp_news: msg_type 为 "mpnews" 时必填。含正文和缩略图的图文列表。
+        markdown: msg_type 为 "markdown" 时必填。例如 {"content": "**通知**"}。
+        mini_program_notice: msg_type 为 "miniprogram_notice" 时必填。
+        interactive_task_card: msg_type 为 "interactive_taskcard" 时必填。任务卡片。
+        template_card: msg_type 为 "template_card" 时必填。模板卡片。
+        safe: 0 允许分享，1 限制分享并显示水印，默认 0。
+        enable_id_trans: 是否转译 ID，0 关闭，1 开启，默认 0。
+        enable_duplicate_check: 是否检查重复消息，0 关闭，1 开启，默认 0。
+        duplicate_check_interval: 开启重复检查后的时间间隔，单位为秒，默认 1800，最大 14400。
     """
 
+    agent_id: Required[Annotated[int, Field(alias="agentid")]]
+    msg_type: Required[Annotated[MessageType, Field(alias="msgtype")]]
     to_user: Annotated[str, Field(alias="touser")]
     to_party: Annotated[str, Field(alias="toparty")]
     to_tag: Annotated[str, Field(alias="totag")]
-    agent_id: Required[Annotated[int, Field(alias="agentid")]]
-    msg_type: Required[Annotated[str, Field(alias="msgtype")]]
-    text: JSONObject
-    image: JSONObject
-    voice: JSONObject
-    video: JSONObject
-    file: JSONObject
-    text_card: Annotated[JSONObject, Field(alias="textcard")]
-    news: JSONObject
-    mp_news: Annotated[JSONObject, Field(alias="mpnews")]
-    markdown: JSONObject
-    mini_program_notice: Annotated[JSONObject, Field(alias="miniprogram_notice")]
-    interactive_task_card: Annotated[JSONObject, Field(alias="interactive_taskcard")]
-    template_card: JSONObject
-    safe: int
-    enable_id_trans: int
-    enable_duplicate_check: int
+    text: TextMessage
+    image: MediaMessage
+    voice: MediaMessage
+    video: VideoMessage
+    file: MediaMessage
+    text_card: Annotated[TextCard, Field(alias="textcard")]
+    news: NewsMessage
+    mp_news: Annotated[MaterialNews, Field(alias="mpnews")]
+    markdown: TextMessage
+    mini_program_notice: Annotated[MiniProgramNotice, Field(alias="miniprogram_notice")]
+    interactive_task_card: Annotated[TaskCard, Field(alias="interactive_taskcard")]
+    template_card: TemplateCard
+    safe: BinaryFlag
+    enable_id_trans: BinaryFlag
+    enable_duplicate_check: BinaryFlag
     duplicate_check_interval: int

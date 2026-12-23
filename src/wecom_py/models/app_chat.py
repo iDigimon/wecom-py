@@ -1,12 +1,32 @@
 """企业微信 app_chat 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, JSONValue
+from ..core.models import BinaryFlag, JSONValue, RequestFields
 from ..core.models import StatusResponse as StatusResponse
+from .message_content import (
+    MaterialNews,
+    MediaMessage,
+    NewsMessage,
+    TextCard,
+    TextMessage,
+    VideoMessage,
+)
+
+
+class ChatText(RequestFields, total=False):
+    """群聊文本消息.
+
+    Attributes:
+        content: 必填。消息正文。
+        mentioned_list: 提醒成员的 UserID 列表。
+    """
+
+    content: Required[str]
+    mentioned_list: list[str]
 
 
 class CreateBody(TypedDict, total=False):
@@ -69,27 +89,42 @@ class SendBody(TypedDict, total=False):
     Attributes:
         chat_id: 群聊id，协议字段 chatid。
         msg_type: 消息类型，须与消息内容字段相匹配，协议字段 msgtype。
-        text: 文本消息内容。
-        image: 图片消息内容。
-        voice: 语音消息内容。
-        video: 视频消息内容。
-        file: 文件消息内容。
-        text_card: 文本卡片消息内容，协议字段 textcard。
-        news: 图文消息条目。
-        mp_news: 图文素材消息内容，协议字段 mpnews。
-        markdown: Markdown 格式的消息内容。
+        text: msg_type 为 "text" 时必填。文本正文，例如 {"content": "你好"}。
+        image: msg_type 为 "image" 时必填。图片素材。
+        voice: msg_type 为 "voice" 时必填。语音素材。
+        video: msg_type 为 "video" 时必填。视频素材及说明。
+        file: msg_type 为 "file" 时必填。文件素材。
+        text_card: msg_type 为 "textcard" 时必填。文本卡片，协议字段 textcard。
+        news: msg_type 为 "news" 时必填。图文列表。
+        mp_news: msg_type 为 "mpnews" 时必填。图文素材，协议字段 mpnews。
+        markdown: msg_type 为 "markdown" 时必填。Markdown 正文。
         safe: 表示是否是保密消息，0表示否，1表示是，默认0。
     """
 
-    chat_id: Annotated[str, Field(alias="chatid")]
-    msg_type: Annotated[str, Field(alias="msgtype")]
-    text: JSONObject
-    image: JSONObject
-    voice: JSONObject
-    video: JSONObject
-    file: JSONObject
-    text_card: Annotated[JSONObject, Field(alias="textcard")]
-    news: JSONObject
-    mp_news: Annotated[JSONObject, Field(alias="mpnews")]
-    markdown: JSONObject
-    safe: int
+    chat_id: Required[Annotated[str, Field(alias="chatid")]]
+    msg_type: Required[
+        Annotated[
+            Literal[
+                "text",
+                "image",
+                "voice",
+                "video",
+                "file",
+                "textcard",
+                "news",
+                "mpnews",
+                "markdown",
+            ],
+            Field(alias="msgtype"),
+        ]
+    ]
+    text: ChatText
+    image: MediaMessage
+    voice: MediaMessage
+    video: VideoMessage
+    file: MediaMessage
+    text_card: Annotated[TextCard, Field(alias="textcard")]
+    news: NewsMessage
+    mp_news: Annotated[MaterialNews, Field(alias="mpnews")]
+    markdown: TextMessage
+    safe: BinaryFlag

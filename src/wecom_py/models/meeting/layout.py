@@ -5,8 +5,21 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject
+from ...core.models import JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+from .seating import LayoutPage, ScreenLayout
+
+
+class LayoutImage(RequestFields, total=False):
+    """会议布局背景图.
+
+    Attributes:
+        image_md5: 背景文件的 MD5 摘要。
+        image_url: 背景图地址。
+    """
+
+    image_md5: str
+    image_url: str
 
 
 class AddBackgroundBody(TypedDict, total=False):
@@ -14,12 +27,12 @@ class AddBackgroundBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议 ID，协议字段 meetingid，必填。
-        image_list: 图片对象列表，详见Image，必填。
+        image_list: 图片对象列表，必填。
         default_image_order: 图片列表中会议需要使用的背景图片序号，从1开始计数。不填默认为1。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    image_list: Required[list[JSONObject]]
+    image_list: Required[list[LayoutImage]]
     default_image_order: int
 
 
@@ -42,12 +55,12 @@ class AddBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议 ID，协议字段 meetingid，必填。
-        layout_list: 布局对象列表，详见**LayoutRequest**，必填。
+        layout_list: 布局对象列表，必填。
         default_layout_order: 布局列表中会议需要应用的布局序号，从1开始计数（首次添加时若该参数不送，则默认选中第一个布局作为会议应用的布局）。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    layout_list: Required[list[JSONObject]]
+    layout_list: Required[list[ScreenLayout]]
     default_layout_order: int
 
 
@@ -155,11 +168,11 @@ class UpdateBody(TypedDict, total=False):
     Attributes:
         meeting_id: 会议 ID，协议字段 meetingid，必填。
         layout_id: 布局 ID，必填。
-        page_list: 布局对象列表，详见LayoutPage，必填。
+        page_list: 布局对象列表，必填。
         enable_set_default: 是否设置为会议应用的布局，默认不设置。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     layout_id: Required[str]
-    page_list: Required[list[JSONObject]]
+    page_list: Required[list[LayoutPage]]
     enable_set_default: bool

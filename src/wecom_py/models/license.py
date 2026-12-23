@@ -1,12 +1,98 @@
 """企业微信 license 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, JSONValue
+from ..core.models import BinaryFlag, IntOption, JSONValue, RequestFields
 from ..core.models import StatusResponse as StatusResponse
+
+
+class AccountActivation(RequestFields, total=False):
+    """成员账号激活信息.
+
+    Attributes:
+        active_code: 必填。账号激活码。
+        userid: 必填。待激活成员的 UserID。
+    """
+
+    active_code: Required[str]
+    userid: Required[str]
+
+
+class SharedCode(RequestFields, total=False):
+    """共享激活码.
+
+    Attributes:
+        active_code: 必填。要共享的账号激活码。
+    """
+
+    active_code: Required[str]
+
+
+class LicenseTransfer(RequestFields, total=False):
+    """账号许可转移关系.
+
+    Attributes:
+        handover_userid: 必填。原持有成员的 UserID。
+        takeover_userid: 必填。接收成员的 UserID。
+    """
+
+    handover_userid: Required[str]
+    takeover_userid: Required[str]
+
+
+class AccountCount(RequestFields, total=False):
+    """接口许可购买数量.
+
+    Attributes:
+        base_count: 基础账号数。
+        external_contact_count: 互通账号数。
+    """
+
+    base_count: int
+    external_contact_count: int
+
+
+class AccountDuration(RequestFields, total=False):
+    """接口许可有效期.
+
+    Attributes:
+        months: 购买月数。
+        days: 购买天数。
+    """
+
+    months: int
+    days: int
+
+
+class LicensePurchase(RequestFields, total=False):
+    """按企业批量下单的购买项.
+
+    Attributes:
+        corpid: 购买许可的企业标识。
+        account_count: 账号数。
+        account_duration: 购买时长。
+        auto_active_status: 自动激活设置。
+    """
+
+    corpid: str
+    account_count: AccountCount
+    account_duration: AccountDuration
+    auto_active_status: int
+
+
+class Renewal(RequestFields, total=False):
+    """成员账号续期项.
+
+    Attributes:
+        userid: 必填。续费成员的 UserID。
+        type: 必填。账号类型，1 基础账号，2 互通账号。
+    """
+
+    userid: Required[str]
+    type: Required[IntOption[Literal[1, 2]]]
 
 
 class ActiveAccountBody(TypedDict, total=False):
@@ -32,7 +118,7 @@ class ActiveAccountByTypeBody(TypedDict, total=False):
         user_id: 成员标识，协议字段 userid，必填。
     """
 
-    type: Required[int]
+    type: Required[IntOption[Literal[1, 2]]]
     corp_id: Required[Annotated[str, Field(alias="corpid")]]
     user_id: Required[Annotated[str, Field(alias="userid")]]
 
@@ -46,7 +132,7 @@ class BatchActiveAccountBody(TypedDict, total=False):
     """
 
     corp_id: Required[Annotated[str, Field(alias="corpid")]]
-    active_list: Required[list[JSONObject]]
+    active_list: Required[list[AccountActivation]]
 
 
 class BatchActiveAccountResponse(StatusResponse):
@@ -90,13 +176,13 @@ class BatchShareActiveCodeBody(TypedDict, total=False):
         from_corp_id: 上游/上级企业corpid，协议字段 from_corpid，必填。
         to_corp_id: 下游/下级企业corpid，协议字段 to_corpid，必填。
         share_list: 分配的接口许可列表。每次分配激活码不可超过1000个，且每次分配给下游/下级企业的激活码数不可超过上下游/企业互联通讯录中该下游企业人数的2倍，必填。
-        corp_link_type: 分配的场景，不填默认为00：上下游1：企业互联。
+        corp_link_type: 分配场景，0 表示上下游，1 表示企业互联，默认 0。
     """
 
     from_corp_id: Required[Annotated[str, Field(alias="from_corpid")]]
     to_corp_id: Required[Annotated[str, Field(alias="to_corpid")]]
-    share_list: Required[list[JSONObject]]
-    corp_link_type: int
+    share_list: Required[list[SharedCode]]
+    corp_link_type: BinaryFlag
 
 
 class BatchShareActiveCodeResponse(StatusResponse):
@@ -118,7 +204,7 @@ class BatchTransferLicenseBody(TypedDict, total=False):
     """
 
     corp_id: Required[Annotated[str, Field(alias="corpid")]]
-    transfer_list: Required[list[JSONObject]]
+    transfer_list: Required[list[LicenseTransfer]]
 
 
 class BatchTransferLicenseResponse(StatusResponse):
@@ -155,19 +241,19 @@ class CreateNewOrderBody(TypedDict, total=False):
 
     corp_id: Required[Annotated[str, Field(alias="corpid")]]
     buyer_user_id: Required[Annotated[str, Field(alias="buyer_userid")]]
-    account_count: Required[JSONObject]
-    account_duration: Required[JSONObject]
+    account_count: Required[AccountCount]
+    account_duration: Required[AccountDuration]
 
 
 class CreateNewOrderJobBody(TypedDict, total=False):
     """创建多企业新购任务的 JSON 业务字段.
 
     Attributes:
-        buy_list: 企业新购信息列表，详见**BuyInfo**。每次最多传10个，每个jobid最多关联100000个**BuyInfo**，必填。
-        job_id: 多企业新购任务id：**不传：**默认创建一个新任务。**有传：**必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid。
+        buy_list: 企业新购信息列表。每次最多传10个，每个jobid最多关联100000个BuyInfo，必填。
+        job_id: 多企业新购任务id：不传：默认创建一个新任务。有传：必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid。
     """
 
-    buy_list: Required[list[JSONObject]]
+    buy_list: Required[list[LicensePurchase]]
     job_id: Annotated[str, Field(alias="jobid")]
 
 
@@ -209,7 +295,7 @@ class CreateRenewOrderJobBody(TypedDict, total=False):
     """
 
     corp_id: Required[Annotated[str, Field(alias="corpid")]]
-    account_list: Required[list[JSONObject]]
+    account_list: Required[list[Renewal]]
     job_id: Annotated[str, Field(alias="jobid")]
 
 
@@ -383,7 +469,7 @@ class ListActivedAccountBody(TypedDict, total=False):
     """获取企业的账号列表的 JSON 业务字段.
 
     Attributes:
-        corp_id: 企业corpid 。若为上下游场景，为上游企业corpid，协议字段 corpid，必填。
+        corp_id: 企业corpid。若为上下游场景，为上游企业corpid，协议字段 corpid，必填。
         limit: 返回的最大记录数，整型，最大值1000，默认值500。
         cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
     """
@@ -480,7 +566,7 @@ class NewOrderJobResultBody(TypedDict, total=False):
     """获取多企业新购订单提交结果的 JSON 业务字段.
 
     Attributes:
-        job_id: 多企业新购任务id：**不传：**默认创建一个新任务。**有传：**必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid，必填。
+        job_id: 多企业新购任务id：不传：默认创建一个新任务。有传：必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid，必填。
     """
 
     job_id: Required[Annotated[str, Field(alias="jobid")]]
@@ -533,14 +619,14 @@ class SetAutoActiveStatusBody(TypedDict, total=False):
     """
 
     corp_id: Required[Annotated[str, Field(alias="corpid")]]
-    auto_active_status: Required[int]
+    auto_active_status: Required[BinaryFlag]
 
 
 class SubmitNewOrderJobBody(TypedDict, total=False):
     """提交多企业新购订单的 JSON 业务字段.
 
     Attributes:
-        job_id: 多企业新购任务id：**不传：**默认创建一个新任务。**有传：**必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid，必填。
+        job_id: 多企业新购任务id：不传：默认创建一个新任务。有传：必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid，必填。
         buyer_user_id: 下单人，服务商企业内成员的明文userid。该userid必须登录过企业微信，并且企业微信已绑定微信，且必须为服务商企业内具有“购买接口许可”权限的管理员，协议字段 buyer_userid，必填。
     """
 
@@ -559,7 +645,7 @@ class SubmitOrderJobBody(TypedDict, total=False):
 
     job_id: Required[Annotated[str, Field(alias="jobid")]]
     buyer_user_id: Required[Annotated[str, Field(alias="buyer_userid")]]
-    account_duration: Required[JSONObject]
+    account_duration: Required[AccountDuration]
 
 
 class SubmitOrderJobResponse(StatusResponse):

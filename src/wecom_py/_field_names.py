@@ -1,7 +1,7 @@
 """Serialization of top-level WeCom TypedDict fields with explicit protocol aliases."""
 
 from functools import lru_cache
-from typing import Annotated, get_args, get_origin, get_type_hints
+from typing import Annotated, Mapping, get_args, get_origin, get_type_hints
 
 from pydantic import ConfigDict, TypeAdapter, ValidationError, with_config
 from pydantic.fields import FieldInfo
@@ -59,7 +59,13 @@ def _body_adapter(schema: type) -> TypeAdapter:
 
 
 def wire_body(
-    schema: type, fields: JSONObject, *, required=(), any_of=()
+    schema: type,
+    fields: Mapping[str, object],
+    *,
+    required=(),
+    any_of=(),
+    one_of=(),
+    content_key: str = "",
 ) -> JSONObject:
     """Translate declared top-level keys and keep extra fields and nested data intact.
 
@@ -68,9 +74,15 @@ def wire_body(
         fields: 待校验的业务字段。
         required: 当前分支额外要求的字段。
         any_of: 必须至少提供一个值的候选字段。
+        one_of: 必须且只能提供一项的互斥字段。
+        content_key: 值为内容对象协议名的字段，例如 msg_type。
 
     Returns:
         转换顶层别名并保留嵌套对象的 JSON 参数。
+
+    Raises:
+        ValidationError: 缺少必填项、类型错误或不满足字段组合限制。
+        ValueError: 同时提供了值不同的 Python 字段和协议别名。
     """
     body = {}
     aliases = _wire_names(schema)
@@ -79,6 +91,13 @@ def wire_body(
         if key in body and body[key] != value:
             raise ValueError(f"Values for {key} and its Python alias must match")
         body[key] = value
+    if content_key:
+        kind = body.get(wire_key(schema, content_key))
+        # Match only declared payload fields. Unknown types are rejected by Literal.
+        for name in schema.__annotations__:
+            if wire_key(schema, name) == kind:
+                required = (*required, name)
+                break
     errors = []
     for key in sorted(schema.__required_keys__.union(required)):
         wire_name = wire_key(schema, key)
@@ -89,6 +108,20 @@ def wire_body(
                 {
                     "type": PydanticCustomError("null_field", "Field cannot be null"),
                     "loc": (key,),
+                    "input": None,
+                }
+            )
+    if one_of:
+        provided = [key for key in one_of if wire_key(schema, key) in body]
+        if len(provided) != 1 or body[wire_key(schema, provided[0])] in (None, ""):
+            errors.append(
+                {
+                    "type": PydanticCustomError(
+                        "exclusive_fields",
+                        "Provide exactly one of {keys}",
+                        {"keys": ", ".join(one_of)},
+                    ),
+                    "loc": (),
                     "input": None,
                 }
             )

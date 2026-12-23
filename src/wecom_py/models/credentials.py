@@ -1,5 +1,7 @@
 """企业微信 credentials 数据模型."""
 
+from typing import Annotated
+
 from pydantic import Field
 
 from ..core.models import BaseRequest, BaseResponse
@@ -27,9 +29,9 @@ class CorpAuthorizationRequest(BaseRequest):
         permanent_code: 企业安装应用后的永久授权码，最短长度 1。
     """
 
-    auth_corp_id: str = Field(
-        alias="auth_corpid", min_length=1, description="已授权的企业 ID"
-    )
+    auth_corp_id: Annotated[
+        str, Field(alias="auth_corpid", min_length=1, description="已授权的企业 ID")
+    ]
     permanent_code: str = Field(min_length=1, description="企业安装应用后的永久授权码")
 
 
@@ -83,7 +85,9 @@ class ProviderTokenRequest(BaseRequest):
         provider_secret: 服务商的密钥，最短长度 1。
     """
 
-    corp_id: str = Field(alias="corpid", min_length=1, description="服务商的企业 ID")
+    corp_id: Annotated[
+        str, Field(alias="corpid", min_length=1, description="服务商的企业 ID")
+    ]
     provider_secret: str = Field(min_length=1, description="服务商的密钥")
 
 

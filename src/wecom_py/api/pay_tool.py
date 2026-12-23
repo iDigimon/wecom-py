@@ -1,9 +1,11 @@
 """企业微信 pay_tool 接口."""
 
+from typing import Literal
+
 from typing_extensions import Unpack
 
 from .._field_names import wire_body
-from ..core.models import JSONValue, StatusResponse
+from ..core.models import IntOption, JSONValue, StatusResponse
 from ..core.request import renamed_keywords, validate_request
 from ..core.responses import response_parser
 from ..models.pay_tool import (
@@ -33,7 +35,10 @@ class PayToolAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98046
 
         Args:
-            **fields: OrderIdBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: OrderIdBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                order_id: 必填。订单号。
+                nonce_str: 订单签名随机串。
+                ts: 订单签名时间戳。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -42,11 +47,11 @@ class PayToolAPI(WorkAPI):
             WorkAPIError: 企业微信拒绝本次操作。
             ValueError: 请求字段或凭据不符合接口要求。
         """
-        self.client._require_role("provider")
+        client = self.client._require_role("provider")
         return self._request(
             "POST",
             "/cgi-bin/paytool/close_order",
-            json=self.client._sign_order(self._checked_body(OrderIdBody, fields)),
+            json=client._sign_order(self._checked_body(OrderIdBody, fields)),
             credential="provider",
             result_processor=response_parser(StatusResponse),
         )
@@ -63,7 +68,11 @@ class PayToolAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99436
 
         Args:
-            **fields: GetInvoiceListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetInvoiceListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                start_time: 开始时间, 申请时间。可不填。但是不能单独指定该字段，start_time跟end_time必须同时指定。
+                end_time: 结束时间, 申请时间。可不填。但是不能单独指定该字段，start_time跟end_time必须同时指定。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+                limit: 返回的最大记录数，整型，最大值100，默认值50。
 
         Returns:
             GetInvoiceListResponse 对象，保留微信返回的业务字段。
@@ -92,7 +101,10 @@ class PayToolAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98054
 
         Args:
-            **fields: OrderIdBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: OrderIdBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                order_id: 必填。订单号。
+                nonce_str: 订单签名随机串。
+                ts: 订单签名时间戳。
 
         Returns:
             GetOrderDetailResponse 对象，保留微信返回的业务字段。
@@ -101,11 +113,11 @@ class PayToolAPI(WorkAPI):
             WorkAPIError: 企业微信拒绝本次操作。
             ValueError: 请求字段或凭据不符合接口要求。
         """
-        self.client._require_role("provider")
+        client = self.client._require_role("provider")
         return self._request(
             "POST",
             "/cgi-bin/paytool/get_order_detail",
-            json=self.client._sign_order(self._checked_body(OrderIdBody, fields)),
+            json=client._sign_order(self._checked_body(OrderIdBody, fields)),
             credential="provider",
             result_processor=response_parser(GetOrderDetailResponse),
         )
@@ -122,7 +134,14 @@ class PayToolAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98053
 
         Args:
-            **fields: GetOrderListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 limit。
+            **fields: GetOrderListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                limit: 必填。分页，预期请求的数据量，取值范围 1 ~ 2000。
+                nonce_str: 订单签名随机串。
+                ts: 订单签名时间戳。
+                business_type: 订单业务类型。
+                start_time: 起始时间。
+                end_time: 结束时间。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用不填。
 
         Returns:
             GetOrderListResponse 对象，保留微信返回的业务字段。
@@ -131,11 +150,11 @@ class PayToolAPI(WorkAPI):
             WorkAPIError: 企业微信拒绝本次操作。
             ValueError: 请求字段或凭据不符合接口要求。
         """
-        self.client._require_role("provider")
+        client = self.client._require_role("provider")
         return self._request(
             "POST",
             "/cgi-bin/paytool/get_order_list",
-            json=self.client._sign_order(self._checked_body(GetOrderListBody, fields)),
+            json=client._sign_order(self._checked_body(GetOrderListBody, fields)),
             credential="provider",
             result_processor=response_parser(GetOrderListResponse),
         )
@@ -147,7 +166,7 @@ class PayToolAPI(WorkAPI):
         *,
         order_id: str,
         oper_user_id: str,
-        invoice_status: int,
+        invoice_status: IntOption[Literal[1, 2, 3]],
         invoice_note: str,
         **fields: JSONValue,
     ) -> StatusResponse:
@@ -162,7 +181,7 @@ class PayToolAPI(WorkAPI):
             oper_user_id: 有发票管理权限的操作人。
             invoice_status: 1 表示已寄纸质发票，2 表示已发电子发票，3 表示取消开票。
             invoice_note: 开票备注。
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -198,7 +217,16 @@ class PayToolAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98045
 
         Args:
-            **fields: OpenOrderBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: OpenOrderBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                nonce_str: 订单签名随机串。
+                ts: 订单签名时间戳。
+                business_type: 订单业务类型。
+                custom_corp_id: 客户企业corpid。可以不指定不多于64字节，协议字段 custom_corpid。
+                pay_type: 支付方式取值范围：0-客户支付；1-服务商代支付；2-免支付。
+                bank_receipt_media_id: 银行回单的素材标识。
+                creator: 订单创建人的userid，设置的创建人需要有收银台收款的权限设置后，如果有「企业取消应用订单」、
+                    「应用订单确认失败提醒」的消息会推送给创建人，如果没有设置，则消息默认推送给服务商所有超管。
+                product_list: 具体购买商品。可传 third_app、customized_app、promotion_case。
 
         Returns:
             OpenOrderResponse 对象，保留微信返回的业务字段。
@@ -207,11 +235,11 @@ class PayToolAPI(WorkAPI):
             WorkAPIError: 企业微信拒绝本次操作。
             ValueError: 请求字段或凭据不符合接口要求。
         """
-        self.client._require_role("provider")
+        client = self.client._require_role("provider")
         return self._request(
             "POST",
             "/cgi-bin/paytool/open_order",
-            json=self.client._sign_order(wire_body(OpenOrderBody, fields)),
+            json=client._sign_order(wire_body(OpenOrderBody, fields)),
             credential="provider",
             result_processor=response_parser(OpenOrderResponse),
         )

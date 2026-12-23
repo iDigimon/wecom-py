@@ -1,12 +1,36 @@
 """企业微信 kf.customer 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import BinaryFlag, IntOption, JSONObject, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class ServiceMember(RequestFields, total=False):
+    """推荐的服务成员.
+
+    Attributes:
+        userid: 接待成员 UserID。
+        wording: 推荐文案。
+    """
+
+    userid: str
+    wording: str
+
+
+class ServiceGroup(RequestFields, total=False):
+    """推荐的客户群.
+
+    Attributes:
+        chat_id: 客户群标识。
+        wording: 推荐文案。
+    """
+
+    chat_id: str
+    wording: str
 
 
 class BatchGetBody(TypedDict, total=False):
@@ -20,7 +44,7 @@ class BatchGetBody(TypedDict, total=False):
     external_user_id_list: Required[
         Annotated[list[str], Field(alias="external_userid_list")]
     ]
-    need_enter_session_context: int
+    need_enter_session_context: BinaryFlag
 
 
 class BatchGetResponse(StatusResponse):
@@ -76,6 +100,6 @@ class UpgradeServiceBody(TypedDict, total=False):
 
     open_kf_id: Required[Annotated[str, Field(alias="open_kfid")]]
     external_user_id: Required[Annotated[str, Field(alias="external_userid")]]
-    type: Required[int]
-    member: JSONObject
-    group_chat: Annotated[JSONObject, Field(alias="groupchat")]
+    type: Required[IntOption[Literal[1, 2]]]
+    member: ServiceMember
+    group_chat: Annotated[ServiceGroup, Field(alias="groupchat")]

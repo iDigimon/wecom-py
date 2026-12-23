@@ -26,7 +26,9 @@ class CalendarAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92618
 
         Args:
-            **fields: AddBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 calendar。
+            **fields: AddBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                calendar: 必填。日历信息。可传 cal_id、admins、set_as_default 等。
+                agent_id: 企业应用标识，协议字段 agentid。
 
         Returns:
             AddResponse 对象，保留微信返回的业务字段。
@@ -50,7 +52,8 @@ class CalendarAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92620
 
         Args:
-            **fields: DelBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 cal_id。
+            **fields: DelBody 定义的关键字参数。
+                cal_id: 必填。日历ID。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -74,7 +77,8 @@ class CalendarAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92621
 
         Args:
-            **fields: GetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 cal_id_list。
+            **fields: GetBody 定义的关键字参数。
+                cal_id_list: 必填。日历ID列表，调用创建日历接口后获得。一次最多可获取1000条。
 
         Returns:
             GetResponse 对象，保留微信返回的业务字段。
@@ -98,7 +102,9 @@ class CalendarAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92619
 
         Args:
-            **fields: UpdateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 calendar。
+            **fields: UpdateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                calendar: 必填。日历信息。可传 cal_id、admins、set_as_default 等。
+                skip_public_range: 是否保留现有日历公开范围。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

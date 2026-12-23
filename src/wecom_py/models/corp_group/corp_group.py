@@ -5,7 +5,39 @@ from typing import Annotated
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue, StatusResponse
+from ...core.models import JSONValue, RequestFields, StatusResponse
+
+
+class ChainMember(RequestFields, total=False):
+    """上下游联系人.
+
+    Attributes:
+        name: 姓名。
+        identity_type: 身份类型。
+        mobile: 手机号码。
+        user_custom_id: 自定义成员编号。
+    """
+
+    name: str
+    identity_type: int
+    mobile: str
+    user_custom_id: str
+
+
+class ChainContact(RequestFields, total=False):
+    """上下游企业和联系人.
+
+    Attributes:
+        corp_name: 企业名称。
+        group_path: 分组路径。
+        custom_id: 自定义企业编号。
+        contact_info_list: 该企业的联系人。
+    """
+
+    corp_name: str
+    group_path: str
+    custom_id: str
+    contact_info_list: list[ChainMember]
 
 
 class GetCorpSharedChainListBody(TypedDict, total=False):
@@ -52,7 +84,7 @@ class ImportChainContactBody(TypedDict, total=False):
     """
 
     chain_id: Required[str]
-    contact_list: Required[list[JSONObject]]
+    contact_list: Required[list[ChainContact]]
 
 
 class ImportChainContactResponse(StatusResponse):
@@ -74,7 +106,7 @@ class UnionIdToExternalUserIdBody(TypedDict, total=False):
         union_id: 微信客户的unionid，协议字段 unionid，必填。
         open_id: 微信客户的openid，协议字段 openid，必填。
         corp_id: 需要换取的企业corpid，不填则拉取所有企业，协议字段 corpid。
-        mass_call_ticket: , 适用于数据初始化场景, 有获取及使用限制。
+        mass_call_ticket: 数据初始化时使用的大批量调用票据，受获取和使用次数限制。
     """
 
     union_id: Required[Annotated[str, Field(alias="unionid")]]

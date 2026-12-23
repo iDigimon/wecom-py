@@ -3,8 +3,38 @@
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, JSONValue
+from ..core.models import JSONValue, RequestFields
 from ..core.models import StatusResponse as StatusResponse
+
+
+class ContactScope(RequestFields, total=False):
+    """通讯录可见范围.
+
+    Attributes:
+        userid: 成员 UserID 列表。
+        partyid: 部门标识列表。
+        tagid: 标签标识列表。
+    """
+
+    userid: list[str]
+    partyid: list[int]
+    tagid: list[int]
+
+
+class ContactRule(RequestFields, total=False):
+    """通讯录权限规则.
+
+    Attributes:
+        rule_type: 创建时指定的规则类型。
+        rule_id: 更新的规则标识。
+        range: 规则作用范围。
+        whitelist: 例外人员和组织。
+    """
+
+    rule_type: int
+    rule_id: int
+    range: ContactScope
+    whitelist: ContactScope
 
 
 class CreateBody(TypedDict, total=False):
@@ -14,7 +44,7 @@ class CreateBody(TypedDict, total=False):
         rules: 要创建的规则列表，最多支持 100 条，必填。
     """
 
-    rules: Required[list[JSONObject]]
+    rules: Required[list[ContactRule]]
 
 
 class CreateResponse(StatusResponse):
@@ -56,7 +86,7 @@ class UpdateBody(TypedDict, total=False):
         rules: 要修改的规则列表，最多支持 100 条，必填。
     """
 
-    rules: Required[list[JSONObject]]
+    rules: Required[list[ContactRule]]
 
 
 class UpdateResponse(StatusResponse):

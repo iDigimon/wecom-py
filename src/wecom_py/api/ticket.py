@@ -1,5 +1,7 @@
 """企业微信 ticket 接口."""
 
+from typing import Literal
+
 from ..core.request import renamed_keywords
 from ..core.responses import response_parser
 from ..models.query import TicketTypeParams
@@ -11,7 +13,7 @@ class TicketAPI(WorkAPI):
     """企业微信 ticket 资源."""
 
     @renamed_keywords(type="ticket_type")
-    def get(self, *, ticket_type: str) -> GetResponse:
+    def get(self, *, ticket_type: Literal["agent_config", "wx_card"]) -> GetResponse:
         """接口英文名：get.
 
         该接口用于按类型获取应用 JS-SDK 或微信卡券签名票据。

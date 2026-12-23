@@ -1,15 +1,48 @@
 """企业微信 ai_bot.ai_bot 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject
+from ...core.models import JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
 from ..credentials import (
     BotTokenResponse as BotTokenResponse,
 )
+from ..message_content import TemplateCard
+
+
+class BotFeedback(RequestFields, total=False):
+    """智能机器人反馈配置.
+
+    Attributes:
+        id: 关联反馈的标识。
+    """
+
+    id: str
+
+
+class BotMarkdown(RequestFields, total=False):
+    """机器人回复的格式化内容.
+
+    Attributes:
+        content: 必填。Markdown 正文，最多 20480 个 UTF-8 字节。
+        feedback: 消息反馈配置。
+    """
+
+    content: Required[str]
+    feedback: BotFeedback
+
+
+class BotCard(TemplateCard, total=False):
+    """机器人回复的模板卡片.
+
+    Attributes:
+        feedback: 接收用户反馈的配置。
+    """
+
+    feedback: BotFeedback
 
 
 class GetCompatSyncResponse(StatusResponse):
@@ -84,7 +117,7 @@ class UploadMediaInitBody(TypedDict, total=False):
         md5: 文件 MD5，服务端合并后校验完整性。
     """
 
-    type: Required[str]
+    type: Required[Literal["file", "image", "voice", "video"]]
     file_name: Required[Annotated[str, Field(alias="filename")]]
     total_size: Required[int]
     total_chunks: Required[int]
@@ -108,12 +141,14 @@ class ResponseBody(TypedDict, total=False):
 
     Attributes:
         msg_type: 消息类型，须与消息内容字段相匹配，协议字段 msgtype。
-        markdown: Markdown 格式的消息内容。
-        template_card: 模板卡片结构体，参考中类型说明。
-        to_ai_assistant: 回复给智能助理的信息，仅智能助理场景需要设置。字段说明详见。
+        markdown: msg_type 为 "markdown" 时必填。Markdown 正文。
+        template_card: msg_type 为 "template_card" 时必填。模板卡片。
+        to_ai_assistant: 仅智能助理场景传入。嵌套键按智能助理回复协议填写。
     """
 
-    msg_type: Annotated[str, Field(alias="msgtype")]
-    markdown: JSONObject
-    template_card: JSONObject
+    msg_type: Required[
+        Annotated[Literal["markdown", "template_card"], Field(alias="msgtype")]
+    ]
+    markdown: BotMarkdown
+    template_card: BotCard
     to_ai_assistant: JSONObject

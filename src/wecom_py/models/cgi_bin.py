@@ -6,7 +6,17 @@ from pydantic import Field
 from typing_extensions import Required, TypedDict
 
 from ..core.models import AccessTokenResponse as AccessTokenResponse
-from ..core.models import JSONObject, JSONValue, StatusResponse
+from ..core.models import JSONValue, RequestFields, StatusResponse
+
+
+class SingleChat(RequestFields, total=False):
+    """单聊目标.
+
+    Attributes:
+        userid: 必填。要进入会话的成员 UserID。
+    """
+
+    userid: Required[str]
 
 
 class GetApiDomainIpResponse(StatusResponse):
@@ -42,7 +52,7 @@ class GetLaunchCodeBody(TypedDict, total=False):
     """
 
     operator_user_id: Required[Annotated[str, Field(alias="operator_userid")]]
-    single_chat: Required[JSONObject]
+    single_chat: Required[SingleChat]
 
 
 class GetLaunchCodeResponse(StatusResponse):

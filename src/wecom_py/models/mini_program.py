@@ -31,7 +31,7 @@ class TransferSessionBody(TypedDict, total=False):
 
     Attributes:
         user_id: 成员标识，协议字段 userid，必填。
-        session_key: 通过获取到的属于上级/上游企业的会话密钥-不多于64字节，必填。
+        session_key: 用 code2Session 获取的上级或上游企业会话密钥，最多 64 字节，必填。
     """
 
     user_id: Required[Annotated[str, Field(alias="userid")]]

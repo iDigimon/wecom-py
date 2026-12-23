@@ -5,7 +5,98 @@ from typing import Annotated, Union
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue, StatusResponse
+from ...core.models import (
+    BinaryFlag,
+    JSONObject,
+    JSONValue,
+    RequestFields,
+    StatusResponse,
+)
+from .content import LocalizedText, RecordFilter
+
+
+class ProcessNode(RequestFields, total=False):
+    """自定义审批流程节点.
+
+    Attributes:
+        type: 节点类型。
+        apv_rel: 节点内的审批关系。
+        userid: 审批或抄送成员 UserID 列表。
+    """
+
+    type: int
+    apv_rel: int
+    userid: list[str]
+
+
+class ApprovalFlow(RequestFields, total=False):
+    """自定义审批人.
+
+    Attributes:
+        process_type: 流程类型。
+        node_list: 按处理顺序排列的节点。
+    """
+
+    process_type: int
+    node_list: list[ProcessNode]
+
+
+class ApprovalValue(RequestFields, total=False):
+    """按控件类型填写的审批值.
+
+    Attributes:
+        text: 文本内容。
+        new_number: 数字内容。
+        new_money: 金额内容。
+        date: 日期及精度。
+        selector: 选项信息。
+        files: 附件列表。
+        members: 所选成员。
+        departments: 所选部门。
+    """
+
+    text: str
+    new_number: str
+    new_money: str
+    date: JSONObject
+    selector: JSONObject
+    files: list[JSONObject]
+    members: list[JSONObject]
+    departments: list[JSONObject]
+
+
+class ApprovalControl(RequestFields, total=False):
+    """一项表单控件的填充值.
+
+    Attributes:
+        control: 必填。控件类型。
+        id: 必填。模板中的控件标识。
+        value: 必填。当前控件的值。
+    """
+
+    control: Required[str]
+    id: Required[str]
+    value: Required[ApprovalValue]
+
+
+class ApprovalData(RequestFields, total=False):
+    """发起审批的表单内容.
+
+    Attributes:
+        contents: 必填。按模板填写的控件列表。
+    """
+
+    contents: Required[list[ApprovalControl]]
+
+
+class ApprovalSummary(RequestFields, total=False):
+    """审批摘要中的一行.
+
+    Attributes:
+        summary_info: 必填。各语言的摘要文字。
+    """
+
+    summary_info: Required[list[LocalizedText]]
 
 
 class ApplyEventBody(TypedDict, total=False):
@@ -16,18 +107,18 @@ class ApplyEventBody(TypedDict, total=False):
         template_id: 模板id。可在“获取审批申请详情”、“审批状态变化回调通知”中获得，也可在审批模板的模板编辑页面链接中获得。暂不支持通过接口提交[打卡补卡][调班]模板审批单，必填。
         use_template_approver: 审批人模式：0-通过接口指定审批人、抄送人（此时process参数必填）; 1-使用此模板在管理后台设置的审批流程(需要保证审批流程中没有“申请人自选”节点)，支持条件审批。默认为0。
         choose_department: 提单者提单部门id，不填默认为主部门。
-        process: 新版流程列表。
-        apply_data: 审批申请数据，可定义审批申请中各个控件的值，其中必填项必须有值，选填项可为空，数据结构同“获取审批申请详情”接口返回值中同名参数“apply_data”，必填。
-        summary_list: 摘要信息，用于显示在审批通知卡片、审批列表的摘要信息，最多3行，必填。
+        process: 自定义审批流程，use_template_approver 为 0 或省略时必填。
+        apply_data: 表单控件的标识、类型与填写值，须匹配审批模板并提供所有必填控件的值，必填。
+        summary_list: 显示在审批消息中的摘要，最多 3 行，必填。
     """
 
     creator_user_id: Required[Annotated[str, Field(alias="creator_userid")]]
     template_id: Required[str]
-    use_template_approver: int
+    use_template_approver: BinaryFlag
     choose_department: int
-    process: JSONObject
-    apply_data: Required[JSONObject]
-    summary_list: Required[list[JSONObject]]
+    process: ApprovalFlow
+    apply_data: Required[ApprovalData]
+    summary_list: Required[list[ApprovalSummary]]
 
 
 class ApplyEventResponse(StatusResponse):
@@ -75,7 +166,7 @@ class GetApprovalInfoBody(TypedDict, total=False):
     end_time: Required[Annotated[Union[str, int], Field(alias="endtime")]]
     new_cursor: str
     size: int
-    filters: list[JSONObject]
+    filters: list[RecordFilter]
 
 
 class GetApprovalInfoResponse(StatusResponse):

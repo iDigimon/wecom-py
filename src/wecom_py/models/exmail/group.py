@@ -1,12 +1,13 @@
 """企业微信 exmail.group 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import IntOption, JSONValue
 from ...core.models import StatusResponse as StatusResponse
+from .recipients import AddressList, OrganizationList
 
 
 class CreateBody(TypedDict, total=False):
@@ -16,8 +17,8 @@ class CreateBody(TypedDict, total=False):
         group_id: 邮件群组ID，邮箱格式，协议字段 groupid，必填。
         group_name: 邮件群组名称，不能与其他群组重名，长度限定200字节，协议字段 groupname，必填。
         email_list: 邮件组包含的邮箱地址。
-        tag_list: 群组内包含的。
-        department_list: 群组内包含的。
+        tag_list: 邮件群组包含的标签 ID。
+        department_list: 邮件群组包含的部门 ID。
         group_list: 群组内包含的群组邮箱。
         allow_type: 群组使用权限，0 企业成员，1 任何人，2 组内成员，3 自定义成员。
         allow_email_list: 允许使用群组群发的成员邮箱地址，读取成员的字段，协议字段 allow_emaillist。
@@ -27,14 +28,16 @@ class CreateBody(TypedDict, total=False):
 
     group_id: Required[Annotated[str, Field(alias="groupid")]]
     group_name: Required[Annotated[str, Field(alias="groupname")]]
-    email_list: JSONObject
-    tag_list: JSONObject
-    department_list: JSONObject
-    group_list: JSONObject
-    allow_type: int
-    allow_email_list: Annotated[JSONObject, Field(alias="allow_emaillist")]
-    allow_department_list: Annotated[JSONObject, Field(alias="allow_departmentlist")]
-    allow_tag_list: Annotated[JSONObject, Field(alias="allow_taglist")]
+    email_list: AddressList
+    tag_list: OrganizationList
+    department_list: OrganizationList
+    group_list: AddressList
+    allow_type: IntOption[Literal[0, 1, 2, 3]]
+    allow_email_list: Annotated[AddressList, Field(alias="allow_emaillist")]
+    allow_department_list: Annotated[
+        OrganizationList, Field(alias="allow_departmentlist")
+    ]
+    allow_tag_list: Annotated[OrganizationList, Field(alias="allow_taglist")]
 
 
 class DeleteBody(TypedDict, total=False):
@@ -115,11 +118,13 @@ class UpdateBody(TypedDict, total=False):
 
     group_id: Required[Annotated[str, Field(alias="groupid")]]
     group_name: Annotated[str, Field(alias="groupname")]
-    email_list: JSONObject
-    tag_list: JSONObject
-    department_list: JSONObject
-    group_list: JSONObject
-    allow_type: int
-    allow_email_list: Annotated[JSONObject, Field(alias="allow_emaillist")]
-    allow_department_list: Annotated[JSONObject, Field(alias="allow_departmentlist")]
-    allow_tag_list: Annotated[JSONObject, Field(alias="allow_taglist")]
+    email_list: AddressList
+    tag_list: OrganizationList
+    department_list: OrganizationList
+    group_list: AddressList
+    allow_type: IntOption[Literal[0, 1, 2, 3]]
+    allow_email_list: Annotated[AddressList, Field(alias="allow_emaillist")]
+    allow_department_list: Annotated[
+        OrganizationList, Field(alias="allow_departmentlist")
+    ]
+    allow_tag_list: Annotated[OrganizationList, Field(alias="allow_taglist")]

@@ -5,43 +5,73 @@ from typing import Annotated, Optional
 from pydantic import AliasChoices, Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import BaseResponse, JSONObject, StatusResponse
+from ..core.models import BaseResponse, JSONObject, RequestFields, StatusResponse
 
 
-class StaffFieldId(TypedDict, total=False):
-    """Staff Field Id 字段.
+class StaffFieldId(RequestFields, total=False):
+    """花名册字段在请求列表中的定位信息，使用协议原名.
 
     Attributes:
-        field_id: 人事档案字段标识，协议字段 fieldid，必填。
-        sub_idx: 重复字段组内的条目下标。
+        fieldid: 必填。通过 get_fields 查询的花名册字段 ID。
+        sub_idx: 可重复字段组中的下标，默认 0，非重复字段填 0。
     """
 
-    field_id: Required[Annotated[int, Field(alias="fieldid")]]
+    fieldid: Required[int]
     sub_idx: int
 
 
-class RemoveStaffGroup(TypedDict):
-    """Remove Staff Group 字段.
+class StaffPhone(RequestFields, total=False):
+    """花名册中的电话号码.
+
+    Attributes:
+        value_country_code: 电话区号。
+        value_mobile: 电话号码。清空号码时可传空字符串。
+    """
+
+    value_country_code: str
+    value_mobile: str
+
+
+class StaffFieldUpdate(StaffFieldId, total=False):
+    """更新或插入花名册字段，按字段类型提供对应的值.
+
+    Attributes:
+        value_string: 字符串字段的新值。
+        value_uint64: 64 位非负整数。
+        value_uint32: 32 位非负整数，例如枚举选项的值。
+        value_int64: 64 位有符号整数。
+        value_mobile: 电话区号及号码。
+    """
+
+    value_string: str
+    value_uint64: int
+    value_uint32: int
+    value_int64: int
+    value_mobile: StaffPhone
+
+
+class RemoveStaffGroup(RequestFields):
+    """要删除的可重复字段组.
 
     Attributes:
         group_type: 人事档案字段组类型。
-        sub_idx: 重复字段组内的条目下标。
+        sub_idx: 要删除的字段组下标。
     """
 
     group_type: int
     sub_idx: int
 
 
-class InsertStaffGroup(TypedDict, total=False):
-    """Insert Staff Group 字段.
+class InsertStaffGroup(RequestFields, total=False):
+    """要新增的可重复字段组.
 
     Attributes:
-        group_type: 人事档案字段组类型，必填。
-        item: 要插入的字段组条目。
+        group_type: 必填。人事档案字段组类型。
+        item: 新组内的字段及其值，忽略各字段的 sub_idx。
     """
 
     group_type: Required[int]
-    item: list[StaffFieldId]
+    item: list[StaffFieldUpdate]
 
 
 class GetStaffInfoBody(TypedDict, total=False):
@@ -59,17 +89,17 @@ class GetStaffInfoBody(TypedDict, total=False):
 
 
 class UpdateStaffInfoBody(TypedDict, total=False):
-    """Update Staff Info Body 字段.
+    """更新花名册时至少提供一种更改.
 
     Attributes:
         user_id: 成员标识，协议字段 userid，必填，最短长度 1。
-        update_items: 需要更新、增加或清空单个字段的内容。有一些字段不支持更新。这个字段和remove_items、insert_items字段不能全部为空。
-        remove_items: 可重复的字段组(参考)中需要整组字段进行删除的字段组。这个字段和update_items、insert_items字段不能全部为空。
-        insert_items: 可重复的字段组(参考)中需要增加一组字段的字段组。这个字段和update_items、remove_items字段不能全部为空。
+        update_items: 按字段 ID 更新、增加或清空单个字段。
+        remove_items: 按字段组类型和下标整组删除。
+        insert_items: 增加新的可重复字段组及其字段值。
     """
 
     user_id: Required[Annotated[str, Field(alias="userid", min_length=1)]]
-    update_items: list[StaffFieldId]
+    update_items: list[StaffFieldUpdate]
     remove_items: list[RemoveStaffGroup]
     insert_items: list[InsertStaffGroup]
 

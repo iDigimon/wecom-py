@@ -25,7 +25,10 @@ class BatchAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95900
 
         Args:
-            **fields: ExternalUserIdToPendingIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 external_user_id。
+            **fields: ExternalUserIdToPendingIdBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                external_user_id: 必填。该授权企业的外部联系人ID，协议字段 external_userid。
+                chat_id: 群id，如果有传入该参数，则只检查群主是否在可见范围，同时会忽略在该群以外的external_userid。
+                    如果不传入该参数，则只检查客户跟进人是否在可见范围内。
 
         Returns:
             ExternalUserIdToPendingIdResponse 对象，保留微信返回的业务字段。

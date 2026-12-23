@@ -1,6 +1,6 @@
 """企业微信接口的查询参数及协议字段名."""
 
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 
@@ -26,7 +26,9 @@ class AgentIdParams(BaseRequest):
         agent_id: 企业应用标识，协议字段 agentid。
     """
 
-    agent_id: int = Field(alias="agentid", description="目标企业应用的 AgentID。")
+    agent_id: Annotated[
+        int, Field(alias="agentid", description="目标企业应用的 AgentID。")
+    ]
 
 
 class ChatIdParams(BaseRequest):
@@ -36,7 +38,9 @@ class ChatIdParams(BaseRequest):
         chat_id: 要查询的群聊 ID，协议字段 chatid，最短长度 1。
     """
 
-    chat_id: str = Field(alias="chatid", min_length=1, description="要查询的群聊 ID。")
+    chat_id: Annotated[
+        str, Field(alias="chatid", min_length=1, description="要查询的群聊 ID。")
+    ]
 
 
 class CodeParams(BaseRequest):
@@ -57,12 +61,13 @@ class CorpTokenParams(BaseRequest):
         corp_secret: 当前调用账号的应用密钥，协议字段 corpsecret，最短长度 1。
     """
 
-    corp_id: str = Field(
-        alias="corpid", min_length=1, description="当前调用账号的企业 ID"
-    )
-    corp_secret: str = Field(
-        alias="corpsecret", min_length=1, description="当前调用账号的应用密钥"
-    )
+    corp_id: Annotated[
+        str, Field(alias="corpid", min_length=1, description="当前调用账号的企业 ID")
+    ]
+    corp_secret: Annotated[
+        str,
+        Field(alias="corpsecret", min_length=1, description="当前调用账号的应用密钥"),
+    ]
 
 
 class DepartmentIdParams(BaseRequest):
@@ -72,7 +77,9 @@ class DepartmentIdParams(BaseRequest):
         department_id: 要操作的通讯录部门 ID，协议字段 id。
     """
 
-    department_id: int = Field(alias="id", description="要操作的通讯录部门 ID。")
+    department_id: Annotated[
+        int, Field(alias="id", description="要操作的通讯录部门 ID。")
+    ]
 
 
 class ExternalContactParams(BaseRequest):
@@ -83,9 +90,12 @@ class ExternalContactParams(BaseRequest):
         cursor: 翻页游标，首次查询可省略，续页传上次返回的 next_cursor。
     """
 
-    external_user_id: str = Field(
-        alias="external_userid", min_length=1, description="要查询的外部联系人 ID。"
-    )
+    external_user_id: Annotated[
+        str,
+        Field(
+            alias="external_userid", min_length=1, description="要查询的外部联系人 ID。"
+        ),
+    ]
     cursor: Optional[str] = Field(
         None, description="翻页游标，首次查询可省略，续页传上次返回的 next_cursor。"
     )
@@ -98,9 +108,14 @@ class GroupIdParams(BaseRequest):
         group_id: 邮件群组的邮箱地址，用作群组 ID，协议字段 groupid，最短长度 1。
     """
 
-    group_id: str = Field(
-        alias="groupid", min_length=1, description="邮件群组的邮箱地址，用作群组 ID。"
-    )
+    group_id: Annotated[
+        str,
+        Field(
+            alias="groupid",
+            min_length=1,
+            description="邮件群组的邮箱地址，用作群组 ID。",
+        ),
+    ]
 
 
 class JobIdParams(BaseRequest):
@@ -110,9 +125,10 @@ class JobIdParams(BaseRequest):
         job_id: 提交任务时接口返回的任务 ID，协议字段 jobid，最短长度 1。
     """
 
-    job_id: str = Field(
-        alias="jobid", min_length=1, description="提交任务时接口返回的任务 ID。"
-    )
+    job_id: Annotated[
+        str,
+        Field(alias="jobid", min_length=1, description="提交任务时接口返回的任务 ID。"),
+    ]
 
 
 class JsCodeToSessionParams(BaseRequest):
@@ -125,7 +141,7 @@ class JsCodeToSessionParams(BaseRequest):
 
     js_code: str = Field(min_length=1, description="小程序登录时取得的临时登录凭证。")
     grant_type: Literal["authorization_code"] = Field(
-        "authorization_code", description="小程序登录码的授权类型"
+        default="authorization_code", description="小程序登录码的授权类型"
     )
 
 
@@ -136,9 +152,9 @@ class LivingIdParams(BaseRequest):
         living_id: 待查询直播的 ID，协议字段 livingid，最短长度 1。
     """
 
-    living_id: str = Field(
-        alias="livingid", min_length=1, description="待查询直播的 ID。"
-    )
+    living_id: Annotated[
+        str, Field(alias="livingid", min_length=1, description="待查询直播的 ID。")
+    ]
 
 
 class MailGroupSearchParams(BaseRequest):
@@ -152,11 +168,12 @@ class MailGroupSearchParams(BaseRequest):
     fuzzy: int = Field(
         ge=0, le=1, description="搜索模式，1 表示模糊搜索，0 表示获取全部。"
     )
-    group_id: Optional[str] = Field(
-        None,
-        alias="groupid",
-        description="模糊搜索邮件群组时用于匹配邮箱地址的搜索词。",
-    )
+    group_id: Annotated[
+        Optional[str],
+        Field(
+            alias="groupid", description="模糊搜索邮件群组时用于匹配邮箱地址的搜索词。"
+        ),
+    ] = None
 
 
 class MailSearchParams(BaseRequest):
@@ -180,11 +197,14 @@ class MediaTypeParams(BaseRequest):
         media_type: 上传素材的类型，按此接口支持的微信素材类型填写，协议字段 type，最短长度 1。
     """
 
-    media_type: str = Field(
-        alias="type",
-        min_length=1,
-        description="上传素材的类型，按此接口支持的微信素材类型填写。",
-    )
+    media_type: Annotated[
+        str,
+        Field(
+            alias="type",
+            min_length=1,
+            description="上传素材的类型，按此接口支持的微信素材类型填写。",
+        ),
+    ]
 
 
 class MemberDepartmentParams(BaseRequest):
@@ -219,9 +239,14 @@ class OpenKfIdParams(BaseRequest):
         open_kf_id: 要查询接待人员的微信客服账号 ID，协议字段 open_kfid，最短长度 1。
     """
 
-    open_kf_id: str = Field(
-        alias="open_kfid", min_length=1, description="要查询接待人员的微信客服账号 ID。"
-    )
+    open_kf_id: Annotated[
+        str,
+        Field(
+            alias="open_kfid",
+            min_length=1,
+            description="要查询接待人员的微信客服账号 ID。",
+        ),
+    ]
 
 
 class OptionalDepartmentIdParams(BaseRequest):
@@ -231,9 +256,9 @@ class OptionalDepartmentIdParams(BaseRequest):
         department_id: 用于限定查询范围的部门 ID，协议字段 id。
     """
 
-    department_id: Optional[int] = Field(
-        None, alias="id", description="用于限定查询范围的部门 ID。"
-    )
+    department_id: Annotated[
+        Optional[int], Field(alias="id", description="用于限定查询范围的部门 ID。")
+    ] = None
 
 
 class ResponseCodeParams(BaseRequest):
@@ -266,11 +291,14 @@ class ServiceMediaParams(BaseRequest):
         attachment_type: 收银台场景填 3，普通临时素材上传时省略。
     """
 
-    media_type: str = Field(
-        alias="type",
-        min_length=1,
-        description="上传素材的类型，按此接口支持的微信素材类型填写。",
-    )
+    media_type: Annotated[
+        str,
+        Field(
+            alias="type",
+            min_length=1,
+            description="上传素材的类型，按此接口支持的微信素材类型填写。",
+        ),
+    ]
     attachment_type: Optional[int] = Field(
         None, description="收银台场景填 3，普通临时素材上传时省略。"
     )
@@ -298,21 +326,23 @@ class TagIdParams(BaseRequest):
         tag_id: 待操作的通讯录标签 ID，协议字段 tagid。
     """
 
-    tag_id: int = Field(alias="tagid", description="待操作的通讯录标签 ID。")
+    tag_id: Annotated[int, Field(alias="tagid", description="待操作的通讯录标签 ID。")]
 
 
 class TicketTypeParams(BaseRequest):
     """Ticket Type Params 字段.
 
     Attributes:
-        ticket_type: agent_config 用于应用 JS-SDK 签名，wx_card 用于卡券签名，协议字段 type，最短长度 1。
+        ticket_type: agent_config 用于应用 JS-SDK 签名，wx_card 用于卡券签名，协议字段 type。
     """
 
-    ticket_type: str = Field(
-        alias="type",
-        min_length=1,
-        description="agent_config 用于应用 JS-SDK 签名，wx_card 用于卡券签名。",
-    )
+    ticket_type: Annotated[
+        Literal["agent_config", "wx_card"],
+        Field(
+            alias="type",
+            description="agent_config 用于应用 JS-SDK 签名，wx_card 用于卡券签名。",
+        ),
+    ]
 
 
 class UploadAttachmentParams(BaseRequest):
@@ -338,9 +368,10 @@ class UserIdParams(BaseRequest):
         user_id: 成员标识，协议字段 userid，最短长度 1。
     """
 
-    user_id: str = Field(
-        alias="userid", min_length=1, description="企业通讯录中的成员 UserID。"
-    )
+    user_id: Annotated[
+        str,
+        Field(alias="userid", min_length=1, description="企业通讯录中的成员 UserID。"),
+    ]
 
 
 class WebhookKeyParams(BaseRequest):
@@ -364,11 +395,14 @@ class WebhookUploadParams(BaseRequest):
     key: str = Field(
         min_length=1, description="Webhook 地址中的 key，用于标识目标群机器人。"
     )
-    media_type: str = Field(
-        alias="type",
-        min_length=1,
-        description="上传素材的类型，按此接口支持的微信素材类型填写。",
-    )
+    media_type: Annotated[
+        str,
+        Field(
+            alias="type",
+            min_length=1,
+            description="上传素材的类型，按此接口支持的微信素材类型填写。",
+        ),
+    ]
 
 
 class MediaIdParams(BaseRequest):

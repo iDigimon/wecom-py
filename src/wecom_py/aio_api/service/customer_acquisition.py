@@ -24,7 +24,12 @@ class CustomerAcquisitionAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99602
 
         Args:
-            **fields: GetBillListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 begin_time、end_time、auth_corp_id。
+            **fields: GetBillListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                begin_time: 必填。流水记录开始时间。
+                end_time: 必填。流水记录结束时间。
+                auth_corp_id: 必填。授权企业corpid，协议字段 auth_corpid。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+                limit: 返回的最大记录数，默认值100，最大不超过1000。
 
         Returns:
             GetBillListResponse 对象，保留微信返回的业务字段。

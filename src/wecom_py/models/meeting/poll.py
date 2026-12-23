@@ -5,8 +5,22 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject
+from ...core.models import BinaryFlag, JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class PollQuestion(RequestFields, total=False):
+    """会议投票问题.
+
+    Attributes:
+        question_type: 必填。0 单选，1 多选。
+        question_desc: 必填。问题描述。
+        poll_option: 必填。选项内容列表。
+    """
+
+    question_type: Required[BinaryFlag]
+    question_desc: Required[str]
+    poll_option: Required[list[str]]
 
 
 class CreateThemeBody(TypedDict, total=False):
@@ -18,8 +32,8 @@ class CreateThemeBody(TypedDict, total=False):
         meeting_id: 会议ID，协议字段 meetingid，必填。
         poll_topic: 投票主题，最多50个字符，必填。
         poll_desc: 投票主题描述，最多100个字符，必填。
-        is_anony: 是否匿名。0：实名，默认值1：匿名。
-        poll_questions: 投票问题数组，每个投票支持添加10个问题。详见Question，必填。
+        is_anony: 投票是否匿名，0 实名（默认），1 匿名。
+        poll_questions: 投票问题数组，每个投票支持添加10个问题，必填。
     """
 
     operator_user_id: Required[Annotated[str, Field(alias="operator_userid")]]
@@ -27,8 +41,8 @@ class CreateThemeBody(TypedDict, total=False):
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     poll_topic: Required[str]
     poll_desc: Required[str]
-    is_anony: int
-    poll_questions: Required[list[JSONObject]]
+    is_anony: BinaryFlag
+    poll_questions: Required[list[PollQuestion]]
 
 
 class CreateThemeResponse(StatusResponse):
@@ -215,8 +229,8 @@ class UpdateThemeBody(TypedDict, total=False):
         poll_theme_id: 投票主题id，必填。
         poll_topic: 投票主题，最多50个字符，必填。
         poll_desc: 投票主题描述，最多100个字符，必填。
-        is_anony: 是否匿名。0：实名，默认值1：匿名。
-        poll_questions: 投票问题数组，每个投票支持添加10个问题。详见Question，必填。
+        is_anony: 投票是否匿名，0 实名（默认），1 匿名。
+        poll_questions: 投票问题数组，每个投票支持添加10个问题，必填。
     """
 
     operator_user_id: Required[Annotated[str, Field(alias="operator_userid")]]
@@ -225,5 +239,5 @@ class UpdateThemeBody(TypedDict, total=False):
     poll_theme_id: Required[str]
     poll_topic: Required[str]
     poll_desc: Required[str]
-    is_anony: int
-    poll_questions: Required[list[JSONObject]]
+    is_anony: BinaryFlag
+    poll_questions: Required[list[PollQuestion]]

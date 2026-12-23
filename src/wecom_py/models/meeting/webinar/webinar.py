@@ -1,12 +1,59 @@
 """企业微信 meeting.webinar.webinar 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ....core.models import JSONObject, JSONValue
+from ....core.models import IntOption, JSONObject, JSONValue, RequestFields
 from ....core.models import StatusResponse as StatusResponse
+from ..participants import MeetingUser
+
+
+class WebinarMedia(RequestFields, total=False):
+    """研讨会音视频和录制选项.
+
+    Attributes:
+        enable_enter_mute: 入会静音。
+        allow_unmute_self: 允许自行解除静音。
+        allow_enter_before_host: 允许提前入会。
+        enable_screen_watermark: 开启屏幕水印。
+        watermark_type: 水印类型。
+        allow_external_user: 允许外部成员加入。
+        auto_record_type: 自动录制类型。
+        attendee_join_auto_record: 参会人加入时录制。
+        enable_host_pause_auto_record: 允许主持人暂停录制。
+    """
+
+    enable_enter_mute: bool
+    allow_unmute_self: bool
+    allow_enter_before_host: bool
+    enable_screen_watermark: bool
+    watermark_type: int
+    allow_external_user: bool
+    auto_record_type: str
+    attendee_join_auto_record: bool
+    enable_host_pause_auto_record: bool
+
+
+class WebinarGuest(RequestFields, total=False):
+    """研讨会嘉宾.
+
+    Attributes:
+        guest_type: 必填。1 内部嘉宾，2 外部嘉宾。
+        userid: 内部成员 UserID。
+        area: 国家或地区代码。
+        phone_number: 手机号码。
+        guest_name: 嘉宾名称。
+        email: 邮箱地址。
+    """
+
+    guest_type: Required[IntOption[Literal[1, 2]]]
+    userid: str
+    area: int
+    phone_number: str
+    guest_name: str
+    email: str
 
 
 class CancelBody(TypedDict, total=False):
@@ -28,20 +75,20 @@ class CreateBody(TypedDict, total=False):
         sponsor: 主办方名称（1~40位字符长度）。
         start_time: 会议开始时间戳（单位秒），不能少于当前时间戳半小时以上，必填。
         end_time: 会议结束时间戳（单位秒），必填。
-        admission_type: 观众观看限制类型：0：公开1：报名2：密码，必填。
-        hosts: 主持人的成员 ID，默认为网络研讨会管理员admin_userid。 **注意：**修改时传入，则会覆盖原有设置。详见HostInfo 。
+        admission_type: 观众观看条件，0 公开，1 须报名，2 须输入密码，必填。
+        hosts: 主持人的成员 ID，默认为网络研讨会管理员admin_userid。 注意：修改时传入，则会覆盖原有设置。
         password: 观众观看密码（4~6位数字），当 admission_type = 2 时必传，且仅当 admission_type = 2 时才生效。
         cover_url: 网络研讨会封面地址。
         description: 网络研讨会描述详情，仅支持纯文本，1~5000位字符长度。该参数需要开启活动页配置（activity_page）。
-        enable_guest_invite_link: 是否开启通过邀请链接自动成为嘉宾：true：开启false：不开启，默认 false。
-        media_setting: 媒体参数配置。详见MediaSetting。
-        enable_qa: 是否开启问答：true：开启false：不开启，默认 true。
+        enable_guest_invite_link: 是否允许通过邀请链接自动成为嘉宾，默认 False。
+        media_setting: 媒体参数配置。
+        enable_qa: 是否开启问答，默认 True。
         sensitive_words: 聊天敏感词，包含敏感词的观众公共聊天将不会出现在您的会议中，最多可添加50个敏感词，单个敏感词限制10个中文字符长度。
-        enable_manual_check: 是否开启人工审核：true：开启false：不开启，默认 false。
-        activity_page: 活动页开启配置：true：开启活动页，默认开启。false：不开启活动页。查询时返回默认值true。
-        display_number_of_attendees: 活动页展示已报名或已预约人数：0：不展示1：展示，默认开启。该参数需要开启活动页配置（activity_page）。
-        playback_for_audience: 允许观众观看回放。true：允许false：不允许，默认值为 false开启本选项时必须开启云录制，即 auto_record_type 的值必须为 cloud。
-        preparation_mode: 是否开启准备模式：true：开启false：关闭。
+        enable_manual_check: 是否开启人工审核，默认 False。
+        activity_page: 是否开启活动页，默认 True。
+        display_number_of_attendees: 启用 activity_page 后，传 1 显示已报名或已预约人数（默认），传 0 隐藏。
+        playback_for_audience: 是否允许观众观看回放，默认 False。开启时须将 auto_record_type 设为 "cloud"。
+        preparation_mode: 是否开启准备模式。
     """
 
     admin_user_id: Required[Annotated[str, Field(alias="admin_userid")]]
@@ -49,13 +96,13 @@ class CreateBody(TypedDict, total=False):
     sponsor: str
     start_time: Required[str]
     end_time: Required[str]
-    admission_type: Required[int]
-    hosts: list[JSONObject]
+    admission_type: Required[IntOption[Literal[0, 1, 2]]]
+    hosts: list[MeetingUser]
     password: str
     cover_url: str
     description: str
     enable_guest_invite_link: bool
-    media_setting: JSONObject
+    media_setting: WebinarMedia
     enable_qa: bool
     sensitive_words: list[str]
     enable_manual_check: bool
@@ -101,8 +148,8 @@ class GetBody(TypedDict, total=False):
     """获取网络研讨会详情的 JSON 业务字段.
 
     Attributes:
-        meeting_id: 网络研讨会ID，meetingid 和 meeting_code 二者必须送一个，二者都送时以 meetingid 为准，协议字段 meetingid。
-        meeting_code: 网络研讨会的会议号，meetingid 和 meeting_code 二者必须送一个，二者都送时以 meetingid 为准。
+        meeting_id: 研讨会 ID，和会议号至少提供一项，同时传入时优先使用此 ID，协议字段 meetingid。
+        meeting_code: 研讨会会议号。未传 meeting_id 时必填。
     """
 
     meeting_id: Annotated[str, Field(alias="meetingid")]
@@ -186,8 +233,8 @@ class ListGuestBody(TypedDict, total=False):
     """获取网络研讨会嘉宾列表的 JSON 业务字段.
 
     Attributes:
-        meeting_id: 网络研讨会ID。meetingid 和 meeting_code 二者必须送一个，二者都送时以 meeing_id 为准，协议字段 meetingid。
-        meeting_code: 网络研讨会的会议号。meetingid 和 meeting_code 二者必须送一个，二者都送时以 meeing_id 为准。
+        meeting_id: 研讨会 ID，和会议号至少提供一项，同时传入时优先使用此 ID，协议字段 meetingid。
+        meeting_code: 研讨会会议号。未传 meeting_id 时必填。
     """
 
     meeting_id: Annotated[str, Field(alias="meetingid")]
@@ -213,20 +260,20 @@ class UpdateBody(TypedDict, total=False):
         sponsor: 主办方名称（1~40位字符长度）。
         start_time: 会议开始时间戳（单位秒），不能少于当前时间戳半小时以上，必填。
         end_time: 会议结束时间戳（单位秒），必填。
-        admission_type: 观众观看限制类型：0：公开1：报名2：密码，必填。
-        hosts: 主持人的成员 ID，默认为网络研讨会管理员admin_userid。 **注意：**修改时传入，则会覆盖原有设置。详见HostInfo 。
+        admission_type: 观众观看条件，0 公开，1 须报名，2 须输入密码，必填。
+        hosts: 主持人的成员 ID，默认为网络研讨会管理员admin_userid。 注意：修改时传入，则会覆盖原有设置。
         password: 观众观看密码（4~6位数字），当 admission_type = 2 时必传，且仅当 admission_type = 2 时才生效。
         cover_url: 网络研讨会封面地址。
         description: 网络研讨会描述详情，仅支持纯文本，1~5000位字符长度。该参数需要开启活动页配置（activity_page）。
-        enable_guest_invite_link: 是否开启通过邀请链接自动成为嘉宾：true：开启false：不开启，默认 false。
-        media_setting: 媒体参数配置。详见MediaSetting。
-        enable_qa: 是否开启问答：true：开启false：不开启，默认 true。
+        enable_guest_invite_link: 是否允许通过邀请链接自动成为嘉宾，默认 False。
+        media_setting: 媒体参数配置。
+        enable_qa: 是否开启问答，默认 True。
         sensitive_words: 聊天敏感词，包含敏感词的观众公共聊天将不会出现在您的会议中，最多可添加50个敏感词，单个敏感词限制10个中文字符长度。
-        enable_manual_check: 是否开启人工审核：true：开启false：不开启，默认 false。
-        activity_page: 活动页开启配置：true：开启活动页，默认开启。false：不开启活动页。查询时返回默认值true。
-        display_number_of_attendees: 活动页展示已报名或已预约人数：0：不展示1：展示，默认开启。该参数需要开启活动页配置（activity_page）。
-        playback_for_audience: 允许观众观看回放。true：允许false：不允许，默认值为 false开启本选项时必须开启云录制，即 auto_record_type 的值必须为 cloud。
-        preparation_mode: 是否开启准备模式：true：开启false：关闭。
+        enable_manual_check: 是否开启人工审核，默认 False。
+        activity_page: 是否开启活动页，默认 True。
+        display_number_of_attendees: 启用 activity_page 后，传 1 显示已报名或已预约人数（默认），传 0 隐藏。
+        playback_for_audience: 是否允许观众观看回放，默认 False。开启时须将 auto_record_type 设为 "cloud"。
+        preparation_mode: 是否开启准备模式。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
@@ -234,13 +281,13 @@ class UpdateBody(TypedDict, total=False):
     sponsor: str
     start_time: Required[str]
     end_time: Required[str]
-    admission_type: Required[int]
-    hosts: list[JSONObject]
+    admission_type: Required[IntOption[Literal[0, 1, 2]]]
+    hosts: list[MeetingUser]
     password: str
     cover_url: str
     description: str
     enable_guest_invite_link: bool
-    media_setting: JSONObject
+    media_setting: WebinarMedia
     enable_qa: bool
     sensitive_words: list[str]
     enable_manual_check: bool
@@ -255,11 +302,11 @@ class UpdateGuestListBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 网络研讨会ID，协议字段 meetingid，必填。
-        guests: 网络研讨会嘉宾列表。详见GuestInfo，必填。
+        guests: 网络研讨会嘉宾列表，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    guests: Required[list[JSONObject]]
+    guests: Required[list[WebinarGuest]]
 
 
 class UpdateWarmUpBody(TypedDict, total=False):
@@ -269,7 +316,7 @@ class UpdateWarmUpBody(TypedDict, total=False):
         meeting_id: 网络研讨会ID，协议字段 meetingid，必填。
         warm_up_picture: 会前预热图片。
         warm_up_video: 会前预热视频。
-        allow_attendees_invite_others: 允许参会者在暖场中邀请成员。true：允许，默认允许false：不允许。
+        allow_attendees_invite_others: 是否允许参会者在暖场中邀请其他人，默认 True。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]

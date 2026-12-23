@@ -32,7 +32,8 @@ class HealthAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93676
 
         Args:
-            **fields: GetHealthReportStatBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 date。
+            **fields: GetHealthReportStatBody 定义的关键字参数。
+                date: 必填。具体某天的使用统计，最长支持获取30天前数据。
 
         Returns:
             GetHealthReportStatResponse 对象，保留微信返回的业务字段。
@@ -61,7 +62,11 @@ class HealthAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93679
 
         Args:
-            **fields: GetReportAnswerBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 job_id、date。
+            **fields: GetReportAnswerBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                job_id: 必填。任务ID，协议字段 jobid。
+                date: 必填。具体某天任务的填写答案，仅支持获取最近14天数据。
+                offset: 数据偏移量。
+                limit: 拉取的数据量，最大值100。
 
         Returns:
             GetReportAnswerResponse 对象，保留微信返回的业务字段。
@@ -90,7 +95,9 @@ class HealthAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93678
 
         Args:
-            **fields: GetReportJobInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 job_id、date。
+            **fields: GetReportJobInfoBody 定义的关键字参数。
+                job_id: 必填。任务ID，协议字段 jobid。
+                date: 必填。具体某天任务详情，仅支持获取最近14天数据。
 
         Returns:
             GetReportJobInfoResponse 对象，保留微信返回的业务字段。
@@ -119,7 +126,9 @@ class HealthAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93677
 
         Args:
-            **fields: GetReportJobIdsBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetReportJobIdsBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                offset: 分页，偏移量, 默认为0。
+                limit: 分页，预期请求的数据量，默认为100，取值范围 1 ~ 100。
 
         Returns:
             GetReportJobIdsResponse 对象，保留微信返回的业务字段。

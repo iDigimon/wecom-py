@@ -9,6 +9,152 @@ from ..core.models import ISODateString, JSONObject, JSONValue, RequestFields
 from ..core.models import StatusResponse as StatusResponse
 
 
+class BusinessLicense(RequestFields, total=False):
+    """营业执照资料.
+
+    Attributes:
+        cert_type: 证件类型。
+        business_license_copy_open_wx_pay_media_id: 证件照片素材标识。
+        business_license_number: 执照注册号。
+        merchant_name: 商户名称。
+        legal_person: 法定代表人。
+        company_address: 注册地址。
+        business_time_begin_time: 营业开始日期。
+        business_time_end_time: 营业结束日期。
+    """
+
+    cert_type: int
+    business_license_copy_open_wx_pay_media_id: str
+    business_license_number: str
+    merchant_name: str
+    legal_person: str
+    company_address: str
+    business_time_begin_time: str
+    business_time_end_time: str
+
+
+class FinanceInstitution(RequestFields, total=False):
+    """金融机构许可资料.
+
+    Attributes:
+        finance_type: 机构类型。
+        finance_license_pics_open_wx_pay_media_id: 许可证图片素材标识列表。
+    """
+
+    finance_type: str
+    finance_license_pics_open_wx_pay_media_id: list[str]
+
+
+class IdentityDocument(RequestFields, total=False):
+    """负责人或受益人的证件信息.
+
+    Attributes:
+        id_card_copy_open_wx_pay_media_id: 证件正面素材标识。
+        id_card_national_open_wx_pay_media_id: 证件反面素材标识。
+        id_card_name: 证件姓名。
+        id_card_number: 证件号码。
+        id_card_address: 证件地址。
+        id_card_valid_time_begin: 有效期开始日期。
+        id_card_valid_time: 有效期结束日期。
+        id_doc_type: 证件类别。
+    """
+
+    id_card_copy_open_wx_pay_media_id: str
+    id_card_national_open_wx_pay_media_id: str
+    id_card_name: str
+    id_card_number: str
+    id_card_address: str
+    id_card_valid_time_begin: str
+    id_card_valid_time: str
+    id_doc_type: int
+
+
+class MerchantContact(RequestFields, total=False):
+    """商户联系人.
+
+    Attributes:
+        contact_type: 联系人类型。
+        contact_info: 证件信息。
+        business_authorization_letter_open_wx_pay_media_id: 授权函素材标识。
+        mobile_phone: 联系电话。
+        contact_email: 联系邮箱。
+    """
+
+    contact_type: str
+    contact_info: IdentityDocument
+    business_authorization_letter_open_wx_pay_media_id: str
+    mobile_phone: str
+    contact_email: str
+
+
+class BankCertificates(RequestFields, total=False):
+    """结算账户的补充证明.
+
+    Attributes:
+        settlement_certificate_open_wx_pay_media_id: 结算授权书素材标识。
+        relationship_certificate_open_wx_pay_media_id: 关系证明素材标识。
+        other_certificate_open_wx_pay_media_id: 其他证明素材标识列表。
+    """
+
+    settlement_certificate_open_wx_pay_media_id: str
+    relationship_certificate_open_wx_pay_media_id: str
+    other_certificate_open_wx_pay_media_id: list[str]
+
+
+class SettlementAccount(RequestFields, total=False):
+    """结算银行账户.
+
+    Attributes:
+        bank_account_type: 账户类型。
+        account_bank: 开户银行。
+        account_name: 账户名称。
+        bank_address_code: 开户地行政区划代码。
+        bank_name: 开户支行。
+        account_number: 结算账号。
+        bank_card_supplement: 补充证明。
+    """
+
+    bank_account_type: int
+    account_bank: str
+    account_name: str
+    bank_address_code: str
+    bank_name: str
+    account_number: str
+    bank_card_supplement: BankCertificates
+
+
+class SalesScene(RequestFields, total=False):
+    """商户经营场景.
+
+    Attributes:
+        type: 场景类型。
+        store_url: 线上店铺地址。
+        store_pic_open_wx_pay_media_id: 店铺截图素材标识。
+        address_code: 门店地区编码。
+        offline_address: 门店地址。
+        entrance_pic_open_wx_pay_media_id: 门头照片素材标识。
+        indoor_pic_open_wx_pay_media_id: 店内照片素材标识。
+    """
+
+    type: int
+    store_url: str
+    store_pic_open_wx_pay_media_id: str
+    address_code: str
+    offline_address: str
+    entrance_pic_open_wx_pay_media_id: str
+    indoor_pic_open_wx_pay_media_id: str
+
+
+class MerchantPictures(RequestFields, total=False):
+    """资质与补充材料图片.
+
+    Attributes:
+        id: 预先上传的图片素材标识列表。
+    """
+
+    id: list[str]
+
+
 class ApplyMchBody(TypedDict, total=False):
     """提交创建对外收款账户的申请单的 JSON 业务字段.
 
@@ -26,24 +172,24 @@ class ApplyMchBody(TypedDict, total=False):
         sales_scene_info: 经营场景证明，必填。
         business_id: 经营范围，不同的主体类型可以选择的经营范围是不同的，必填。
         qualifications: 商户资质材料。
-        business_addition_pics: 补充材料，根据实际审核情况，额外要求提供。最多可上传5张照片，请填写通过预先上传图片生成好的图片ID 。
+        business_addition_pics: 补充材料，根据实际审核情况，额外要求提供。最多可上传5张照片，请填写通过预先上传图片生成好的图片ID。
         user_id: 成员标识，协议字段 userid，必填。
     """
 
     out_request_no: Required[str]
     organization_type: Required[int]
-    business_license_info: Required[JSONObject]
-    finance_institution_info: JSONObject
+    business_license_info: Required[BusinessLicense]
+    finance_institution_info: FinanceInstitution
     merchant_short_name: Required[str]
-    id_card_info: Required[JSONObject]
+    id_card_info: Required[IdentityDocument]
     owner: bool
-    ubo_info: JSONObject
-    contact_info: Required[JSONObject]
-    account_info: Required[JSONObject]
-    sales_scene_info: Required[JSONObject]
+    ubo_info: IdentityDocument
+    contact_info: Required[MerchantContact]
+    account_info: Required[SettlementAccount]
+    sales_scene_info: Required[SalesScene]
     business_id: Required[int]
-    qualifications: JSONObject
-    business_addition_pics: JSONObject
+    qualifications: MerchantPictures
+    business_addition_pics: MerchantPictures
     user_id: Required[Annotated[str, Field(alias="userid")]]
 
 
@@ -105,7 +251,7 @@ class StoreInfo(RequestFields, total=False):
     """Store Info 字段.
 
     Attributes:
-        id: 门店编号，必填，最短长度 1。
+        id: 门店编号，最短长度 1，必填。
         name: 门店名称。
         area_code: 门店所属地区编码。
         address: 门店详细地址。
@@ -121,7 +267,7 @@ class SceneInfo(RequestFields, total=False):
     """Scene Info 字段.
 
     Attributes:
-        payer_client_ip: 付款人终端的 IP 地址，必填，最短长度 1。
+        payer_client_ip: 付款人终端的 IP 地址，最短长度 1，必填。
         device_id: 商户终端设备标识。
         store_info: 交易发生的门店信息。
     """
@@ -319,7 +465,7 @@ class GetRefundDetailBody(TypedDict, total=False):
 
     Attributes:
         mch_id: 商户号，协议字段 mchid，必填。
-        out_refund_no: 商户系统内的退款单号，必填，最短长度 1。
+        out_refund_no: 商户系统内的退款单号，最短长度 1，必填。
     """
 
     mch_id: Required[Annotated[str, Field(alias="mchid")]]
@@ -365,7 +511,7 @@ class GetSignBody(TypedDict, total=False):
 
     Attributes:
         app_id: 支付应用标识，协议字段 appid，必填。
-        prepay_id: 预支付交易会话标识，必填，最短长度 1。
+        prepay_id: 预支付交易会话标识，最短长度 1，必填。
         sign_type: 支付签名算法类型。
         nonce: 支付请求随机串，必填。
         timestamp: 支付请求时间戳，必填。
@@ -398,7 +544,7 @@ class RefundBody(TypedDict, total=False):
         mch_id: 商户号，协议字段 mchid，必填。
         app_id: 支付应用标识，协议字段 appid，必填。
         out_trade_no: 商户系统内的订单号，必填。
-        out_refund_no: 商户系统内的退款单号，必填，最短长度 1。
+        out_refund_no: 商户系统内的退款单号，最短长度 1，必填。
         reason: 申请退款的原因。
         funds_account: 退款资金来源账户。
         amount: 交易金额信息，必填。

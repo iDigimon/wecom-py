@@ -20,7 +20,8 @@ class TodoAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101524
 
         Args:
-            **fields: GetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 todo_id。
+            **fields: GetBody 定义的关键字参数。
+                todo_id: 必填。待办ID。
 
         Returns:
             GetResponse 对象，保留微信返回的业务字段。
@@ -44,7 +45,10 @@ class TodoAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101534
 
         Args:
-            **fields: UpdateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 todo_id。
+            **fields: UpdateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                todo_id: 必填。待办ID。
+                status: 待办整体状态。0 - 完成1 - 进行中。
+                attendees: 待办参与人列表，最多支持20个参与人。可不传或传空数组；不传或为空时不修改参与人列表。每项须含 userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

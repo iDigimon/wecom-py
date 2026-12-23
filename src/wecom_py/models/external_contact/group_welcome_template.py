@@ -5,8 +5,15 @@ from typing import Annotated
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import BinaryFlag, JSONValue
 from ...core.models import StatusResponse as StatusResponse
+from .content import (
+    CustomerImage,
+    CustomerLink,
+    CustomerMedia,
+    CustomerMiniProgram,
+    CustomerText,
+)
 
 
 class AddBody(TypedDict, total=False):
@@ -20,17 +27,17 @@ class AddBody(TypedDict, total=False):
         file: 文件消息内容。
         video: 视频消息内容。
         agent_id: 企业应用标识，协议字段 agentid。
-        notify: 是否通知成员将这条入群欢迎语应用到客户群中，0-不通知，1-通知， **不填则通知**。
+        notify: 是否通知成员将这条入群欢迎语应用到客户群中，0-不通知，1-通知， 不填则通知。
     """
 
-    text: JSONObject
-    image: JSONObject
-    link: JSONObject
-    mini_program: Annotated[JSONObject, Field(alias="miniprogram")]
-    file: JSONObject
-    video: JSONObject
+    text: CustomerText
+    image: CustomerImage
+    link: CustomerLink
+    mini_program: Annotated[CustomerMiniProgram, Field(alias="miniprogram")]
+    file: CustomerMedia
+    video: CustomerMedia
     agent_id: Annotated[int, Field(alias="agentid")]
-    notify: int
+    notify: BinaryFlag
 
 
 class AddResponse(StatusResponse):
@@ -70,12 +77,12 @@ class EditBody(TypedDict, total=False):
     """
 
     template_id: Required[str]
-    text: JSONObject
-    image: JSONObject
-    link: JSONObject
-    mini_program: Annotated[JSONObject, Field(alias="miniprogram")]
-    file: JSONObject
-    video: JSONObject
+    text: CustomerText
+    image: CustomerImage
+    link: CustomerLink
+    mini_program: Annotated[CustomerMiniProgram, Field(alias="miniprogram")]
+    file: CustomerMedia
+    video: CustomerMedia
     agent_id: Annotated[int, Field(alias="agentid")]
 
 

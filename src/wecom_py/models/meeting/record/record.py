@@ -5,8 +5,30 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ....core.models import JSONObject, JSONValue
+from ....core.models import JSONObject, JSONValue, RequestFields
 from ....core.models import StatusResponse as StatusResponse
+
+
+class RecordingSharing(RequestFields, total=False):
+    """会议录制文件的分享策略.
+
+    Attributes:
+        enable_sharing: 启用分享。
+        sharing_auth_type: 访问权限类型。
+        enable_password: 开启密码保护。
+        password: 分享密码。
+        enable_sharing_expire: 设置分享有效期。
+        sharing_expire: 分享过期时间。
+        allow_download: 允许下载录制文件。
+    """
+
+    enable_sharing: bool
+    sharing_auth_type: int
+    enable_password: bool
+    password: str
+    enable_sharing_expire: bool
+    sharing_expire: int
+    allow_download: bool
 
 
 class DeleteBody(TypedDict, total=False):
@@ -155,8 +177,8 @@ class ListBody(TypedDict, total=False):
     Attributes:
         meeting_id: 会议 ID，不为空时优先根据会议 ID 查询，协议字段 meetingid。
         meeting_code: 会议 code。
-        start_time: 查询起始时间戳，UNIX 时间戳（单位秒）。**说明**：查询时间区间跨度不允许超过31天，必填。
-        end_time: 查询结束时间戳，UNIX 时间戳（单位秒）。**说明**：查询时间区间跨度不允许超过31天，必填。
+        start_time: 查询起始时间戳，UNIX 时间戳（单位秒）。说明：查询时间区间跨度不允许超过31天，必填。
+        end_time: 查询结束时间戳，UNIX 时间戳（单位秒）。说明：查询时间区间跨度不允许超过31天，必填。
         user_id: 成员标识，协议字段 userid。
         cursor: 上一次调用时返回的next_cursor，初次调用可不传。
         limit: 单次查询返回的最大数量限制，默认为10，最大20。
@@ -187,9 +209,9 @@ class UpdateSharingConfigBody(TypedDict, total=False):
     Attributes:
         meeting_record_id: 会议录制ID，必填。
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        sharing_config: 共享配置，详见SharingConfig。
+        sharing_config: 共享配置。
     """
 
     meeting_record_id: Required[str]
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    sharing_config: JSONObject
+    sharing_config: RecordingSharing

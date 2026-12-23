@@ -1,11 +1,12 @@
 """企业微信 meeting.enroll 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, StatusResponse
+from ...core.models import IntOption, JSONObject, StatusResponse
+from .participants import Enrollee, EnrollmentId, RegistrationQuestion
 
 
 class ApproveBody(TypedDict, total=False):
@@ -13,12 +14,12 @@ class ApproveBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        action: 审批动作：1：取消批准2：拒绝3：批准**说明：**取消批准后状态将变成待审批，必填。
+        action: 1 取消批准并恢复为待审批，2 拒绝，3 批准，必填。
         enroll_id_list: 报名ID列表，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    action: Required[int]
+    action: Required[IntOption[Literal[1, 2, 3]]]
     enroll_id_list: Required[list[str]]
 
 
@@ -37,11 +38,11 @@ class DeleteBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        enroll_id_list: 报名ID列表。详见EnrollID，必填。
+        enroll_id_list: 报名ID列表，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    enroll_id_list: Required[list[JSONObject]]
+    enroll_id_list: Required[list[EnrollmentId]]
 
 
 class DeleteResponse(StatusResponse):
@@ -89,11 +90,11 @@ class ImportBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        enroll_list: 报名成员列表。详见EnrollRequest，必填。
+        enroll_list: 报名成员列表，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    enroll_list: Required[list[JSONObject]]
+    enroll_list: Required[list[Enrollee]]
 
 
 class ImportResponse(StatusResponse):
@@ -119,7 +120,7 @@ class ListBody(TypedDict, total=False):
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    status: int
+    status: IntOption[Literal[0, 1, 2, 3]]
     cursor: str
     limit: int
 
@@ -152,7 +153,7 @@ class QueryByTmpOpenIdBody(TypedDict, total=False):
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    sorting_rules: int
+    sorting_rules: IntOption[Literal[1, 2]]
     tmp_open_id_list: Required[Annotated[list[str], Field(alias="tmp_openid_list")]]
 
 
@@ -176,15 +177,15 @@ class SetConfigBody(TypedDict, total=False):
         meeting_id: 会议ID，协议字段 meetingid，必填。
         approve_type: 审批类型：1：自动审批，默认自动审批。2：手动审批。
         is_collect_question: 是否收集问题：1：不收集，默认不收集问题。2：收集。
-        no_registration_needed_for_staff: 本企业成员无需报名。true：本企业成员无需报名。false：默认配置，本企业成员及企业外成员需要报名。
-        question_list: 报名问题列表，非特殊问题按传入的顺序排序，特殊问题会优先放在最前面，仅开启收集问题时有效。详见Question。
+        no_registration_needed_for_staff: 传 True 免除本企业成员报名。默认 False，所有成员均须报名。
+        question_list: 报名问题列表，非特殊问题按传入的顺序排序，特殊问题会优先放在最前面，仅开启收集问题时有效。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    approve_type: int
-    is_collect_question: int
+    approve_type: IntOption[Literal[1, 2]]
+    is_collect_question: IntOption[Literal[1, 2]]
     no_registration_needed_for_staff: bool
-    question_list: list[JSONObject]
+    question_list: list[RegistrationQuestion]
 
 
 class SetConfigResponse(StatusResponse):

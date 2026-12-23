@@ -101,6 +101,8 @@ with Client(app_id=os.environ["CORPID"], secret_id=os.environ["APP_SECRET"]) as 
     )
 ```
 
+`to_user`、`to_party` 和 `to_tag` 至少传一个。`msg_type` 决定内容字段，例如文本消息传 `text={"content": "你好"}`，图片消息传 `image={"media_id": media_id}`。先组装字典再调用 `send(**body)` 时，可将 `body` 标注为 `wecom_py.models.message.SendBody`，方便编辑器补全字段和检查类型。
+
 发送后可查看 `result.msg_id`。向多人发送时，检查 `result.invalid_user`、`result.invalid_party` 和 `result.invalid_tag`，确认是否有未送达的接收对象。
 
 ## 选择调用身份

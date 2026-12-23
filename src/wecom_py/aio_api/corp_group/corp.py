@@ -3,7 +3,7 @@
 
 from typing_extensions import Unpack
 
-from ...core.models import AccessTokenResponse, JSONValue, StatusResponse
+from ...core.models import AccessTokenResponse, BinaryFlag, JSONValue, StatusResponse
 from ...core.request import renamed_keywords, validate_request
 from ...core.responses import response_parser
 from ...models.corp_group.corp import (
@@ -37,7 +37,11 @@ class CorpAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95820
 
         Args:
-            **fields: GetChainCorpInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chain_id。
+            **fields: GetChainCorpInfoBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                chain_id: 必填。上下游id。
+                corp_id: 已加入企业id，协议字段 corpid。
+                pending_corp_id: 待加入企业id（corpid和pending_corpid至少填一个，同时填corpid生效，
+                    协议字段 pending_corpid。
 
         Returns:
             GetChainCorpInfoResponse 对象，保留微信返回的业务字段。
@@ -63,7 +67,12 @@ class CorpAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95820
 
         Args:
-            **fields: GetChainCorpInfoListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chain_id。
+            **fields: GetChainCorpInfoListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                chain_id: 必填。上下游id。
+                group_id: 分组id。填写此参数返回指定分组，不填则返回全部分组，协议字段 groupid。
+                need_pending: 是否需要返回未加入的企业。默认不返回。
+                cursor: 开启分页使用，传入返回值next_cursor。
+                limit: >0开启分页功能。
 
         Returns:
             GetChainCorpInfoListResponse 对象，保留微信返回的业务字段。
@@ -89,7 +98,9 @@ class CorpAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95820
 
         Args:
-            **fields: GetChainGroupBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chain_id。
+            **fields: GetChainGroupBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                chain_id: 必填。上下游id。
+                group_id: 分组id。填写此参数返回指定分组，不填则返回全部分组，协议字段 groupid。
 
         Returns:
             GetChainGroupResponse 对象，保留微信返回的业务字段。
@@ -134,7 +145,10 @@ class CorpAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97441
 
         Args:
-            **fields: GetChainUserCustomIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chain_id、corp_id、user_id。
+            **fields: GetChainUserCustomIdBody 定义的关键字参数。
+                chain_id: 必填。上下游id。
+                corp_id: 必填。已加入企业id，协议字段 corpid。
+                user_id: 必填。成员标识，协议字段 userid。
 
         Returns:
             GetChainUserCustomIdResponse 对象，保留微信返回的业务字段。
@@ -157,7 +171,7 @@ class CorpAPI(WorkAPI):
         *,
         corp_id: str,
         agent_id: int,
-        business_type: int = 0,
+        business_type: BinaryFlag = 0,
         **fields: JSONValue,
     ) -> AccessTokenResponse:
         """接口英文名：gettoken.
@@ -170,7 +184,7 @@ class CorpAPI(WorkAPI):
             corp_id: 已授权的下级或下游企业 ID。
             agent_id: 目标企业应用 ID。
             business_type: 0 表示企业互联或局校互联，1 表示上下游企业。
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             AccessTokenResponse 对象，包含 access_token 和有效秒数。
@@ -205,7 +219,12 @@ class CorpAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93403
 
         Args:
-            **fields: ListAppShareInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 agent_id。
+            **fields: ListAppShareInfoBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                agent_id: 必填。企业应用标识，协议字段 agentid。
+                business_type: 填0则为企业互联/局校互联，填1则表示上下游企业。
+                corp_id: 下级/下游企业corpid，若指定该参数则表示拉取该下级/下游企业的应用共享信息，协议字段 corpid。
+                limit: 返回的最大记录数，整型，最大值100，默认情况或者值为0表示下拉取全量数据，建议分页拉取或者通过指定corpid参数拉取。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
 
         Returns:
             ListAppShareInfoResponse 对象，保留微信返回的业务字段。
@@ -229,7 +248,11 @@ class CorpAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95822
 
         Args:
-            **fields: RemoveCorpBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 chain_id。
+            **fields: RemoveCorpBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                chain_id: 必填。上下游id。
+                corp_id: 需要移除的下游企业corpid，协议字段 corpid。
+                pending_corp_id: 需要移除的未加入下游企业corpid，corpid和pending_corpid至少填一个，
+                    都填corpid生效，协议字段 pending_corpid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

@@ -1,12 +1,182 @@
 """企业微信 we_doc.smart_doc 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import IntOption, JSONObject, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class TextProperties(RequestFields, total=False):
+    """文本块设置.
+
+    Attributes:
+        align: 对齐方式。
+        text_align: 文字对齐方式。
+        block_color: 块颜色。
+    """
+
+    align: int
+    text_align: int
+    block_color: str
+
+
+class ImageProperties(RequestFields, total=False):
+    """图片块设置.
+
+    Attributes:
+        url: 图片地址。
+        width: 缩放后的宽度。
+        height: 缩放后的高度。
+        stroke: 是否描边。
+    """
+
+    url: str
+    width: float
+    height: float
+    stroke: bool
+
+
+class LinkProperties(RequestFields, total=False):
+    """链接块设置.
+
+    Attributes:
+        link_url: 跳转地址。
+        link_name: 链接名称。
+        link_description: 链接描述。
+    """
+
+    link_url: str
+    link_name: str
+    link_description: str
+
+
+class TodoProperties(RequestFields, total=False):
+    """待办块设置.
+
+    Attributes:
+        checked: 是否已完成。
+    """
+
+    checked: bool
+
+
+class ViewProperties(RequestFields, total=False):
+    """数据表块设置.
+
+    Attributes:
+        doc_id: 智能表格文档标识。
+        table_id: 关联的数据表标识。
+        view_id: 视图标识。
+        table_block_id: 表格块标识。
+        enable_table_title: 展示表格标题。
+        enable_add_row: 允许新增行。
+    """
+
+    doc_id: str
+    table_id: str
+    view_id: str
+    table_block_id: str
+    enable_table_title: bool
+    enable_add_row: bool
+
+
+class BlockProperties(RequestFields, total=False):
+    """按文档块类型选择的展示属性.
+
+    Attributes:
+        text_props: 文本样式。
+        image_props: 图片属性。
+        link_props: 链接属性。
+        todo_props: 待办状态。
+        view_props: 智能表格视图。
+        file_props: 文件属性。
+        table_props: 表格属性。
+        code_props: 代码块属性。
+        column_props: 分栏配置。
+        highlight_props: 背景块配置。
+    """
+
+    text_props: TextProperties
+    image_props: ImageProperties
+    link_props: LinkProperties
+    todo_props: TodoProperties
+    view_props: ViewProperties
+    file_props: JSONObject
+    table_props: JSONObject
+    code_props: JSONObject
+    column_props: JSONObject
+    highlight_props: JSONObject
+
+
+class DocumentBlock(RequestFields, total=False):
+    """智能文档内容块.
+
+    Attributes:
+        id: 更新时使用的块标识。
+        type: 内容块类型。
+        title: 标题。
+        content: 正文。
+        parent_id: 父块标识。
+        after_id: 排在当前块之前的块标识。
+        props: 内容块属性。
+    """
+
+    id: str
+    type: str
+    title: str
+    content: str
+    parent_id: str
+    after_id: str
+    props: BlockProperties
+
+
+class PageInfo(RequestFields, total=False):
+    """智能文档页面信息.
+
+    Attributes:
+        page_id: 更新页面时使用的页面标识。
+        title: 页面标题。
+        parent_id: 父页面标识。
+        after_id: 插入位置的前一页面标识。
+        layout_mode: 布局方式。
+    """
+
+    page_id: str
+    title: str
+    parent_id: str
+    after_id: str
+    layout_mode: int
+
+
+class EmbeddedSheet(RequestFields, total=False):
+    """智能文档内的数据表.
+
+    Attributes:
+        block_id: 更新时使用的数据表块标识。
+        title: 数据表名称。
+        after_id: 前一个块的标识。
+    """
+
+    block_id: str
+    title: str
+    after_id: str
+
+
+class PublishMember(RequestFields, total=False):
+    """发布页面的可见对象.
+
+    Attributes:
+        type: 必填。1 企业成员，2 部门。
+        userid: 成员类型为 1 时必填。
+        departmentid: 成员类型为 2 时必填。
+    """
+
+    type: Required[IntOption[Literal[1, 2]]]
+    userid: str
+    departmentid: int
 
 
 class AddBlocksBody(TypedDict, total=False):
@@ -20,7 +190,7 @@ class AddBlocksBody(TypedDict, total=False):
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
     page_id: Required[str]
-    blocks: Required[list[JSONObject]]
+    blocks: Required[list[DocumentBlock]]
 
 
 class AddBlocksResponse(StatusResponse):
@@ -44,7 +214,7 @@ class AddPageBody(TypedDict, total=False):
     """
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
-    info: Required[JSONObject]
+    info: Required[PageInfo]
 
 
 class AddPageResponse(StatusResponse):
@@ -68,7 +238,7 @@ class AddSmartSheetBody(TypedDict, total=False):
     """
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
-    info: Required[JSONObject]
+    info: Required[EmbeddedSheet]
 
 
 class AddSmartSheetResponse(StatusResponse):
@@ -140,7 +310,7 @@ class ExportTaskBody(TypedDict, total=False):
     """
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
-    content_type: Required[int]
+    content_type: Required[IntOption[Literal[1]]]
     url: str
     page_id: str
 
@@ -265,8 +435,8 @@ class PublishBody(TypedDict, total=False):
     """
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
-    publish_range: int
-    auth_list: list[JSONObject]
+    publish_range: IntOption[Literal[1, 3, 4]]
+    auth_list: list[PublishMember]
 
 
 class PublishResponse(StatusResponse):
@@ -297,8 +467,8 @@ class PublishSettingBody(TypedDict, total=False):
     """
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
-    publish_range: int
-    auth_list: list[JSONObject]
+    publish_range: IntOption[Literal[1, 3, 4]]
+    auth_list: list[PublishMember]
 
 
 class UpdateBlocksBody(TypedDict, total=False):
@@ -312,7 +482,7 @@ class UpdateBlocksBody(TypedDict, total=False):
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
     page_id: Required[str]
-    blocks: Required[list[JSONObject]]
+    blocks: Required[list[DocumentBlock]]
 
 
 class UpdateBlocksResponse(StatusResponse):
@@ -334,7 +504,7 @@ class UpdatePageBody(TypedDict, total=False):
     """
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
-    info: Required[JSONObject]
+    info: Required[PageInfo]
 
 
 class UpdatePageResponse(StatusResponse):
@@ -356,7 +526,7 @@ class UpdateSmartSheetBody(TypedDict, total=False):
     """
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
-    info: Required[JSONObject]
+    info: Required[EmbeddedSheet]
 
 
 class UpdateSmartSheetResponse(StatusResponse):

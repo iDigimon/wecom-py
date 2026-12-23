@@ -58,7 +58,8 @@ class SchoolAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94470
 
         Args:
-            **fields: GetPaymentResultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 payment_id。
+            **fields: GetPaymentResultBody 定义的关键字参数。
+                payment_id: 必填。收款项目id，由jssdk的 或者小程序的返回。
 
         Returns:
             GetPaymentResultResponse 对象，保留微信返回的业务字段。
@@ -101,7 +102,9 @@ class SchoolAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94471
 
         Args:
-            **fields: GetTradeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 payment_id、trade_no。
+            **fields: GetTradeBody 定义的关键字参数。
+                payment_id: 必填。发起班级收款时返回的收款项目 ID。
+                trade_no: 必填。查询学生付款结果时返回的订单号。
 
         Returns:
             GetTradeResponse 对象，保留微信返回的业务字段。
@@ -152,7 +155,9 @@ class SchoolAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92345
 
         Args:
-            **fields: SetArchSyncModeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 arch_sync_mode。
+            **fields: SetArchSyncModeBody 定义的关键字参数。
+                arch_sync_mode: 必填。家校通讯录同步模式：1-禁止将标签同步至家校通讯录，2-禁止将家校通讯录同步至标签，
+                    3-禁止家校通讯录和标签相互同步。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -178,7 +183,8 @@ class SchoolAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92430
 
         Args:
-            **fields: SetChatCreateModeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 create_mode。
+            **fields: SetChatCreateModeBody 定义的关键字参数。
+                create_mode: 必填。班级群的创建方式。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -204,7 +210,11 @@ class SchoolAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92822
 
         Args:
-            **fields: SetParentVisibleAgentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 agent_ids、parent_visible。
+            **fields: SetParentVisibleAgentBody 定义的关键字参数。
+                agent_ids: 必填。应用id列表，目前仅支持设置有家校沟通权限的第三方应用。
+                    包括小程序应用以及有设置主页的网页应用，协议字段 agentids。
+                parent_visible: 必填。true为设置为家长可见，false为取消设置可见。只将agentids列表中的应用加入或者移除可见范围。
+                    不在agentids列表中的应用保持原设置。
 
         Returns:
             SetParentVisibleAgentResponse 对象，保留微信返回的业务字段。
@@ -230,7 +240,8 @@ class SchoolAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92652
 
         Args:
-            **fields: SetTeacherViewModeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 view_mode。
+            **fields: SetTeacherViewModeBody 定义的关键字参数。
+                view_mode: 必填。查看模式, 1-全部班级, 2-仅负责范围内的班级。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -256,7 +267,9 @@ class SchoolAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92949
 
         Args:
-            **fields: SetUpgradeInfoBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: SetUpgradeInfoBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                upgrade_time: 自动升年级的时间，该时间戳只有月和日有效，不传则默认为传0，代表的1月1号。
+                upgrade_switch: 开启或关闭自动升年级。0：表示关闭，1：表示开启，不传默认关闭，传所有非1的值也视为关闭。
 
         Returns:
             SetUpgradeInfoResponse 对象，保留微信返回的业务字段。

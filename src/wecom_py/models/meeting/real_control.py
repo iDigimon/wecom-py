@@ -1,12 +1,26 @@
 """企业微信 meeting.real_control 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject
+from ...core.models import BinaryFlag, IntOption, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class OperatedUser(RequestFields, total=False):
+    """会中控制的目标参会终端.
+
+    Attributes:
+        tmp_openid: 必填。参会成员的临时标识。
+        instance_id: 必填。成员使用的终端设备类型。
+        nickname: 修改昵称时使用的新名称。
+    """
+
+    tmp_openid: Required[str]
+    instance_id: Required[int]
+    nickname: str
 
 
 class CloseScreenShareBody(TypedDict, total=False):
@@ -14,11 +28,11 @@ class CloseScreenShareBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        operated_user: 被操作对象，详见User，必填。
+        operated_user: 被操作对象，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    operated_user: Required[JSONObject]
+    operated_user: Required[OperatedUser]
 
 
 class DismissBody(TypedDict, total=False):
@@ -26,13 +40,13 @@ class DismissBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        force_dismiss: 是否强制结束会议，默认值为1：0：不强制结束会议，会议中有参会者，则无法强制结束会议1 ：强制结束会议，会议中有参会者，也会强制结束会议。
+        force_dismiss: 传 1 强制结束会议（默认），传 0 时若仍有参会者则无法结束。
         retrieve_code: 是否回收会议号，0 保留，1 回收。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    force_dismiss: int
-    retrieve_code: int
+    force_dismiss: BinaryFlag
+    retrieve_code: BinaryFlag
 
 
 class KickOutUsersBody(TypedDict, total=False):
@@ -40,13 +54,13 @@ class KickOutUsersBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        allow_rejoin: 是否允许再次入会：true:允许再次入会false：不允许，必填。
-        operated_users: 被操作对象列表，详见User，必填。
+        allow_rejoin: 传 True 允许被移出的成员再次入会，传 False 禁止再次入会，必填。
+        operated_users: 被操作对象列表，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     allow_rejoin: Required[bool]
-    operated_users: Required[list[JSONObject]]
+    operated_users: Required[list[OperatedUser]]
 
 
 class ManageWaitingRoomUsersBody(TypedDict, total=False):
@@ -54,15 +68,15 @@ class ManageWaitingRoomUsersBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        operate_type: 操作类型。1：主持人将等候室成员移入会议2：主持人将会中成员移入等候室3：主持人将等候室成员移出等候室，必填。
-        allow_rejoin: 移出成员后是否允许其再次加入会议（该字段对 MRA 设备不生效）：true：允许false：不允许**说明：**operate_type=3时才允许设置。
-        operated_users: 被操作成员列表，详见User，必填。
+        operate_type: 1 将等候成员移入会议，2 将参会者移至等候室，3 将成员移出等候室，必填。
+        allow_rejoin: 仅 operate_type 为 3 时可设置。传 True 允许再次入会，对 MRA 设备无效。
+        operated_users: 被操作成员列表，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    operate_type: Required[int]
+    operate_type: Required[IntOption[Literal[1, 2, 3]]]
     allow_rejoin: bool
-    operated_users: Required[list[JSONObject]]
+    operated_users: Required[list[OperatedUser]]
 
 
 class MuteUserBody(TypedDict, total=False):
@@ -70,13 +84,13 @@ class MuteUserBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        option: true：静音；false：解除静音，必填。
-        operated_user: 被操作对象列表，详见User，必填。
+        option: 传 True 静音，传 False 解除静音，必填。
+        operated_user: 被操作对象列表，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    option: Required[str]
-    operated_user: Required[JSONObject]
+    option: Required[Literal["true", "false"]]
+    operated_user: Required[OperatedUser]
 
 
 class SetBody(TypedDict, total=False):
@@ -84,16 +98,16 @@ class SetBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        mute_all: 是否全体静音：true：全体静音false：关闭全体静音。
-        allow_unmute_self: 是否允许成员自己取消静音，请求参数 mute_all 必传，且 mute_all = true 时设置才生效。true：允许false：不允许。
-        enable_enter_mute: 成员入会静音：0：关闭静音1：开启静音2：超过6人自动开启静音。
-        meeting_locked: 是否锁定会议：true：锁定false：关闭锁定。
-        hide_meeting_code_password: 隐藏会议号和密码：true：隐藏false：不隐藏。
-        allow_chat: 允许参会者聊天设置：0：允许参会者自由聊天1：仅允许参会者公开聊天2：仅允许私聊主持人。
-        allow_share_screen: 是否允许参会者发起屏幕共享：true：允许false：不允许。
-        allow_external_user: 是否仅企业成员可入会：true：仅企业成员可入会false：不限制。
-        play_ivr_on_join: 成员入会是否播放提示音：true：成员入会播放提示音：false：不播放。
-        enable_waiting_room: 是否开启等候室：true：开启false：关闭。
+        mute_all: 是否开启全体静音，传 False 关闭。
+        allow_unmute_self: 是否允许成员自行解除静音。须同时提供 mute_all，且仅在其为 True 时生效。
+        enable_enter_mute: 入会静音，0 关闭，1 开启，2 参会人数超过 6 人后开启。
+        meeting_locked: 是否锁定会议，传 False 解除锁定。
+        hide_meeting_code_password: 是否隐藏会议号和密码。
+        allow_chat: 参会者聊天权限，0 自由聊天，1 仅公开聊天，2 仅可私聊主持人。
+        allow_share_screen: 是否允许参会者发起屏幕共享。
+        allow_external_user: 传 True 仅允许企业内部成员入会，传 False 不限制。
+        play_ivr_on_join: 成员入会时是否播放提示音。
+        enable_waiting_room: 是否启用等候室。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
@@ -102,7 +116,7 @@ class SetBody(TypedDict, total=False):
     enable_enter_mute: int
     meeting_locked: bool
     hide_meeting_code_password: bool
-    allow_chat: int
+    allow_chat: IntOption[Literal[0, 1, 2]]
     allow_share_screen: bool
     allow_external_user: bool
     play_ivr_on_join: bool
@@ -114,13 +128,13 @@ class SetCoHostBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        action: 具体设置动作。true：设置联席主持人false：撤销联席主持人，必填。
+        action: 传 True 将成员设为联席主持人，传 False 撤销设置，必填。
         operated_user: 本次会中操作的目标成员。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     action: Required[bool]
-    operated_user: JSONObject
+    operated_user: OperatedUser
 
 
 class SetNicknamesBody(TypedDict, total=False):
@@ -132,7 +146,7 @@ class SetNicknamesBody(TypedDict, total=False):
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    operated_users: list[JSONObject]
+    operated_users: list[OperatedUser]
 
 
 class SwitchUserVideoBody(TypedDict, total=False):
@@ -140,10 +154,10 @@ class SwitchUserVideoBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        video: 操作类型。false：关闭视频（默认值）。true：开启视频，仅支持MRA设备。
-        operated_user: 被操作者，详见User，必填。
+        video: 默认 False，关闭视频。仅 MRA 设备支持传 True 开启视频。
+        operated_user: 被操作者，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     video: bool
-    operated_user: Required[JSONObject]
+    operated_user: Required[OperatedUser]

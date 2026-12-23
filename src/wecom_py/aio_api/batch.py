@@ -61,7 +61,10 @@ class BatchAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/90975
 
         Args:
-            **fields: InviteBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: InviteBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                user: 成员ID列表, 最多支持1000个。
+                party: 部门ID列表，最多支持100个。
+                tag: 标签ID列表，最多支持100个。
 
         Returns:
             InviteResponse 对象，保留微信返回的业务字段。
@@ -89,7 +92,10 @@ class BatchAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95884
 
         Args:
-            **fields: OpenUserIdToUserIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 open_user_id_list。
+            **fields: OpenUserIdToUserIdBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                open_user_id_list: 必填。open_userid列表，最多不超过1000个。
+                    必须是source_agentid对应的应用所获取，协议字段 open_userid_list。
+                source_agent_id: 企业授权的代开发自建应用或第三方应用的agentid，协议字段 source_agentid。
 
         Returns:
             OpenUserIdToUserIdResponse 对象，保留微信返回的业务字段。
@@ -116,7 +122,10 @@ class BatchAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/90982
 
         Args:
-            **fields: ReplacePartyBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 media_id。
+            **fields: ReplacePartyBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                media_id: 必填。上传的csv文件的media_id。
+                callback: 回调信息。如填写该项则任务完成后，通过callback推送事件给企业。具体请参考应用回调模式中的相应选项。
+                    可传 url、token、encodingaeskey。
 
         Returns:
             ReplacePartyResponse 对象，保留微信返回的业务字段。
@@ -142,7 +151,12 @@ class BatchAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/90981
 
         Args:
-            **fields: ReplaceUserBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 media_id。
+            **fields: ReplaceUserBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                media_id: 必填。上传的csv文件的media_id。
+                to_invite: 是否邀请新建的成员使用企业微信（将通过微信服务通知或短信或邮件下发邀请，每天自动下发一次，最多持续3个工作日），
+                    默认值为true。
+                callback: 回调信息。如填写该项则任务完成后，通过callback推送事件给企业。具体请参考应用回调模式中的相应选项。
+                    可传 url、token、encodingaeskey。
 
         Returns:
             ReplaceUserResponse 对象，保留微信返回的业务字段。
@@ -166,7 +180,12 @@ class BatchAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/90980
 
         Args:
-            **fields: SyncUserBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 media_id。
+            **fields: SyncUserBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                media_id: 必填。上传的csv文件的media_id。
+                to_invite: 是否邀请新建的成员使用企业微信（将通过微信服务通知或短信或邮件下发邀请，每天自动下发一次，最多持续3个工作日），
+                    默认值为true。
+                callback: 回调信息。如填写该项则任务完成后，通过callback推送事件给企业。具体请参考应用回调模式中的相应选项。
+                    可传 url、token、encodingaeskey。
 
         Returns:
             SyncUserResponse 对象，保留微信返回的业务字段。
@@ -194,7 +213,8 @@ class BatchAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96516
 
         Args:
-            **fields: UserIdToOpenUserIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id_list。
+            **fields: UserIdToOpenUserIdBody 定义的关键字参数。
+                user_id_list: 必填。获取到的成员ID列表，最多不超过1000个，协议字段 userid_list。
 
         Returns:
             UserIdToOpenUserIdResponse 对象，保留微信返回的业务字段。

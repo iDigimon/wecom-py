@@ -29,7 +29,12 @@ class AdvancedFeatureAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99883
 
         Args:
-            **fields: GetApplyIdListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 business_type。
+            **fields: GetApplyIdListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                business_type: 必填。高级账号类型，1 邮件，2 文档，3 微盘，4 会议。
+                limit: 分页查询的数据上限。
+                    默认100，最大200注意：不保证每次返回的数据刚好为指定limit，须用返回的has_more判断是否继续请求。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+                req_type: 0-所有 1-仅api单 2-非api 申请单， 默认为0。
 
         Returns:
             GetApplyIdListResponse 对象，保留微信返回的业务字段。
@@ -58,7 +63,8 @@ class AdvancedFeatureAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99885
 
         Args:
-            **fields: GetApprovalInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 apply_id。
+            **fields: GetApprovalInfoBody 定义的关键字参数。
+                apply_id: 必填。申请id。
 
         Returns:
             GetApprovalInfoResponse 对象，保留微信返回的业务字段。
@@ -87,7 +93,12 @@ class AdvancedFeatureAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99880
 
         Args:
-            **fields: SetApprovalDetailBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 approval_id、approval_status、apply_id、approval_url。
+            **fields: SetApprovalDetailBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                approval_id: 必填。审批id，注意：应用生成审批id后，审批id和申请id是一一对应的，不可改变。
+                approval_status: 必填。审批单状态：1-审批中; 2-已驳回; 3-已同意; 101-已撤销。
+                apply_id: 必填。申请id。
+                approval_url: 必填。审批详情页地址。
+                process_list: 审批流程节点列表。可传 node_list。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

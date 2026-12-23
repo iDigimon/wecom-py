@@ -27,11 +27,11 @@ class V2API(WorkAPI):
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
         """
-        self.client._require_role("third-party")
+        client = self.client._require_role("third-party")
         return await self._arequest(
             "POST",
             "/cgi-bin/service/v2/get_auth_info",
-            json=self.client._corp_authorization(),
+            json=client._corp_authorization(),
             credential="suite",
             result_processor=response_parser(GetAuthInfoResponse),
         )
@@ -47,7 +47,7 @@ class V2API(WorkAPI):
 
         Args:
             auth_code: 企业完成授权后供服务商换取永久授权码的临时授权码。
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             GetPermanentCodeResponse 对象，保留微信返回的业务字段。

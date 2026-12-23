@@ -6,7 +6,7 @@ from pydantic import Field
 from typing_extensions import Required, TypedDict
 
 from ...core.models import AccessTokenResponse as AccessTokenResponse
-from ...core.models import JSONValue
+from ...core.models import BinaryFlag, JSONValue
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -150,7 +150,7 @@ class ListAppShareInfoBody(TypedDict, total=False):
     """
 
     agent_id: Required[Annotated[int, Field(alias="agentid")]]
-    business_type: int
+    business_type: BinaryFlag
     corp_id: Annotated[str, Field(alias="corpid")]
     limit: int
     cursor: str
@@ -198,4 +198,4 @@ class GetTokenRequestBody(TypedDict):
 
     corp_id: Annotated[str, Field(alias="corpid", min_length=1)]
     agent_id: Annotated[int, Field(alias="agentid")]
-    business_type: int
+    business_type: BinaryFlag

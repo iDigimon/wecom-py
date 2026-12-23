@@ -1,12 +1,74 @@
 """企业微信 open_hw.device 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import BinaryFlag, IntOption, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class DeviceUser(RequestFields, total=False):
+    """硬件用户.
+
+    Attributes:
+        open_userid: 必填。设备用户标识。
+        user_type: 必填。0 企业成员，2 学生。
+    """
+
+    open_userid: Required[str]
+    user_type: Required[IntOption[Literal[0, 2]]]
+
+
+class AccessRecord(RequestFields, total=False):
+    """门禁通行记录.
+
+    Attributes:
+        open_userid: 必填。用户标识。
+        user_type: 必填。0 企业成员，2 学生。
+        timestamp: 必填。通行时间戳。
+        pass_type: 通行类型。
+        pass_method: 验证方式。
+    """
+
+    open_userid: Required[str]
+    user_type: Required[IntOption[Literal[0, 2]]]
+    timestamp: Required[int]
+    pass_type: int
+    pass_method: int
+
+
+class DeviceCheckin(RequestFields, total=False):
+    """硬件打卡记录.
+
+    Attributes:
+        open_userid: 必填。用户标识。
+        user_type: 必填。0 企业成员，2 学生。
+        timestamp: 必填。打卡时间戳。
+    """
+
+    open_userid: Required[str]
+    user_type: Required[IntOption[Literal[0, 2]]]
+    timestamp: Required[int]
+
+
+class TemperatureRecord(RequestFields, total=False):
+    """测温记录.
+
+    Attributes:
+        open_userid: 必填。用户标识。
+        user_type: 必填。0 企业成员，2 学生。
+        temperature: 必填。测得的体温字符串。
+        timestamp: 必填。测量时间戳。
+        status: 必填。0 正常，1 发热，2 过低。
+    """
+
+    open_userid: Required[str]
+    user_type: Required[IntOption[Literal[0, 2]]]
+    temperature: Required[str]
+    timestamp: Required[int]
+    status: Required[IntOption[Literal[0, 1, 2]]]
 
 
 class GenIdDynamicQrCodeBody(TypedDict, total=False):
@@ -46,7 +108,7 @@ class GenLoginQrCodeBody(TypedDict, total=False):
     """
 
     state: str
-    type: int
+    type: BinaryFlag
 
 
 class GenLoginQrCodeResponse(StatusResponse):
@@ -123,7 +185,7 @@ class GetPrinterJobListBody(TypedDict, total=False):
     """
 
     open_user_id: Required[Annotated[str, Field(alias="open_userid")]]
-    status: int
+    status: IntOption[Literal[0, 1, 2]]
     cursor: str
     limit: int
     begin_time: int
@@ -152,7 +214,7 @@ class GetUserInfoByIdsBody(TypedDict, total=False):
         user_item: 获取成员的id列表，最多100条，必填。
     """
 
-    user_item: Required[list[JSONObject]]
+    user_item: Required[list[DeviceUser]]
 
 
 class GetUserInfoByIdsResponse(StatusResponse):
@@ -202,7 +264,7 @@ class PushScanFileBody(TypedDict, total=False):
     Attributes:
         open_user_id: 用户id，协议字段 open_userid，必填。
         file_name: 文件名，协议字段 filename，必填。
-        media_id: 临时素材id，获取方法见。
+        media_id: 上传扫描文件后取得的临时素材 ID。
         download_url: cdn下载链接，由厂商侧提供（如有），没有cdn能力的厂商可以使用mediaid，当传入download_url时，接口会忽略mediaid字段。
         auth_code: 上传扫描文件auth_code 参见 auth_code字段，必填。
     """
@@ -221,7 +283,7 @@ class ReportAccessDataBody(TypedDict, total=False):
         access_data: 门禁数据，最多批量上报100条数据，必填。
     """
 
-    access_data: Required[list[JSONObject]]
+    access_data: Required[list[AccessRecord]]
 
 
 class ReportAccessDataResponse(StatusResponse):
@@ -248,8 +310,8 @@ class ReportBioInfoResultBody(TypedDict, total=False):
 
     oper_id: str
     open_user_id: Annotated[str, Field(alias="open_userid")]
-    user_type: int
-    bio_info_type: int
+    user_type: IntOption[Literal[0, 2]]
+    bio_info_type: IntOption[Literal[1, 2]]
     err_msg: Annotated[str, Field(alias="errmsg")]
     err_code: Required[Annotated[int, Field(alias="errcode")]]
 
@@ -261,7 +323,7 @@ class ReportCheckInDataBody(TypedDict, total=False):
         check_in_data: 打卡数据，最多批量上报100条数据，协议字段 checkin_data，必填。
     """
 
-    check_in_data: Required[Annotated[list[JSONObject], Field(alias="checkin_data")]]
+    check_in_data: Required[Annotated[list[DeviceCheckin], Field(alias="checkin_data")]]
 
 
 class ReportCheckInDataResponse(StatusResponse):
@@ -284,7 +346,7 @@ class ReportDeviceStatusBody(TypedDict, total=False):
         upgradable_version_desc: 当前设备可升级固件信息的简要描述，最长256字节。
     """
 
-    online_status: Required[int]
+    online_status: Required[IntOption[Literal[1, 2]]]
     cur_version: Required[str]
     upgradable_version: str
     upgradable_version_desc: str
@@ -311,13 +373,13 @@ class ReportPrinterJobStatusBody(TypedDict, total=False):
 
     Attributes:
         job_id: 下载任务的id，协议字段 jobid，必填。
-        status: 任务状态：1：打印失败2：打印成功，必填。
-        err_code: 错误码，协议字段 errcode。
-        err_msg: 错误描述，必须是utf8编码，协议字段 errmsg。
+        status: 打印结果，1 失败，2 成功，必填。
+        err_code: 打印失败时的错误码，status 为 1 时必填，协议字段 errcode。
+        err_msg: UTF-8 编码的打印失败说明，status 为 1 时必填，协议字段 errmsg。
     """
 
     job_id: Required[Annotated[str, Field(alias="jobid")]]
-    status: Required[int]
+    status: Required[IntOption[Literal[1, 2]]]
     err_code: Annotated[int, Field(alias="errcode")]
     err_msg: Annotated[str, Field(alias="errmsg")]
 
@@ -330,7 +392,7 @@ class ReportPrinterStatusBody(TypedDict, total=False):
         exception: 异常描述，必须是utf8编码，当status为2时必填。
     """
 
-    status: Required[int]
+    status: Required[IntOption[Literal[1, 2]]]
     exception: str
 
 
@@ -345,7 +407,7 @@ class ReportRemoteOpenResultBody(TypedDict, total=False):
     """
 
     oper_id: Required[str]
-    type: Required[str]
+    type: Required[Literal["remote_open_door", "scan_qrcode_open"]]
     err_msg: Annotated[str, Field(alias="errmsg")]
     err_code: Required[Annotated[int, Field(alias="errcode")]]
 
@@ -357,7 +419,7 @@ class ReportTemperatureDataBody(TypedDict, total=False):
         temperature_data: 温度数据，最多批量上报100条，必填。
     """
 
-    temperature_data: Required[list[JSONObject]]
+    temperature_data: Required[list[TemperatureRecord]]
 
 
 class ReportTemperatureDataResponse(StatusResponse):
@@ -387,7 +449,7 @@ class SetPrinterJobTransResultBody(TypedDict, total=False):
 
     job_id: Required[Annotated[str, Field(alias="jobid")]]
     setting_version: Required[int]
-    type: int
+    type: BinaryFlag
     page: int
     page_size: Required[int]
     media_id: str

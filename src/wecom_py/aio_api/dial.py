@@ -24,7 +24,11 @@ class DialAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93662
 
         Args:
-            **fields: GetDialRecordBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetDialRecordBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                start_time: 查询的起始时间戳。
+                end_time: 查询的结束时间戳。
+                offset: 分页查询的偏移量。
+                limit: 分页查询的每页大小,默认为100条，如该参数大于100则按100处理。
 
         Returns:
             GetDialRecordResponse 对象，保留微信返回的业务字段。

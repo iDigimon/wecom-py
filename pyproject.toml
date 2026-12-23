@@ -25,6 +25,7 @@ Issues = "https://github.com/iDigimon/wecom-py/issues"
 
 [dependency-groups]
 dev = ["packaging>=23", "pytest>=8", "ruff>=0.11,<1"]
+typing = ["pyright==1.1.414"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

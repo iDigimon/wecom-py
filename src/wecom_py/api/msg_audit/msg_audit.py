@@ -30,7 +30,8 @@ class MsgAuditAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/91782
 
         Args:
-            **fields: CheckRoomAgreeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 room_id。
+            **fields: CheckRoomAgreeBody 定义的关键字参数。
+                room_id: 必填。待查询的roomid，协议字段 roomid。
 
         Returns:
             CheckRoomAgreeResponse 对象，保留微信返回的业务字段。
@@ -56,7 +57,8 @@ class MsgAuditAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/91782
 
         Args:
-            **fields: CheckSingleAgreeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 info。
+            **fields: CheckSingleAgreeBody 定义的关键字参数。
+                info: 必填。待查询的会话信息，数组。每项须含 userid、exteranalopenid。
 
         Returns:
             CheckSingleAgreeResponse 对象，保留微信返回的业务字段。
@@ -82,7 +84,8 @@ class MsgAuditAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/91614
 
         Args:
-            **fields: GetPermitUserListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetPermitUserListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                type: 拉取对应版本的开启成员列表。1表示办公版；2表示服务版；3表示企业版。非必填，不填写的时候返回全量成员列表。
 
         Returns:
             GetPermitUserListResponse 对象，保留微信返回的业务字段。

@@ -28,7 +28,10 @@ class WaitingRoomAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98163
 
         Args:
-            **fields: GetCurrentUserListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id。
+            **fields: GetCurrentUserListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                limit: 分页大小，默认10，最大50。
+                cursor: 分页查询用，将上一个请求返回的next_cursor字段传入。第一次查询时可不传值。
 
         Returns:
             GetCurrentUserListResponse 对象，保留微信返回的业务字段。
@@ -57,7 +60,10 @@ class WaitingRoomAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98164
 
         Args:
-            **fields: GetUserListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id。
+            **fields: GetUserListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                limit: 分页大小，默认20，最大50。
+                cursor: 分页查询用，将上一个请求返回的next_cursor字段传入。第一次查询时可不传值。
 
         Returns:
             GetUserListResponse 对象，保留微信返回的业务字段。

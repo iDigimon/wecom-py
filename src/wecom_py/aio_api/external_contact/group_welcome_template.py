@@ -28,7 +28,15 @@ class GroupWelcomeTemplateAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92366
 
         Args:
-            **fields: AddBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: AddBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                text: 文本消息内容。须含 content。
+                image: 图片消息内容。可传 media_id、pic_url。
+                link: 链接信息。可传 title、url、desc 等。
+                mini_program: 小程序消息内容，协议字段 miniprogram。可传 title、pic_media_id、appid 等。
+                file: 文件消息内容。须含 media_id。
+                video: 视频消息内容。须含 media_id。
+                agent_id: 企业应用标识，协议字段 agentid。
+                notify: 是否通知成员将这条入群欢迎语应用到客户群中，0-不通知，1-通知， 不填则通知。
 
         Returns:
             AddResponse 对象，保留微信返回的业务字段。
@@ -52,7 +60,9 @@ class GroupWelcomeTemplateAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92366
 
         Args:
-            **fields: DelBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 template_id。
+            **fields: DelBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                template_id: 必填。欢迎语素材id。
+                agent_id: 企业应用标识，协议字段 agentid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -76,7 +86,15 @@ class GroupWelcomeTemplateAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92366
 
         Args:
-            **fields: EditBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 template_id。
+            **fields: EditBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                template_id: 必填。欢迎语素材id。
+                text: 文本消息内容。须含 content。
+                image: 图片消息内容。可传 media_id、pic_url。
+                link: 链接信息。可传 title、url、desc 等。
+                mini_program: 小程序消息内容，协议字段 miniprogram。可传 title、pic_media_id、appid 等。
+                file: 文件消息内容。须含 media_id。
+                video: 视频消息内容。须含 media_id。
+                agent_id: 企业应用标识，协议字段 agentid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -100,7 +118,8 @@ class GroupWelcomeTemplateAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92366
 
         Args:
-            **fields: GetBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 template_id。
+            **fields: GetBody 定义的关键字参数。
+                template_id: 必填。欢迎语素材id。
 
         Returns:
             GetResponse 对象，保留微信返回的业务字段。

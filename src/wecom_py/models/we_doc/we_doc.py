@@ -1,12 +1,172 @@
 """企业微信 we_doc.we_doc 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import IntOption, JSONObject, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class FormOption(RequestFields, total=False):
+    """收集表备选项.
+
+    Attributes:
+        key: 选项编号。
+        value: 显示文字。
+        status: 选项状态。
+    """
+
+    key: int
+    value: str
+    status: int
+
+
+class FormQuestion(RequestFields, total=False):
+    """收集表问题.
+
+    Attributes:
+        question_id: 问题编号。
+        title: 问题标题。
+        pos: 排列位置。
+        status: 问题状态。
+        reply_type: 回答类型。
+        must_reply: 是否必答。
+        note: 补充说明。
+        option_item: 选择题选项。
+        question_extend_setting: 随题型变化的扩展配置。
+    """
+
+    question_id: int
+    title: str
+    pos: int
+    status: int
+    reply_type: int
+    must_reply: bool
+    note: str
+    option_item: list[FormOption]
+    question_extend_setting: JSONObject
+
+
+class FormQuestions(RequestFields, total=False):
+    """收集表问卷.
+
+    Attributes:
+        items: 必填。问题列表。
+    """
+
+    items: Required[list[FormQuestion]]
+
+
+class FormRange(RequestFields, total=False):
+    """收集表人员范围.
+
+    Attributes:
+        userids: 成员 UserID 列表。
+        departmentids: 部门标识列表。
+    """
+
+    userids: list[str]
+    departmentids: list[int]
+
+
+class RepeatForm(RequestFields, total=False):
+    """定时重复收集.
+
+    Attributes:
+        enable: 启用定时收集。
+        week_flag: 星期掩码。
+        remind_time: 提醒时刻。
+        repeat_type: 重复周期。
+        skip_holiday: 跳过节假日。
+        day_of_month: 每月的日期。
+        fork_finish_type: 单次收集结束方式。
+    """
+
+    enable: bool
+    week_flag: int
+    remind_time: int
+    repeat_type: int
+    skip_holiday: bool
+    day_of_month: int
+    fork_finish_type: int
+
+
+class FormSettings(RequestFields, total=False):
+    """收集表填写设置.
+
+    Attributes:
+        fill_out_auth: 0 所有人，1 指定成员或部门，4 家校范围。
+        fill_in_range: 可填写对象。
+        setting_manager_range: 管理员。
+        timed_repeat_info: 重复收集设置。
+        allow_multi_fill: 允许重复提交。
+        timed_finish: 截止时间戳。
+        can_anonymous: 允许匿名填写。
+        can_notify_submit: 提交时通知。
+    """
+
+    fill_out_auth: IntOption[Literal[0, 1, 4]]
+    fill_in_range: FormRange
+    setting_manager_range: FormRange
+    timed_repeat_info: RepeatForm
+    allow_multi_fill: bool
+    timed_finish: int
+    can_anonymous: bool
+    can_notify_submit: bool
+
+
+class FormInfo(RequestFields, total=False):
+    """收集表内容.
+
+    Attributes:
+        form_title: 收集表标题，创建时必填。
+        form_desc: 说明。
+        form_header: 表头。
+        form_question: 题目集合，创建时必填。
+        form_setting: 填写权限和截止条件。
+    """
+
+    form_title: str
+    form_desc: str
+    form_header: str
+    form_question: FormQuestions
+    form_setting: FormSettings
+
+
+class DocumentMember(RequestFields, total=False):
+    """协作者身份和文档权限.
+
+    Attributes:
+        type: 成员类型。
+        userid: 成员 UserID。
+        departmentid: 部门标识。
+        tmp_external_userid: 临时外部成员标识。
+        auth: 权限级别。
+    """
+
+    type: int
+    userid: str
+    departmentid: int
+    tmp_external_userid: str
+    auth: int
+
+
+class DocumentWatermark(RequestFields, total=False):
+    """文档水印.
+
+    Attributes:
+        margin_type: 水印间距类型。
+        show_visitor_name: 是否展示访问者名称。
+        show_text: 是否展示自定义文案。
+        text: 自定义水印文字。
+    """
+
+    margin_type: int
+    show_visitor_name: bool
+    show_text: bool
+    text: str
 
 
 class CreateDocBody(TypedDict, total=False):
@@ -22,7 +182,7 @@ class CreateDocBody(TypedDict, total=False):
 
     space_id: Annotated[str, Field(alias="spaceid")]
     father_id: Annotated[str, Field(alias="fatherid")]
-    doc_type: Required[int]
+    doc_type: Required[IntOption[Literal[3, 4, 10, 11]]]
     doc_name: Required[str]
     admin_users: list[str]
 
@@ -50,7 +210,7 @@ class CreateFormBody(TypedDict, total=False):
 
     space_id: Annotated[str, Field(alias="spaceid")]
     father_id: Annotated[str, Field(alias="fatherid")]
-    form_info: Required[JSONObject]
+    form_info: Required[FormInfo]
 
 
 class CreateFormResponse(StatusResponse):
@@ -67,8 +227,8 @@ class DelDocBody(TypedDict, total=False):
     """删除文档的 JSON 业务字段.
 
     Attributes:
-        doc_id: 文档docid（docid、formid只能填其中一个），仅可删除应用自己创建的文档，协议字段 docid。
-        form_id: 收集表id（docid、formid只能填其中一个），仅可删除应用自己创建的收集表，协议字段 formid。
+        doc_id: 文档 ID，与 form_id 二选一，仅限本应用创建，协议字段 docid。
+        form_id: 收集表 ID，与 doc_id 二选一，仅限本应用创建，协议字段 formid。
     """
 
     doc_id: Annotated[str, Field(alias="docid")]
@@ -109,8 +269,8 @@ class DocShareBody(TypedDict, total=False):
     """分享文档的 JSON 业务字段.
 
     Attributes:
-        doc_id: 文档id（docid、formid只能填其中一个），协议字段 docid。
-        form_id: 收集表标识，协议字段 formid。
+        doc_id: 文档 ID，与 form_id 二选一，协议字段 docid。
+        form_id: 收集表 ID，与 doc_id 二选一，协议字段 formid。
     """
 
     doc_id: Annotated[str, Field(alias="docid")]
@@ -196,7 +356,7 @@ class FileUploadPartBody(TypedDict, total=False):
 
     Attributes:
         upload_key: 文件上传凭证。不命中秒传时返回，作为file_upload_part参数，必填。
-        index: 文件分块号。文件内容按2M分块，**从1开始**，必填。
+        index: 文件分块号。文件内容按2M分块，从1开始，必填。
         file_base64_content: 分块的文件内容base64。（注意：只需要填入文件内容的Base64，不需要添加任何如："data:application/x-javascript;base64" 的数据类型描述信息），必填。
     """
 
@@ -283,14 +443,14 @@ class GetFormStatisticBody(TypedDict, total=False):
     Attributes:
         repeated_id: 操作的收集表的repeated_id,来源于get_form_info的返回，必填。
         req_type: 请求类型 1:只获取统计结果 2:获取已提交列表 3:获取未提交列表，必填。
-        start_time: 拉取已提交列表时必填，其余type不填。筛选开始时间，以当天的00:00:00开始筛选。
-        end_time: 拉取已提交列表时必填，其余type不填。筛选结束时间，以当天的23:59:59结束筛选。
+        start_time: 仅 req_type 为 2 时与 end_time 一起传入，从起始日期的零时开始筛选。
+        end_time: 仅 req_type 为 2 时与 start_time 一起传入，筛选至结束日期的 23:59:59。
         limit: 分页拉取时批次大小，最大10000。
         cursor: 分页拉取的游标，首次不传。
     """
 
     repeated_id: Required[str]
-    req_type: Required[int]
+    req_type: Required[IntOption[Literal[1, 2, 3]]]
     start_time: int
     end_time: int
     limit: int
@@ -355,7 +515,7 @@ class ModDocJoinRuleBody(TypedDict, total=False):
         enable_corp_internal: 是否允许企业内成员浏览文档, 有值则覆盖。
         corp_internal_auth: 企业内成员主动查看文档后获得的权限类型 1:只读 2:读写, 有值则覆盖。
         enable_corp_external: 是否允许企业外成员浏览文档, 有值则覆盖。
-        corp_external_auth: 企业外成员主浏览文档后获得的权限类型 1:只读 2:读写, 有值则覆盖。
+        corp_external_auth: 企业外成员查看文档后获得的权限，1 只读，2 读写。
         corp_internal_approve_only_by_admin: 企业内成员加入文档是否必须由管理员审批，enable_corp_internal为false时，只能为true，有值则覆盖。设置为true之前，文档需要有至少一个管理员。
         corp_external_approve_only_by_admin: 是否仅允许管理员审批企业外部的加入申请。
         ban_share_external: 是否禁止文档分享到企业外, 有值则覆盖。
@@ -365,14 +525,14 @@ class ModDocJoinRuleBody(TypedDict, total=False):
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
     enable_corp_internal: bool
-    corp_internal_auth: int
+    corp_internal_auth: IntOption[Literal[1, 2]]
     enable_corp_external: bool
-    corp_external_auth: int
+    corp_external_auth: IntOption[Literal[1, 2]]
     corp_internal_approve_only_by_admin: bool
     corp_external_approve_only_by_admin: bool
     ban_share_external: bool
     update_co_auth_list: bool
-    co_auth_list: list[JSONObject]
+    co_auth_list: list[DocumentMember]
 
 
 class ModDocMemberBody(TypedDict, total=False):
@@ -385,8 +545,8 @@ class ModDocMemberBody(TypedDict, total=False):
     """
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
-    update_file_member_list: list[JSONObject]
-    del_file_member_list: list[JSONObject]
+    update_file_member_list: list[DocumentMember]
+    del_file_member_list: list[DocumentMember]
 
 
 class ModDocSaftySettingBody(TypedDict, total=False):
@@ -400,7 +560,7 @@ class ModDocSaftySettingBody(TypedDict, total=False):
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
     enable_read_only_copy: Annotated[bool, Field(alias="enable_readonly_copy")]
-    watermark: JSONObject
+    watermark: DocumentWatermark
 
 
 class ModifyFormBody(TypedDict, total=False):
@@ -412,17 +572,17 @@ class ModifyFormBody(TypedDict, total=False):
         form_info: 收集表配置。
     """
 
-    oper: Required[int]
+    oper: Required[IntOption[Literal[1, 2]]]
     form_id: Required[Annotated[str, Field(alias="formid")]]
-    form_info: JSONObject
+    form_info: FormInfo
 
 
 class RenameDocBody(TypedDict, total=False):
     """重命名文档的 JSON 业务字段.
 
     Attributes:
-        doc_id: 文档docid（docid、formid只能填其中一个） ，仅可修改应用自己创建的文档，协议字段 docid。
-        form_id: 收集表id（docid、formid只能填其中一个） ，仅可修改应用自己创建的收集表，协议字段 formid。
+        doc_id: 文档 ID，与 form_id 二选一，仅限本应用创建，协议字段 docid。
+        form_id: 收集表 ID，与 doc_id 二选一，仅限本应用创建，协议字段 formid。
         new_name: 重命名后的文档名 （注意：文档名最多填255个字符, 英文算1个, 汉字算2个, 超过255个字符会被截断），必填。
     """
 

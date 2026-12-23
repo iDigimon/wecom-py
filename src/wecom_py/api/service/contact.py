@@ -27,7 +27,11 @@ class ContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/91844
 
         Args:
-            **fields: BatchSearchBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 auth_corp_id、query_request_list。
+            **fields: BatchSearchBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                auth_corp_id: 必填。查询的企业corpid，协议字段 auth_corpid。
+                query_request_list: 必填。搜索请求列表,每次搜索列表数量不超过50。
+                    每项可传 query_word、query_type、query_range 等。
+                agent_id: 企业应用标识，协议字段 agentid。
 
         Returns:
             BatchSearchResponse 对象，保留微信返回的业务字段。
@@ -52,7 +56,12 @@ class ContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/91846
 
         Args:
-            **fields: IdTranslateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 auth_corp_id、media_id_list。
+            **fields: IdTranslateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                auth_corp_id: 必填。授权企业corpid，协议字段 auth_corpid。
+                media_id_list: 必填。需要转译的文件的media_id列表，只支持后缀名为xls/xlsx、doc/docx、csv、
+                    txt的文件。csv/txt 必须为 UTF-8 编码，不超过20个文件。
+                output_file_name: 转换结果文件名。
+                output_file_format: 转换结果文件格式。
 
         Returns:
             IdTranslateResponse 对象，保留微信返回的业务字段。
@@ -77,7 +86,19 @@ class ContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/91844
 
         Args:
-            **fields: SearchBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 auth_corp_id、query_word。
+            **fields: SearchBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                auth_corp_id: 必填。查询的企业corpid，协议字段 auth_corpid。
+                query_word: 必填。搜索关键词。当查询用户时应为用户名称、名称拼音或者英文名；当查询部门时应为部门名称或者部门名称拼音。
+                    最长64个utf8字。
+                query_type: 查询类型 1：查询用户，返回用户userid列表 2：查询部门，返回部门id列表。
+                    不填该字段或者填0代表同时查询部门跟用户。
+                query_range: 查询范围，仅查询类型包含用户时有效。
+                    0：只查询在职用户 1：同时查询在职和离职用户（离职用户仅当离职前有激活企业微信才可以被搜到）。
+                agent_id: 企业应用标识，协议字段 agentid。
+                limit: 查询返回的最大数量，默认为50，最多为200，查询返回的数量可能小于limit指定的值。
+                    limit会分别控制在职数据和离职数据的数量。
+                full_match_field: 精确匹配的字段，1 匹配用户名称或部门名称，2 匹配用户英文名。省略时模糊匹配。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
 
         Returns:
             SearchResponse 对象，保留微信返回的业务字段。
@@ -102,7 +123,11 @@ class ContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92093
 
         Args:
-            **fields: SortBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 auth_corp_id、user_id_list。
+            **fields: SortBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                auth_corp_id: 必填。查询的企业corpid，协议字段 auth_corpid。
+                user_id_list: 必填。要排序的userid列表，最多支持1000个，协议字段 useridlist。
+                sort_options: 排序选项列表。如果指定多个，将根据优先级排序。
+                    如示例参数，先根据姓名拼音降序排列，如果姓名拼音相同，再根据别名升序排列。每项可传 sort_field、sort_type。
 
         Returns:
             SortResponse 对象，保留微信返回的业务字段。

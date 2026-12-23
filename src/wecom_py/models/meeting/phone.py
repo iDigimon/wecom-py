@@ -5,7 +5,21 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, StatusResponse
+from ...core.models import JSONObject, RequestFields, StatusResponse
+
+
+class DialNumber(RequestFields, total=False):
+    """电话呼叫对象.
+
+    Attributes:
+        area: 必填。国家或地区代码。
+        phone: 必填。电话号码。
+        extension_number: 分机号。
+    """
+
+    area: Required[int]
+    phone: Required[str]
+    extension_number: str
 
 
 class CallOutBody(TypedDict, total=False):
@@ -13,11 +27,11 @@ class CallOutBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        phone_numbers: 外呼的电话号码对象数组。详见PhoneNumber，必填。
+        phone_numbers: 外呼的电话号码对象数组，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    phone_numbers: Required[list[JSONObject]]
+    phone_numbers: Required[list[DialNumber]]
 
 
 class CallOutResponse(StatusResponse):
@@ -73,11 +87,11 @@ class GetTmpOpenIdBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        phone_numbers: 外呼的电话号码对象数组，上限20个。详见PhoneNumber，必填。
+        phone_numbers: 外呼的电话号码对象数组，上限20个，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    phone_numbers: Required[list[JSONObject]]
+    phone_numbers: Required[list[DialNumber]]
 
 
 class GetTmpOpenIdResponse(StatusResponse):

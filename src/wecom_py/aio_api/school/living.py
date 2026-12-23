@@ -58,7 +58,9 @@ class LivingAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93742
 
         Args:
-            **fields: GetUnwatchStatBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 living_id。
+            **fields: GetUnwatchStatBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                living_id: 必填。直播id，协议字段 livingid。
+                next_key: 上一次调用时返回的next_key，初次调用可以填"0"。
 
         Returns:
             GetUnwatchStatResponse 对象，保留微信返回的业务字段。
@@ -84,7 +86,9 @@ class LivingAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95795
 
         Args:
-            **fields: GetUnwatchStatV2Body 中的业务字段，嵌套对象使用协议字段名。必填字段为 living_id。
+            **fields: GetUnwatchStatV2Body 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                living_id: 必填。直播id，协议字段 livingid。
+                next_cursor: 上一次调用时返回的next_cursor，初次调用可以填"0"。
 
         Returns:
             GetUnwatchStatV2Response 对象，保留微信返回的业务字段。
@@ -110,7 +114,9 @@ class LivingAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93741
 
         Args:
-            **fields: GetWatchStatBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 living_id。
+            **fields: GetWatchStatBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                living_id: 必填。直播的id，协议字段 livingid。
+                next_key: 上一次调用时返回的next_key，初次调用可以填"0"。
 
         Returns:
             GetWatchStatResponse 对象，保留微信返回的业务字段。
@@ -136,7 +142,9 @@ class LivingAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95793
 
         Args:
-            **fields: GetWatchStatV2Body 中的业务字段，嵌套对象使用协议字段名。必填字段为 living_id。
+            **fields: GetWatchStatV2Body 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                living_id: 必填。直播的id，协议字段 livingid。
+                next_cursor: 上一次调用时返回的next_cursor，初次调用可以填"0"。
 
         Returns:
             GetWatchStatV2Response 对象，保留微信返回的业务字段。

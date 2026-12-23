@@ -30,7 +30,9 @@ class ExportAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94852
 
         Args:
-            **fields: DepartmentBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 encoding_aes_key。
+            **fields: DepartmentBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                encoding_aes_key: 必填。保护通讯录导出文件的密钥，协议字段 encoding_aeskey。
+                block_size: 每块数据的部门数，支持范围[10^4^,10^6^]，默认值为10^6^。
 
         Returns:
             DepartmentResponse 对象，保留微信返回的业务字段。
@@ -79,7 +81,9 @@ class ExportAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94849
 
         Args:
-            **fields: SimpleUserBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 encoding_aes_key。
+            **fields: SimpleUserBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                encoding_aes_key: 必填。保护通讯录导出文件的密钥，协议字段 encoding_aeskey。
+                block_size: 每块数据的人员数，支持范围[10^4^,10^6^]，默认值为10^6^。
 
         Returns:
             SimpleUserResponse 对象，保留微信返回的业务字段。
@@ -103,7 +107,10 @@ class ExportAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94853
 
         Args:
-            **fields: TagUserBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 tag_id、encoding_aes_key。
+            **fields: TagUserBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                tag_id: 必填。需要导出的标签，协议字段 tagid。
+                encoding_aes_key: 必填。保护通讯录导出文件的密钥，协议字段 encoding_aeskey。
+                block_size: 每块数据的人员数和部门数之和，支持范围[10^4^,10^6^]，默认值为10^6^。
 
         Returns:
             TagUserResponse 对象，保留微信返回的业务字段。
@@ -127,7 +134,9 @@ class ExportAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94851
 
         Args:
-            **fields: UserBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 encoding_aes_key。
+            **fields: UserBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                encoding_aes_key: 必填。保护通讯录导出文件的密钥，协议字段 encoding_aeskey。
+                block_size: 每块数据的人员数，支持范围[10^4^,10^6^]，默认值为10^6^。
 
         Returns:
             UserResponse 对象，保留微信返回的业务字段。

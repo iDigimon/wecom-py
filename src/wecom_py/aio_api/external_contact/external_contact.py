@@ -137,7 +137,24 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92228
 
         Args:
-            **fields: AddContactWayBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 type、scene。
+            **fields: AddContactWayBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                type: 必填。联系方式类型,1-单人, 2-多人。
+                scene: 必填。场景，1-在小程序中联系，2-通过二维码联系。
+                style: 在小程序中联系时使用的控件样式。
+                remark: 联系方式的备注信息，用于助记，不超过30个字符。
+                skip_verify: 外部客户添加时是否无需验证，默认为true。
+                state: 标识客户添加渠道的自定义字符串，最多 30 个字符。
+                user: 使用该联系方式的用户userID列表，在type为1时为必填，且只能有一个。
+                party: 使用该联系方式的部门id列表，只在type为2时有效。
+                is_temp: 是否临时会话模式，true表示使用临时会话模式，默认为false。
+                expires_in: 临时会话二维码有效期，以秒为单位。该参数仅在is_temp为true时有效，默认7天，最多为14天。
+                chat_expires_in: 临时会话有效期，以秒为单位。该参数仅在is_temp为true时有效，默认为添加好友后24小时，最多为14天。
+                union_id: 可进行临时会话的客户unionid，该参数仅在is_temp为true时有效，如不指定则不进行限制，
+                    协议字段 unionid。
+                is_exclusive: 是否开启同一外部企业客户只能添加同一个员工，默认为否，开启后，同一个企业的客户会优先添加到同一个跟进人。
+                mark_source: 是否标记客户添加来源为该应用创建的「联系我」, 默认为true; 仅对「营销获客」应用生效。
+                conclusions: 临时会话结束后自动发送给客户的结束语，仅 is_temp 为 True 时有效。
+                    可传 text、image、link 等。
 
         Returns:
             AddContactWayResponse 对象，保留微信返回的业务字段。
@@ -163,7 +180,12 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92305
 
         Args:
-            **fields: AddCorpTagBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: AddCorpTagBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                group_id: 标签组id。
+                group_name: 标签组名称，最长为30个字符。
+                order: 标签组次序值。order值大的排序靠前。有效的值范围是[0, 2^32)。
+                tag: 客户标签信息。每项须含 name。
+                agent_id: 企业应用标识，协议字段 agentid。
 
         Returns:
             AddCorpTagResponse 对象，保留微信返回的业务字段。
@@ -189,7 +211,9 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92289
 
         Args:
-            **fields: AddFollowRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 external_subscriber_range、user_range。
+            **fields: AddFollowRuleBody 定义的关键字参数。
+                external_subscriber_range: 必填。适用规则的家长范围对象，按协议原名填写。
+                user_range: 必填。允许家长添加好友的教师范围对象，按协议原名填写。
 
         Returns:
             AddFollowRuleResponse 对象，保留微信返回的业务字段。
@@ -215,7 +239,12 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95097
 
         Args:
-            **fields: AddInterceptRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 rule_name、word_list、intercept_type、applicable_range。
+            **fields: AddInterceptRuleBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                rule_name: 必填。规则名称，长度1~20个utf8字符。
+                word_list: 必填。敏感词列表，敏感词长度1~32个utf8字符，列表大小不能超过300个。
+                intercept_type: 必填。拦截方式，1:警告并拦截发送；2:仅发警告。
+                applicable_range: 必填。需要执行拦截规则的成员和部门。可传 user_list、department_list。
+                semantics_list: 额外的拦截语义规则，1：手机号、2：邮箱地址、3：红包。
 
         Returns:
             AddInterceptRuleResponse 对象，保留微信返回的业务字段。
@@ -243,7 +272,12 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95094
 
         Args:
-            **fields: AddMomentTaskBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: AddMomentTaskBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                text: 朋友圈正文，与 attachments 至少提供一项。须含 content。
+                attachments: 与 text 至少提供一项。可选择最多 9 张图片、1 个视频或 1 个链接，类型不能混用。
+                    每项可传 msgtype、image、link 等。
+                visible_range: 指定的发表范围；若未指定，则表示执行者为应用可见范围内所有成员。
+                    可传 sender_list、external_contact_list。
 
         Returns:
             AddMomentTaskResponse 对象，保留微信返回的业务字段。
@@ -273,7 +307,17 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92135
 
         Args:
-            **fields: AddMsgTemplateBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: AddMsgTemplateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                chat_type: 群发任务的类型，默认为single，表示发送给客户，group表示发送给客户群。
+                external_user_id: 客户的externaluserid列表，仅在chat_type为single时有效，
+                    最多可一次指定1万个客户，协议字段 external_userid。
+                chat_id_list: 客户群id列表，仅在chat_type为group时有效，最多可一次指定2000个客户群。
+                    指定群id之后，收到任务的群主无须再选择客户群，仅对4.1.10及以上版本的企业微信终端生效。
+                tag_filter: 接收客户的标签筛选条件。可传 group_list。
+                sender: 发送企业群发消息的成员userid，当类型为发送给客户群时必填。
+                allow_select: 是否允许成员在待发送客户列表中重新进行选择，默认为false，仅支持客户群发场景。
+                text: 群发正文，与 attachments 至少提供一项。须含 content。
+                attachments: 群发附件，最多 9 个，与 text 至少提供一项。每项可传 msgtype、image、link 等。
 
         Returns:
             AddMsgTemplateResponse 对象，保留微信返回的业务字段。
@@ -301,7 +345,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92310
 
         Args:
-            **fields: AddPendingSubsciberBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 pending_info。
+            **fields: AddPendingSubsciberBody 定义的关键字参数。
+                pending_info: 必填。每项为一名待导入家长的资料对象，按协议原名填写，每次最多 1000 项。
 
         Returns:
             AddPendingSubsciberResponse 对象，保留微信返回的业务字段。
@@ -327,7 +372,11 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95096
 
         Args:
-            **fields: AddProductAlbumBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 description、price、attachments。
+            **fields: AddProductAlbumBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                description: 必填。商品的名称、特色等;不超过300个字。
+                price: 必填。商品的价格，单位为分；最大不超过5万元。
+                attachments: 必填。附件类型，仅支持image，最多不超过9个附件。每项可传 type、image。
+                product_sn: 商品编码；不超过128个字节；只能输入数字和字母。
 
         Returns:
             AddProductAlbumResponse 对象，保留微信返回的业务字段。
@@ -353,7 +402,12 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94882
 
         Args:
-            **fields: AddStrategyTagBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 strategy_id。
+            **fields: AddStrategyTagBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                strategy_id: 必填。规则组id。
+                group_id: 要查询的标签组id，返回该标签组以及其下的所有标签信息。
+                group_name: 标签组名称，最长为30个字符。
+                order: 标签组次序值。order值大的排序靠前。有效的值范围是[0, 2^32)。
+                tag: 客户标签信息。每项须含 name。
 
         Returns:
             AddStrategyTagResponse 对象，保留微信返回的业务字段。
@@ -379,7 +433,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92506
 
         Args:
-            **fields: BatchToExternalUserIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 mobiles。
+            **fields: BatchToExternalUserIdBody 定义的关键字参数。
+                mobiles: 必填。家长手机号列表，最多支持100个。
 
         Returns:
             BatchToExternalUserIdResponse 对象，保留微信返回的业务字段。
@@ -405,7 +460,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97611
 
         Args:
-            **fields: CancelGroupMsgSendBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 msg_id。
+            **fields: CancelGroupMsgSendBody 定义的关键字参数。
+                msg_id: 必填。群发消息的id，通过接口返回，协议字段 msgid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -431,7 +487,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97612
 
         Args:
-            **fields: CancelMomentTaskBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 moment_id。
+            **fields: CancelMomentTaskBody 定义的关键字参数。
+                moment_id: 必填。朋友圈id，可通过接口获取朋友圈企业发表的列表。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -457,7 +514,9 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96312
 
         Args:
-            **fields: CheckFollowUserBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: CheckFollowUserBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                user_id: 成员标识，协议字段 userid。
+                party_id: 部门id，协议字段 partyid。
 
         Returns:
             CheckFollowUserResponse 对象，保留微信返回的业务字段。
@@ -483,7 +542,9 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92228
 
         Args:
-            **fields: CloseTempChatBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id、external_user_id。
+            **fields: CloseTempChatBody 定义的关键字参数。
+                user_id: 必填。成员标识，协议字段 userid。
+                external_user_id: 必填。客户的外部联系人userid，协议字段 external_userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -511,7 +572,9 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99434
 
         Args:
-            **fields: ContactListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ContactListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+                limit: 返回的最大记录数，整型，默认为1000。
 
         Returns:
             ContactListResponse 对象，保留微信返回的业务字段。
@@ -538,7 +601,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92323
 
         Args:
-            **fields: ConvertToOpenIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 external_user_id。
+            **fields: ConvertToOpenIdBody 定义的关键字参数。
+                external_user_id: 必填。外部联系人的userid，注意不是企业成员的账号，协议字段 external_userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -583,7 +647,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92228
 
         Args:
-            **fields: DelContactWayBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 config_id。
+            **fields: DelContactWayBody 定义的关键字参数。
+                config_id: 必填。新增联系方式的配置id。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -609,7 +674,10 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92305
 
         Args:
-            **fields: DelCorpTagBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: DelCorpTagBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                tag_id: 要查询的标签id，如果不填则获取该学校的所有班级标签，目前暂不支持标签组id。
+                group_id: 标签组id。
+                agent_id: 企业应用标识，协议字段 agentid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -637,7 +705,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92289
 
         Args:
-            **fields: DelFollowRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 rule_id。
+            **fields: DelFollowRuleBody 定义的关键字参数。
+                rule_id: 必填。规则id，从1开始自增。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -663,7 +732,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95097
 
         Args:
-            **fields: DelInterceptRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 rule_id。
+            **fields: DelInterceptRuleBody 定义的关键字参数。
+                rule_id: 必填。规则id。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -689,7 +759,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92310
 
         Args:
-            **fields: DelPendingSubsciberBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: DelPendingSubsciberBody 定义的关键字参数。
+                pending_info: 必填。需要导入的信息，最多支持一次导入1000条。每项须含 student_name、mobile。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -717,7 +788,9 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94882
 
         Args:
-            **fields: DelStrategyTagBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: DelStrategyTagBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                tag_id: 要查询的标签id。
+                group_id: 要查询的标签组id，返回该标签组以及其下的所有标签信息。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -745,7 +818,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95096
 
         Args:
-            **fields: DeleteProductAlbumBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 product_id。
+            **fields: DeleteProductAlbumBody 定义的关键字参数。
+                product_id: 必填。商品id。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -769,7 +843,11 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92305
 
         Args:
-            **fields: EditCorpTagBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 id。
+            **fields: EditCorpTagBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                id: 必填。标签或标签组的id列表。
+                name: 新的标签或标签组名称，最长为30个字符。
+                order: 标签组次序值。order值大的排序靠前。有效的值范围是[0, 2^32)。
+                agent_id: 企业应用标识，协议字段 agentid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -795,7 +873,10 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92289
 
         Args:
-            **fields: EditFollowRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 rule_id。
+            **fields: EditFollowRuleBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                rule_id: 必填。规则id，从1开始自增。
+                external_subscriber_range: 适用规则的家长范围对象，按协议原名填写。
+                user_range: 允许家长添加好友的教师范围对象，按协议原名填写。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -821,7 +902,10 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94882
 
         Args:
-            **fields: EditStrategyTagBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 id。
+            **fields: EditStrategyTagBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                id: 必填。标签或标签组的id。
+                name: 新的标签或标签组名称，最长为30个字符。
+                order: 标签组次序值。order值大的排序靠前。有效的值范围是[0, 2^32)。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -847,7 +931,11 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92308
 
         Args:
-            **fields: EditSubscriberBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 external_user_id。
+            **fields: EditSubscriberBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                external_user_id: 必填。外部联系人userid，协议字段 external_userid。
+                tag_id: 默认标签id。
+                remark: 外部联系人的默认备注信息，最长为20个字符。
+                remark_mobiles: 外部联系人的默认备注手机号。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -875,7 +963,10 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95884
 
         Args:
-            **fields: FromServiceExternalUserIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 external_user_id、source_agent_id。
+            **fields: FromServiceExternalUserIdBody 定义的关键字参数。
+                external_user_id: 必填。服务商主体的external_userid，必须是source_agentid对应的应用所获取，
+                    协议字段 external_userid。
+                source_agent_id: 必填。企业授权的代开发自建应用或第三方应用的agentid，协议字段 source_agentid。
 
         Returns:
             FromServiceExternalUserIdResponse 对象，保留微信返回的业务字段。
@@ -932,7 +1023,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92228
 
         Args:
-            **fields: GetContactWayBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 config_id。
+            **fields: GetContactWayBody 定义的关键字参数。
+                config_id: 必填。新增联系方式的配置id。
 
         Returns:
             GetContactWayResponse 对象，保留微信返回的业务字段。
@@ -958,7 +1050,9 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92305
 
         Args:
-            **fields: GetCorpTagListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetCorpTagListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                tag_id: 要查询的标签id，如果不填则获取该学校的所有班级标签，目前暂不支持标签组id。
+                group_id: 标签组id。
 
         Returns:
             GetCorpTagListResponse 对象，保留微信返回的业务字段。
@@ -1003,7 +1097,14 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93338
 
         Args:
-            **fields: GetGroupMsgListV2Body 中的业务字段，嵌套对象使用协议字段名。必填字段为 start_time、end_time。
+            **fields: GetGroupMsgListV2Body 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                start_time: 必填。群发任务记录开始时间。
+                end_time: 必填。群发任务记录结束时间。
+                chat_type: 群发任务的类型，默认为single，表示发送给客户，group表示发送给客户群。
+                creator: 群发任务创建人企业账号id。
+                filter_type: 创建人类型。0：企业发表 1：个人发表 2：所有，包括个人创建以及企业创建，默认情况下为所有类型。
+                limit: 返回的最大记录数，整型，最大值100，默认值50，超过最大值时取默认值。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
 
         Returns:
             GetGroupMsgListV2Response 对象，保留微信返回的业务字段。
@@ -1029,7 +1130,11 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93338
 
         Args:
-            **fields: GetGroupMsgSendResultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 msg_id、user_id。
+            **fields: GetGroupMsgSendResultBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                msg_id: 必填。群发消息的id，通过接口返回，协议字段 msgid。
+                user_id: 必填。成员标识，协议字段 userid。
+                limit: 返回的最大记录数，整型，最大值100，默认值50，超过最大值时取默认值。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
 
         Returns:
             GetGroupMsgSendResultResponse 对象，保留微信返回的业务字段。
@@ -1055,7 +1160,10 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93338
 
         Args:
-            **fields: GetGroupMsgTaskBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 msg_id。
+            **fields: GetGroupMsgTaskBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                msg_id: 必填。群发消息的id，通过接口返回，协议字段 msgid。
+                limit: 返回的最大记录数，整型，最大值100，默认值50，超过最大值时取默认值。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
 
         Returns:
             GetGroupMsgTaskResponse 对象，保留微信返回的业务字段。
@@ -1081,7 +1189,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95097
 
         Args:
-            **fields: GetInterceptRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 rule_id。
+            **fields: GetInterceptRuleBody 定义的关键字参数。
+                rule_id: 必填。规则id。
 
         Returns:
             GetInterceptRuleResponse 对象，保留微信返回的业务字段。
@@ -1126,7 +1235,9 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93333
 
         Args:
-            **fields: GetMomentCommentsBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 moment_id、user_id。
+            **fields: GetMomentCommentsBody 定义的关键字参数。
+                moment_id: 必填。朋友圈id,仅支持企业发表的朋友圈id。
+                user_id: 必填。成员标识，协议字段 userid。
 
         Returns:
             GetMomentCommentsResponse 对象，保留微信返回的业务字段。
@@ -1152,7 +1263,11 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93333
 
         Args:
-            **fields: GetMomentCustomerListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 moment_id、user_id。
+            **fields: GetMomentCustomerListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                moment_id: 必填。朋友圈id,仅支持企业发表的朋友圈id。
+                user_id: 必填。成员标识，协议字段 userid。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+                limit: 返回的最大记录数，整型，最大值20，默认值20，超过最大值时取默认值。
 
         Returns:
             GetMomentCustomerListResponse 对象，保留微信返回的业务字段。
@@ -1178,7 +1293,13 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93333
 
         Args:
-            **fields: GetMomentListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 start_time、end_time。
+            **fields: GetMomentListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                start_time: 必填。朋友圈记录开始时间。Unix时间戳。
+                end_time: 必填。朋友圈记录结束时间。Unix时间戳。
+                creator: 朋友圈创建人的userid。
+                filter_type: 朋友圈类型。0：企业发表 1：个人发表 2：所有，包括个人创建以及企业创建，默认情况下为所有类型。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+                limit: 返回的最大记录数，整型，最大值20，默认值20，超过最大值时取默认值。
 
         Returns:
             GetMomentListResponse 对象，保留微信返回的业务字段。
@@ -1204,7 +1325,11 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93333
 
         Args:
-            **fields: GetMomentSendResultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 moment_id、user_id。
+            **fields: GetMomentSendResultBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                moment_id: 必填。朋友圈id,仅支持企业发表的朋友圈id。
+                user_id: 必填。成员标识，协议字段 userid。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+                limit: 返回的最大记录数，整型，最大值20，默认值20，超过最大值时取默认值。
 
         Returns:
             GetMomentSendResultResponse 对象，保留微信返回的业务字段。
@@ -1230,7 +1355,10 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93333
 
         Args:
-            **fields: GetMomentTaskBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 moment_id。
+            **fields: GetMomentTaskBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                moment_id: 必填。朋友圈id,仅支持企业发表的朋友圈id。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+                limit: 返回的最大记录数，整型，最大值20，默认值20，超过最大值时取默认值。
 
         Returns:
             GetMomentTaskResponse 对象，保留微信返回的业务字段。
@@ -1285,7 +1413,9 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/96516
 
         Args:
-            **fields: GetNewExternalUserIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 external_user_id_list。
+            **fields: GetNewExternalUserIdBody 定义的关键字参数。
+                external_user_id_list: 必填。旧外部联系人id列表，建议200个，最多不超过1000个，
+                    协议字段 external_userid_list。
 
         Returns:
             GetNewExternalUserIdResponse 对象，保留微信返回的业务字段。
@@ -1312,7 +1442,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92310
 
         Args:
-            **fields: GetPendingSubsciberBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 foreign_key。
+            **fields: GetPendingSubsciberBody 定义的关键字参数。
+                foreign_key: 必填。唯一关联家长手机号的自定义标识。同一手机号须使用同一标识，不同号码不能复用。
 
         Returns:
             GetPendingSubsciberResponse 对象，保留微信返回的业务字段。
@@ -1338,7 +1469,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95096
 
         Args:
-            **fields: GetProductAlbumBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 product_id。
+            **fields: GetProductAlbumBody 定义的关键字参数。
+                product_id: 必填。商品id。
 
         Returns:
             GetProductAlbumResponse 对象，保留微信返回的业务字段。
@@ -1364,7 +1496,9 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95096
 
         Args:
-            **fields: GetProductAlbumListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetProductAlbumListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                limit: 返回的最大记录数，整型，最大值100，默认值50，超过最大值时取默认值。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
 
         Returns:
             GetProductAlbumListResponse 对象，保留微信返回的业务字段。
@@ -1390,7 +1524,10 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94882
 
         Args:
-            **fields: GetStrategyTagListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetStrategyTagListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                strategy_id: 规则组id。
+                tag_id: 要查询的标签id。
+                group_id: 要查询的标签组id，返回该标签组以及其下的所有标签信息。
 
         Returns:
             GetStrategyTagListResponse 对象，保留微信返回的业务字段。
@@ -1454,7 +1591,10 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92124
 
         Args:
-            **fields: GetUnassignedListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetUnassignedListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                cursor: 分页查询游标，字符串类型，适用于数据量较大的情况，如果使用该参数则无需填写page_id，该参数由上一次调用返回。
+                page_size: 每次返回的最大记录数，默认为1000，最大值为1000。
+                page_id: 查询待分配离职成员的分页标识。
 
         Returns:
             GetUnassignedListResponse 对象，保留微信返回的业务字段。
@@ -1480,7 +1620,11 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92132
 
         Args:
-            **fields: GetUserBehaviorDataBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 start_time、end_time。
+            **fields: GetUserBehaviorDataBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                start_time: 必填。数据起始时间。
+                end_time: 必填。数据结束时间。
+                user_id: 成员标识，协议字段 userid。
+                party_id: 部门ID列表，最多100个，协议字段 partyid。
 
         Returns:
             GetUserBehaviorDataResponse 对象，保留微信返回的业务字段。
@@ -1531,7 +1675,11 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92228
 
         Args:
-            **fields: ListContactWayBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListContactWayBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                start_time: 「联系我」创建起始时间戳, 默认为90天前。
+                end_time: 「联系我」创建结束时间戳, 默认为当前时间。
+                cursor: 分页查询使用的游标，为上次请求返回的 next_cursor。
+                limit: 每次查询的分页大小，默认为100条，最多支持1000条。
 
         Returns:
             ListContactWayResponse 对象，保留微信返回的业务字段。
@@ -1576,7 +1724,9 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92310
 
         Args:
-            **fields: ListPendingSubsciberBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 offset、limit。
+            **fields: ListPendingSubsciberBody 定义的关键字参数。
+                offset: 必填。分页，偏移量。
+                limit: 必填。分页，预期请求的数据量。
 
         Returns:
             ListPendingSubsciberResponse 对象，保留微信返回的业务字段。
@@ -1602,7 +1752,10 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92288
 
         Args:
-            **fields: ListSubscriberBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListSubscriberBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                tag_id: 用于筛选的标签 ID。标签组须先展开为具体标签。
+                offset: 分页查询的偏移量，默认为0。
+                limit: 分页查询的每页大小，默认为1000条， 最大为10000条，大于10000条则按10000处理。
 
         Returns:
             ListSubscriberResponse 对象，保留微信返回的业务字段。
@@ -1626,7 +1779,11 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92118
 
         Args:
-            **fields: MarkTagBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id、external_user_id。
+            **fields: MarkTagBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                user_id: 必填。成员标识，协议字段 userid。
+                external_user_id: 必填。外部联系人userid，协议字段 external_userid。
+                add_tag: 要标记的标签列表。
+                remove_tag: 要移除的标签列表。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -1652,7 +1809,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94822
 
         Args:
-            **fields: OpenGidToChatIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 open_gid。
+            **fields: OpenGidToChatIdBody 定义的关键字参数。
+                open_gid: 必填。小程序在微信获取到的群ID，协议字段 opengid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -1676,7 +1834,14 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92115
 
         Args:
-            **fields: RemarkBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id、external_user_id。
+            **fields: RemarkBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                user_id: 必填。成员标识，协议字段 userid。
+                external_user_id: 必填。外部联系人userid，协议字段 external_userid。
+                remark: 此用户对外部联系人的备注，最多20个字符。
+                description: 此用户对外部联系人的描述，最多150个字符。
+                remark_company: 此用户对外部联系人备注的所属公司名称，最多20个字符。
+                remark_mobiles: 此用户对外部联系人备注的手机号。
+                remark_pic_media_id: 备注图片的mediaid，协议字段 remark_pic_mediaid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -1702,7 +1867,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97610
 
         Args:
-            **fields: RemindGroupMsgSendBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 msg_id。
+            **fields: RemindGroupMsgSendBody 定义的关键字参数。
+                msg_id: 必填。群发消息的id，通过接口返回，协议字段 msgid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -1728,7 +1894,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92309
 
         Args:
-            **fields: RemoveSubscriberBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 external_user_id。
+            **fields: RemoveSubscriberBody 定义的关键字参数。
+                external_user_id: 必填。需要剔除的外部关注者id列表，最多200个，协议字段 external_userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -1754,7 +1921,10 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92137
 
         Args:
-            **fields: SendWelcomeMsgBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 welcome_code。
+            **fields: SendWelcomeMsgBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                welcome_code: 必填。通过推送给企业的发送欢迎语的凭证，有效期为20秒。
+                text: 文本消息内容。须含 content。
+                attachments: 附件，最多可添加9个附件。每项可传 msgtype、image、link 等。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -1780,7 +1950,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92318
 
         Args:
-            **fields: SetSubscribeModeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 subscribe_mode。
+            **fields: SetSubscribeModeBody 定义的关键字参数。
+                subscribe_mode: 必填。关注模式, 1:可扫码填写资料加入, 2:禁止扫码填写资料加入。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -1806,7 +1977,8 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95195
 
         Args:
-            **fields: ToServiceExternalUserIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 external_user_id。
+            **fields: ToServiceExternalUserIdBody 定义的关键字参数。
+                external_user_id: 必填。代开发自建应用获取到的外部联系人ID，协议字段 external_userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -1830,7 +2002,10 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92304
 
         Args:
-            **fields: TransferBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 external_user_id、handover_user_id、takeover_user_id。
+            **fields: TransferBody 定义的关键字参数。
+                external_user_id: 必填。外部联系人的userid，注意不是企业成员的账号，协议字段 external_userid。
+                handover_user_id: 必填。离职成员的userid，协议字段 handover_userid。
+                takeover_user_id: 必填。接替成员的userid，协议字段 takeover_userid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -1856,7 +2031,12 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92125
 
         Args:
-            **fields: TransferCustomerBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 handover_user_id、takeover_user_id、external_user_id。
+            **fields: TransferCustomerBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                handover_user_id: 必填。原跟进成员的userid，协议字段 handover_userid。
+                takeover_user_id: 必填。接替成员的userid，协议字段 takeover_userid。
+                external_user_id: 必填。客户的external_userid列表，每次最多分配100个客户，
+                    协议字段 external_userid。
+                transfer_success_msg: 转移成功后发给客户的消息，最多200个字符，不填则使用默认文案。
 
         Returns:
             TransferCustomerResponse 对象，保留微信返回的业务字段。
@@ -1882,7 +2062,10 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/94088
 
         Args:
-            **fields: TransferResultBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 handover_user_id、takeover_user_id。
+            **fields: TransferResultBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                handover_user_id: 必填。原添加成员的userid，协议字段 handover_userid。
+                takeover_user_id: 必填。接替成员的userid，协议字段 takeover_userid。
+                cursor: 分页查询的cursor，每个分页返回的数据不会超过1000条；不填或为空表示获取第一个分页。
 
         Returns:
             TransferResultResponse 对象，保留微信返回的业务字段。
@@ -1908,7 +2091,21 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92228
 
         Args:
-            **fields: UpdateContactWayBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 config_id。
+            **fields: UpdateContactWayBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                config_id: 必填。新增联系方式的配置id。
+                remark: 联系方式的备注信息，用于助记，不超过30个字符。
+                skip_verify: 外部客户添加时是否无需验证，默认为true。
+                style: 在小程序中联系时使用的控件样式。
+                state: 标识客户添加渠道的自定义字符串，最多 30 个字符。
+                user: 使用该联系方式的用户userID列表，在type为1时为必填，且只能有一个。
+                party: 使用该联系方式的部门id列表，只在type为2时有效。
+                expires_in: 临时会话二维码有效期，以秒为单位。该参数仅在is_temp为true时有效，默认7天，最多为14天。
+                chat_expires_in: 临时会话有效期，以秒为单位。该参数仅在is_temp为true时有效，默认为添加好友后24小时，最多为14天。
+                union_id: 可进行临时会话的客户unionid，该参数仅在is_temp为true时有效，如不指定则不进行限制，
+                    协议字段 unionid。
+                mark_source: 是否标记客户添加来源为该应用创建的「联系我」, 默认为true; 仅对「营销获客」应用生效。
+                conclusions: 临时会话结束后自动发送给客户的结束语，仅 is_temp 为 True 时有效。
+                    可传 text、image、link 等。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -1934,7 +2131,14 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95097
 
         Args:
-            **fields: UpdateInterceptRuleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 rule_id。
+            **fields: UpdateInterceptRuleBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                rule_id: 必填。规则id。
+                rule_name: 规则名称，长度1~20个utf8字符。
+                word_list: 敏感词列表，敏感词长度1~32个utf8字符，列表大小不能超过300个。
+                extra_rule: 额外的规则。可传 semantics_list。
+                intercept_type: 拦截方式，1:警告并拦截发送；2:仅发警告。
+                add_applicable_range: 需要新增的使用范围。可传 user_list、department_list。
+                remove_applicable_range: 需要删除的使用范围。可传 user_list、department_list。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -1960,7 +2164,11 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92310
 
         Args:
-            **fields: UpdatePendingSubsciberBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 student_name、tag_id、mobile、relation。
+            **fields: UpdatePendingSubsciberBody 定义的关键字参数。
+                student_name: 必填。学生名字。
+                tag_id: 必填。标签id。
+                mobile: 必填。手机号。
+                relation: 必填。与学生的关系。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -1986,7 +2194,12 @@ class ExternalContactAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95096
 
         Args:
-            **fields: UpdateProductAlbumBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 product_id。
+            **fields: UpdateProductAlbumBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                product_id: 必填。商品id。
+                description: 商品的名称、特色等;不超过300个字。
+                price: 商品的价格，单位为分；最大不超过5万元。
+                product_sn: 商品编码；不超过128个字节；只能输入数字和字母。
+                attachments: 附件类型，仅支持image，最多不超过9个附件。每项可传 type、image。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

@@ -28,7 +28,9 @@ class MraAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98789
 
         Args:
-            **fields: HangUpBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id。
+            **fields: HangUpBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                mra: 会议终端的接入信息。须含 tmp_openid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -57,7 +59,9 @@ class MraAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98786
 
         Args:
-            **fields: QueryStatusBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、tmp_open_id。
+            **fields: QueryStatusBody 定义的关键字参数。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                tmp_open_id: 必填。被查询成员临时身份 ID，协议字段 tmp_openid。
 
         Returns:
             QueryStatusResponse 对象，保留微信返回的业务字段。
@@ -86,7 +90,12 @@ class MraAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98787
 
         Args:
-            **fields: SetDefaultLayoutBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、default_layout、default_no_video_user。
+            **fields: SetDefaultLayoutBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                default_layout: 必填。成员默认分屏布局，1 等分，2 全屏，3 为 1+N。
+                default_no_video_user: 必填。非视频参会者的显示方式，1 显示，2 隐藏，
+                    协议字段 default_novideo_user。
+                mra: 会议终端的接入信息。须含 tmp_openid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -115,7 +124,10 @@ class MraAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98788
 
         Args:
-            **fields: SetRaiseHandBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、raise_hand。
+            **fields: SetRaiseHandBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                raise_hand: 必填。传 True 让 MRA 设备举手，传 False 放下手。
+                mra: 会议终端的接入信息。须含 tmp_openid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

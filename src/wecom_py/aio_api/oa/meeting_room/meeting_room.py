@@ -37,7 +37,15 @@ class MeetingRoomAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93619
 
         Args:
-            **fields: AddBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 name、capacity。
+            **fields: AddBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                name: 必填。会议室名称，最多30个字符。
+                capacity: 必填。会议室所能容纳的人数。
+                city: 会议室所在城市。
+                building: 会议室所在楼宇。
+                floor: 会议室所在楼层。
+                equipment: 会议室设备的类型编号列表。
+                coordinate: 会议室地理坐标。可传 latitude、longitude。
+                range: 业务规则适用的成员或部门范围。可传 user_list、department_list。
 
         Returns:
             AddResponse 对象，保留微信返回的业务字段。
@@ -61,7 +69,13 @@ class MeetingRoomAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93620
 
         Args:
-            **fields: BookBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_room_id、start_time、end_time、booker。
+            **fields: BookBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_room_id: 必填。会议室id，协议字段 meetingroom_id。
+                start_time: 必填。查询预定的起始时间，默认为当前时间。
+                end_time: 必填。查询预定的结束时间， 默认为明日0时。
+                booker: 必填。预定人的userid。
+                subject: 会议主题。
+                attendees: 参与人的userid列表。
 
         Returns:
             BookResponse 对象，保留微信返回的业务字段。
@@ -87,7 +101,10 @@ class MeetingRoomAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93620
 
         Args:
-            **fields: BookByMeetingBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_room_id、meeting_id、booker。
+            **fields: BookByMeetingBody 定义的关键字参数。
+                meeting_room_id: 必填。会议室id，协议字段 meetingroom_id。
+                meeting_id: 必填。会议id，仅可使用同应用创建的会议，协议字段 meetingid。
+                booker: 必填。预定人的userid。
 
         Returns:
             BookByMeetingResponse 对象，保留微信返回的业务字段。
@@ -113,7 +130,10 @@ class MeetingRoomAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93620
 
         Args:
-            **fields: BookByScheduleBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_room_id、schedule_id、booker。
+            **fields: BookByScheduleBody 定义的关键字参数。
+                meeting_room_id: 必填。会议室id，协议字段 meetingroom_id。
+                schedule_id: 必填。会议关联日程的id。
+                booker: 必填。预定人的userid。
 
         Returns:
             BookByScheduleResponse 对象，保留微信返回的业务字段。
@@ -137,7 +157,10 @@ class MeetingRoomAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93620
 
         Args:
-            **fields: CancelBookBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 booking_id。
+            **fields: CancelBookBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                booking_id: 必填。会议室的预定id。
+                keep_schedule: 是否保留日程，0-同步删除 1-保留，仅对非重复日程有效。
+                cancel_date: 对于重复日程，如果不填写此参数，表示取消所有重复预定；如果填写，则表示取消对应日期当天的会议室预定。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -161,7 +184,8 @@ class MeetingRoomAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93619
 
         Args:
-            **fields: DelBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_room_id。
+            **fields: DelBody 定义的关键字参数。
+                meeting_room_id: 必填。会议室的id，协议字段 meetingroom_id。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -185,7 +209,16 @@ class MeetingRoomAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93619
 
         Args:
-            **fields: EditBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_room_id。
+            **fields: EditBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_room_id: 必填。会议室的id，协议字段 meetingroom_id。
+                name: 会议室名称，最多30个字符。
+                capacity: 会议室所能容纳的人数。
+                city: 会议室所在城市。
+                building: 会议室所在楼宇。
+                floor: 会议室所在楼层。
+                equipment: 会议室设备的类型编号列表。
+                coordinate: 会议室地理坐标。可传 latitude、longitude。
+                range: 业务规则适用的成员或部门范围。可传 user_list、department_list。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -211,7 +244,13 @@ class MeetingRoomAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93620
 
         Args:
-            **fields: GetBookingInfoBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetBookingInfoBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_room_id: 会议室id，协议字段 meetingroom_id。
+                start_time: 查询预定的起始时间，默认为当前时间。
+                end_time: 查询预定的结束时间， 默认为明日0时。
+                city: 会议室所在城市。
+                building: 会议室所在楼宇。
+                floor: 会议室所在楼层。
 
         Returns:
             GetBookingInfoResponse 对象，保留微信返回的业务字段。
@@ -235,7 +274,11 @@ class MeetingRoomAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93619
 
         Args:
-            **fields: ListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: ListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                city: 会议室所在城市。
+                building: 会议室所在楼宇。
+                floor: 会议室所在楼层。
+                equipment: 会议室设备的类型编号列表。
 
         Returns:
             ListResponse 对象，保留微信返回的业务字段。

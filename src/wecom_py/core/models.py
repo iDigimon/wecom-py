@@ -1,14 +1,16 @@
 """Shared data validation and wire serialization for WeCom."""
 
 from datetime import date
-from typing import Annotated, Optional, Union
+from typing import Annotated, Literal, Optional, TypeVar, Union
 
 from pydantic import (
     AfterValidator,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     JsonValue,
+    StrictInt,
     TypeAdapter,
     with_config,
 )
@@ -16,6 +18,12 @@ from typing_extensions import TypedDict
 
 JSONValue = JsonValue
 JSONObject = dict[str, JSONValue]
+
+# Literal[0, 1] alone also matches False, True and integral floats in Pydantic.
+_Choice = TypeVar("_Choice", bound=int)
+IntOption = Annotated[_Choice, BeforeValidator(TypeAdapter(StrictInt).validate_python)]
+BinaryFlag = IntOption[Literal[0, 1]]
+
 validate_json_object = TypeAdapter(
     JSONObject,
     config=ConfigDict(strict=True, allow_inf_nan=False, hide_input_in_errors=True),

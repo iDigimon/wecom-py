@@ -11,6 +11,7 @@ import httpx
 
 from ._session import WorkSession
 from .core import TokenStore
+from .core.models import BinaryFlag
 from .core.request import validate_request
 from .models.credentials import (
     BotTokenRequest,
@@ -141,7 +142,7 @@ class Client(WorkSession):
 
     @validate_request
     def for_downstream(
-        self, *, corp_id: str, agent_id: int, business_type: int = 0
+        self, *, corp_id: str, agent_id: int, business_type: BinaryFlag = 0
     ) -> "Client":
         """绑定一个已授权下级企业的共享应用，按需获取并缓存其凭据.
 
@@ -166,7 +167,7 @@ class _DownstreamClient(Client):
     """
 
     def __init__(
-        self, upstream: Client, corp_id: str, agent_id: int, business_type: int
+        self, upstream: Client, corp_id: str, agent_id: int, business_type: BinaryFlag
     ):
         """初始化当前实例的配置和状态.
 

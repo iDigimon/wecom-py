@@ -54,7 +54,9 @@ class MiniProgramAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93355
 
         Args:
-            **fields: TransferSessionBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id、session_key。
+            **fields: TransferSessionBody 定义的关键字参数。
+                user_id: 必填。成员标识，协议字段 userid。
+                session_key: 必填。用 code2Session 获取的上级或上游企业会话密钥，最多 64 字节。
 
         Returns:
             TransferSessionResponse 对象，保留微信返回的业务字段。

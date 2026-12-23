@@ -1,12 +1,44 @@
 """企业微信 advanced_api 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, JSONValue
+from ..core.models import IntOption, JSONObject, JSONValue, RequestFields
 from ..core.models import StatusResponse as StatusResponse
+
+
+class EditionPeriod(RequestFields, total=False):
+    """接口版本的有效期.
+
+    Attributes:
+        begin_time: 生效时间戳。
+        end_time: 到期时间戳。
+    """
+
+    begin_time: int
+    end_time: int
+
+
+class ArchivePurchase(RequestFields, total=False):
+    """存档接口的购买配置.
+
+    Attributes:
+        edition: 购买的版本。
+        old_edition: 变更前的版本。
+        purchase_count: 购买数量。
+        take_effect_time: 生效时间戳。
+        old_edition_info: 原版本有效期。
+        target_edition_info: 目标版本有效期。
+    """
+
+    edition: int
+    old_edition: int
+    purchase_count: int
+    take_effect_time: int
+    old_edition_info: EditionPeriod
+    target_edition_info: EditionPeriod
 
 
 class CancelOrderBody(TypedDict, total=False):
@@ -27,15 +59,15 @@ class CreateOrderBody(TypedDict, total=False):
         custom_corp_id: 客户企业id，协议字段 custom_corpid，必填。
         buyer_user_id: 下单人。服务商企业内成员的明文userid。必须为服务商企业内具有“购买高级接口”或者“高级接口管理”权限的成员。最终也支持由其他人支付，协议字段 buyer_userid，必填。
         order_type: 订单类型。0-新购、1-增购、2-续期、3-升级。企业未购买过，默认新购。文件内容存档接口暂不支持升级类型订单。
-        chat_archive_api: 当advanced_api_type为1时，必填，会话内容数据接口订单相关信息，参考ChatArchiveApi结构说明。
-        doc_archive_api: 当advanced_api_type为2时，必填，文件内容存档接口订单相关信息，参考DocArchiveApi结构说明。
+        chat_archive_api: advanced_api_type 为 1 时必填。会话内容存档的购买配置。
+        doc_archive_api: advanced_api_type 为 2 时必填。按文件内容存档订单协议填写，嵌套键保持原名。
     """
 
-    advanced_api_type: int
+    advanced_api_type: IntOption[Literal[1, 2]]
     custom_corp_id: Required[Annotated[str, Field(alias="custom_corpid")]]
     buyer_user_id: Required[Annotated[str, Field(alias="buyer_userid")]]
-    order_type: int
-    chat_archive_api: JSONObject
+    order_type: IntOption[Literal[0, 1, 2, 3]]
+    chat_archive_api: ArchivePurchase
     doc_archive_api: JSONObject
 
 
@@ -57,7 +89,7 @@ class GetCorpBuyInfoBody(TypedDict, total=False):
         custom_corp_id: 客户企业id，协议字段 custom_corpid，必填。
     """
 
-    advanced_api_type: Required[int]
+    advanced_api_type: Required[IntOption[Literal[1, 2]]]
     custom_corp_id: Required[Annotated[str, Field(alias="custom_corpid")]]
 
 
@@ -112,7 +144,7 @@ class ListOrderBody(TypedDict, total=False):
     custom_corp_id: Annotated[str, Field(alias="custom_corpid")]
     start_time: int
     end_time: int
-    advanced_api_type: Required[int]
+    advanced_api_type: Required[IntOption[Literal[1, 2]]]
     cursor: str
     limit: int
 

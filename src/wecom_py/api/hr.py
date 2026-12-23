@@ -2,13 +2,16 @@
 
 from typing import Optional
 
-from ..core.models import JSONObject
 from ..core.request import fields, renamed_keywords, validate_request
 from ..core.responses import response_parser
 from ..models.hr import (
     GetStaffInfoBody,
     GetStaffInfoResponse,
+    InsertStaffGroup,
+    RemoveStaffGroup,
+    StaffFieldId,
     StaffFieldsResponse,
+    StaffFieldUpdate,
     UpdateStaffInfoBody,
     UpdateStaffInfoResponse,
 )
@@ -47,7 +50,7 @@ class HrAPI(WorkAPI):
         *,
         user_id: str,
         get_all: Optional[bool] = None,
-        field_ids: Optional[list[JSONObject]] = None,
+        field_ids: Optional[list[StaffFieldId]] = None,
     ) -> GetStaffInfoResponse:
         """接口英文名：get_staff_info.
 
@@ -62,7 +65,8 @@ class HrAPI(WorkAPI):
         Args:
             user_id: 企业通讯录中的成员 UserID。
             get_all: 取得全部字段时传 True，否则需提供 field_ids。
-            field_ids: 要读取的员工花名册字段标识列表，按接口的字段对象格式传入。
+            field_ids: 未选择 get_all 时必填。每项用 fieldid 指定字段，例如
+                [{"fieldid": 11004, "sub_idx": 0}]。可重复字段组用 sub_idx 指定下标。
 
         Returns:
             GetStaffInfoResponse 对象，保留微信返回的业务字段。
@@ -92,9 +96,9 @@ class HrAPI(WorkAPI):
         self,
         *,
         user_id: str,
-        update_items: Optional[list[JSONObject]] = None,
-        remove_items: Optional[list[JSONObject]] = None,
-        insert_items: Optional[list[JSONObject]] = None,
+        update_items: Optional[list[StaffFieldUpdate]] = None,
+        remove_items: Optional[list[RemoveStaffGroup]] = None,
+        insert_items: Optional[list[InsertStaffGroup]] = None,
     ) -> UpdateStaffInfoResponse:
         """接口英文名：update_staff_info.
 
@@ -108,9 +112,10 @@ class HrAPI(WorkAPI):
 
         Args:
             user_id: 企业通讯录中的成员 UserID。
-            update_items: 要更新的员工花名册字段及其新值。
-            remove_items: 要从员工花名册中整组删除的可重复字段记录。
-            insert_items: 要在员工花名册的可重复字段组中新增的字段组及其值。
+            update_items: 用 fieldid 和对应类型的值更新字段，例如
+                [{"fieldid": 11020, "value_string": "示例"}]。
+            remove_items: 整组删除可重复字段。每项须包含 group_type 和 sub_idx。
+            insert_items: 新增可重复字段组。每项须包含 group_type，item 列表填写新字段及其值。
 
         Returns:
             UpdateStaffInfoResponse 对象，保留微信返回的业务字段。

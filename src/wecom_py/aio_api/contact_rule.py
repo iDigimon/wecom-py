@@ -27,7 +27,8 @@ class ContactRuleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101536
 
         Args:
-            **fields: CreateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 rules。
+            **fields: CreateBody 定义的关键字参数。
+                rules: 必填。要创建的规则列表，最多支持 100 条。每项可传 rule_type、rule_id、range 等。
 
         Returns:
             CreateResponse 对象，保留微信返回的业务字段。
@@ -51,7 +52,8 @@ class ContactRuleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101540
 
         Args:
-            **fields: DeleteBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 rule_ids。
+            **fields: DeleteBody 定义的关键字参数。
+                rule_ids: 必填。要删除的规则 ID 列表，最多支持 100 个。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -75,7 +77,7 @@ class ContactRuleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101537
 
         Args:
-            **fields: 按协议拼写传入的额外 JSON 业务字段。
+            **fields: 可省略。传入扩展 JSON 字段时使用协议原名，嵌套键也保持原样。
 
         Returns:
             ListResponse 对象，保留微信返回的业务字段。
@@ -99,7 +101,8 @@ class ContactRuleAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101539
 
         Args:
-            **fields: UpdateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 rules。
+            **fields: UpdateBody 定义的关键字参数。
+                rules: 必填。要修改的规则列表，最多支持 100 条。每项可传 rule_type、rule_id、range 等。
 
         Returns:
             UpdateResponse 对象，保留微信返回的业务字段。

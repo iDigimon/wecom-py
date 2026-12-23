@@ -23,7 +23,8 @@ class MenuAPI(WorkAPI):
 
         Args:
             agent_id: 目标企业应用的 AgentID。
-            **fields: CreateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 button。
+            **fields: CreateBody 定义的关键字参数。
+                button: 必填。一级菜单数组，个数应为1~3个。每项须含 name。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

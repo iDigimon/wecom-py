@@ -35,7 +35,9 @@ class ResidentAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93517
 
         Args:
-            **fields: CategoryStatisticBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: CategoryStatisticBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                category_id: 分类ID，不传此字段，能拉取到所有一级分类的数据，
+                    然后传一级分类的category_id能拉取到该一级分类下的所有二级分类的数据。
 
         Returns:
             CategoryStatisticResponse 对象，保留微信返回的业务字段。
@@ -64,7 +66,8 @@ class ResidentAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93515
 
         Args:
-            **fields: GetCorpStatusBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetCorpStatusBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                grid_id: 网格id，不传的话获取整个企业的概况。
 
         Returns:
             GetCorpStatusResponse 对象，保留微信返回的业务字段。
@@ -115,7 +118,8 @@ class ResidentAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93519
 
         Args:
-            **fields: GetOrderInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 order_id。
+            **fields: GetOrderInfoBody 定义的关键字参数。
+                order_id: 必填。工单id，支持通过工单id直接查询某工单，此参数不为空的话，其他参数无效。
 
         Returns:
             GetOrderInfoResponse 对象，保留微信返回的业务字段。
@@ -144,7 +148,11 @@ class ResidentAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93518
 
         Args:
-            **fields: GetOrderListBody 中的业务字段，嵌套对象使用协议字段名。
+            **fields: GetOrderListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                begin_create_time: 时间戳，筛选返回begin_create_time之后新创建的上报。
+                begin_modify_time: 时间戳，筛选返回begin_modify_time之后新修改的上报。
+                cursor: 翻页参数，首次查询为空，如果查询条件有变更，需要将这个字段置空。
+                limit: 单页单数，如果不填，默认20条，最大50。
 
         Returns:
             GetOrderListResponse 对象，保留微信返回的业务字段。
@@ -173,7 +181,8 @@ class ResidentAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93516
 
         Args:
-            **fields: GetUserStatusBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 user_id。
+            **fields: GetUserStatusBody 定义的关键字参数。
+                user_id: 必填。成员标识，协议字段 userid。
 
         Returns:
             GetUserStatusResponse 对象，保留微信返回的业务字段。

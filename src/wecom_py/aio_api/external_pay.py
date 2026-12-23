@@ -32,7 +32,12 @@ class ExternalPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93667
 
         Args:
-            **fields: GetBillListBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 begin_time、end_time。
+            **fields: GetBillListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                begin_time: 必填。收款记录开始时间戳，单位为秒。
+                end_time: 必填。收款记录结束时间戳，单位为秒。
+                payee_user_id: 企业收款成员userid，不填则为全部成员，协议字段 payee_userid。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+                limit: 返回的最大记录数，整型，最大值1000。
 
         Returns:
             GetBillListResponse 对象，保留微信返回的业务字段。
@@ -60,7 +65,12 @@ class ExternalPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98100
 
         Args:
-            **fields: GetFundFlowBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 begin_time、end_time。
+            **fields: GetFundFlowBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                begin_time: 必填。资金流水记录开始时间。
+                end_time: 必填。资金流水记录结束时间。
+                mch_id: 商户号ID，若不填写则拉取所有商户号的资金流水。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+                limit: 返回的最大记录数，默认值100，最大不超过200。
 
         Returns:
             GetFundFlowResponse 对象，保留微信返回的业务字段。
@@ -87,7 +97,8 @@ class ExternalPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95944
 
         Args:
-            **fields: GetPaymentInfoBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 payment_id。
+            **fields: GetPaymentInfoBody 定义的关键字参数。
+                payment_id: 必填。收款项目单号。在中返回。
 
         Returns:
             GetPaymentInfoResponse 对象，保留微信返回的业务字段。
@@ -115,7 +126,8 @@ class ExternalPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93666
 
         Args:
-            **fields: GetMerchantBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 mch_id。
+            **fields: GetMerchantBody 定义的关键字参数。
+                mch_id: 必填。微信支付商户号,不超过32字节。
 
         Returns:
             GetMerchantResponse 对象，保留微信返回的业务字段。
@@ -144,7 +156,9 @@ class ExternalPayAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/93666
 
         Args:
-            **fields: SetMchUseScopeBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 mch_id、allow_use_scope。
+            **fields: SetMchUseScopeBody 定义的关键字参数。
+                mch_id: 必填。微信支付商户号,不超过32字节。
+                allow_use_scope: 必填。该商户号使用范围，仅当商户号已绑定时才返回。可传 user、partyid、tagid。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

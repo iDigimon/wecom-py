@@ -28,7 +28,10 @@ class SpreadsheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/101168
 
         Args:
-            **fields: BatchUpdateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、requests。
+            **fields: BatchUpdateBody 定义的关键字参数。
+                doc_id: 必填。文档的docid，协议字段 docid。
+                requests: 必填。更新操作列表。
+                    每项可传 add_sheet_request、delete_sheet_request、update_range_request 等。
 
         Returns:
             BatchUpdateResponse 对象，保留微信返回的业务字段。
@@ -54,7 +57,8 @@ class SpreadsheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97711
 
         Args:
-            **fields: GetSheetPropertiesBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id。
+            **fields: GetSheetPropertiesBody 定义的关键字参数。
+                doc_id: 必填。在线表格的docid，协议字段 docid。
 
         Returns:
             GetSheetPropertiesResponse 对象，保留微信返回的业务字段。
@@ -80,7 +84,10 @@ class SpreadsheetAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/97661
 
         Args:
-            **fields: GetSheetRangeDataBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 doc_id、sheet_id、range。
+            **fields: GetSheetRangeDataBody 定义的关键字参数。
+                doc_id: 必填。在线表格唯一标识，协议字段 docid。
+                sheet_id: 必填。工作表ID，工作表的唯一标识。
+                range: 必填。查询的范围，格式遵循。
 
         Returns:
             GetSheetRangeDataResponse 对象，保留微信返回的业务字段。

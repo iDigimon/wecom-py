@@ -5,8 +5,20 @@ from typing import Annotated
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ....core.models import JSONObject, JSONValue
+from ....core.models import JSONValue, RequestFields
 from ....core.models import StatusResponse as StatusResponse
+
+
+class InvoiceItem(RequestFields, total=False):
+    """待查询或核销的发票.
+
+    Attributes:
+        card_id: 必填。发票卡券标识。
+        encrypt_code: 必填。加密发票码。
+    """
+
+    card_id: Required[str]
+    encrypt_code: Required[str]
 
 
 class GetInvoiceInfoBody(TypedDict, total=False):
@@ -52,7 +64,7 @@ class GetInvoiceInfoBatchBody(TypedDict, total=False):
         item_list: 发票列表，必填。
     """
 
-    item_list: Required[list[JSONObject]]
+    item_list: Required[list[InvoiceItem]]
 
 
 class GetInvoiceInfoBatchResponse(StatusResponse):
@@ -90,4 +102,4 @@ class UpdateStatusBatchBody(TypedDict, total=False):
 
     open_id: Required[Annotated[str, Field(alias="openid")]]
     reimburse_status: Required[str]
-    invoice_list: Required[list[JSONObject]]
+    invoice_list: Required[list[InvoiceItem]]

@@ -5,8 +5,66 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import BinaryFlag, JSONObject, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class TopicMember(RequestFields, total=False):
+    """频道中的成员或机器人.
+
+    Attributes:
+        type: 成员类型。
+        userid: 企业成员 UserID。
+        aibotid: 智能机器人标识。
+    """
+
+    type: int
+    userid: str
+    aibotid: str
+
+
+class InlineFile(RequestFields, total=False):
+    """帖子正文内嵌的文件.
+
+    Attributes:
+        placeholder: 正文中的占位名称。
+        media_id: 上传文件后取得的素材标识。
+    """
+
+    placeholder: str
+    media_id: str
+
+
+class InlineMention(RequestFields, total=False):
+    """帖子正文内提醒的成员.
+
+    Attributes:
+        placeholder: 正文中的占位名称。
+        member: 被提醒的成员。
+    """
+
+    placeholder: str
+    member: TopicMember
+
+
+class TopicImage(RequestFields, total=False):
+    """频道图片.
+
+    Attributes:
+        media_id: 上传图片后取得的素材标识。
+    """
+
+    media_id: str
+
+
+class TopicFeedback(RequestFields, total=False):
+    """频道消息反馈.
+
+    Attributes:
+        id: 用于关联反馈事件的标识。
+    """
+
+    id: str
 
 
 class EditBody(TypedDict, total=False):
@@ -26,9 +84,9 @@ class EditBody(TypedDict, total=False):
     post_id: Required[str]
     reply_id: str
     content: Required[str]
-    inline_file_list: list[JSONObject]
-    inline_mention_list: list[JSONObject]
-    image_list: list[JSONObject]
+    inline_file_list: list[InlineFile]
+    inline_mention_list: list[InlineMention]
+    image_list: list[TopicImage]
 
 
 class GetChatRecordBody(TypedDict, total=False):
@@ -180,9 +238,9 @@ class GetTopicListBody(TypedDict, total=False):
         limit: 分页大小，默认20，最大100，`type`为 1 时有效。
     """
 
-    type: int
+    type: BinaryFlag
     topic_id_list: list[str]
-    member_list: list[JSONObject]
+    member_list: list[TopicMember]
     cursor: str
     limit: int
 
@@ -248,7 +306,7 @@ class PostEmojiBody(TypedDict, total=False):
     post_id: Required[str]
     reply_id: str
     emoji_type: Required[int]
-    action: Required[int]
+    action: Required[BinaryFlag]
 
 
 class RecallBody(TypedDict, total=False):
@@ -285,11 +343,11 @@ class SearchBody(TypedDict, total=False):
     keyword_list: Required[list[str]]
     topic_id_list: list[str]
     topic_keyword_list: list[str]
-    creator_list: list[JSONObject]
-    member_list: list[JSONObject]
+    creator_list: list[TopicMember]
+    member_list: list[TopicMember]
     begin_time: int
     end_time: int
-    permission: int
+    permission: BinaryFlag
     public_range: JSONObject
     cursor: str
     limit: int
@@ -327,10 +385,10 @@ class SendPostBody(TypedDict, total=False):
 
     topic_id: Required[str]
     content: Required[str]
-    inline_file_list: list[JSONObject]
-    inline_mention_list: list[JSONObject]
-    image_list: list[JSONObject]
-    feedback: JSONObject
+    inline_file_list: list[InlineFile]
+    inline_mention_list: list[InlineMention]
+    image_list: list[TopicImage]
+    feedback: TopicFeedback
 
 
 class SendPostResponse(StatusResponse):
@@ -361,10 +419,10 @@ class SendReplyBody(TypedDict, total=False):
     post_id: Required[str]
     parent_reply_id: str
     content: Required[str]
-    inline_file_list: list[JSONObject]
-    inline_mention_list: list[JSONObject]
-    image_list: list[JSONObject]
-    feedback: JSONObject
+    inline_file_list: list[InlineFile]
+    inline_mention_list: list[InlineMention]
+    image_list: list[TopicImage]
+    feedback: TopicFeedback
 
 
 class SendReplyResponse(StatusResponse):

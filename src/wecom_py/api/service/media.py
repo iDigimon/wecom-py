@@ -1,6 +1,6 @@
 """企业微信 service.media 接口."""
 
-from typing import Optional
+from typing import Literal, Optional
 
 from ...core.request import renamed_keywords, validate_request
 from ...core.responses import response_parser
@@ -15,7 +15,11 @@ class MediaAPI(WorkAPI):
     @renamed_keywords(type="media_type")
     @validate_request
     def upload(
-        self, *, media_type: str, attachment_type: Optional[int] = None, media: Upload
+        self,
+        *,
+        media_type: Literal["image", "voice", "video", "file"],
+        attachment_type: Optional[Literal[3]] = None,
+        media: Upload,
     ) -> MediaUploadResponse:
         """接口英文名：upload.
 
@@ -24,7 +28,7 @@ class MediaAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/99310
 
         Args:
-            media_type: 上传素材的类型，按此接口支持的微信素材类型填写。
+            media_type: 上传的素材类型，支持 image、voice、video、file。
             attachment_type: 收银台场景填 3，普通临时素材上传时省略。
             media: 要上传的文件，可传字节、二进制文件对象或含文件名的元组。
 

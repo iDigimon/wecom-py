@@ -5,17 +5,27 @@ import json
 from contextlib import contextmanager
 from threading import RLock
 from time import time
+from typing import TYPE_CHECKING, Any, Callable, Literal, Optional, cast, overload
 
 from pydantic import ValidationError
 
 from .api import WorkAPI
-from .core import MemoryTokenStore
+from .core import TokenStore
 from .core._refresh_lock import RefreshLock
 from .core.transport import ClientSession, check_status
 from .exceptions import WorkAPIError, WorkNetworkError, WorkSystemError
 from .models.media.media import MediaDownload
 from .response_decoder import ResponseDecoder
 from .result_processor import ResultProcessor
+
+if TYPE_CHECKING:
+    from .client import (
+        BotClient,
+        Client,
+        HardwareClient,
+        ProviderClient,
+        ThirdPartyClient,
+    )
 
 TOKEN_PARAMS = {
     "corp": "access_token",
@@ -40,6 +50,8 @@ class WorkSession(ClientSession):
     """按调用身份管理企业微信凭据和请求.
 
     Attributes:
+        role: 当前客户端身份。
+        default_credential: 原始请求默认使用的凭据种类。
         api_class: 默认请求资源类。
         api_error: 业务拒绝异常。
         network_error: 网络异常。
@@ -49,42 +61,69 @@ class WorkSession(ClientSession):
         system_error: 系统级异常类型。
     """
 
+    role: str
+    default_credential: str
     api_class = WorkAPI
     api_error = WorkAPIError
     network_error = WorkNetworkError
     system_error = WorkSystemError
     system_codes = (-1,)
 
-    def __init__(self, *, token_store=None, **options):
+    def __init__(self, *, token_store: Optional[TokenStore] = None, **options):
         """初始化当前实例的配置和状态.
 
         Args:
             token_store: 当前身份的凭据存储。
             **options: 连接池、超时、重试和凭据存储等客户端选项。
         """
-        super().__init__(
-            token_store=token_store if token_store is not None else MemoryTokenStore(),
-            **options,
-        )
+        super().__init__(token_store=token_store, **options)
         self.response_decoder = ResponseDecoder()
         self.result_processor = ResultProcessor(self.system_error)
         self._token_lock = RLock()
         self._refresh_locks = {kind: RefreshLock() for kind in TOKEN_PARAMS}
 
-    def _require_role(self, *roles):
+    @overload
+    def _require_role(self, role: Literal["provider"], /) -> "ProviderClient": ...
+
+    @overload
+    def _require_role(self, role: Literal["bot"], /) -> "BotClient": ...
+
+    @overload
+    def _require_role(self, role: Literal["hardware"], /) -> "HardwareClient": ...
+
+    @overload
+    def _require_role(self, role: Literal["third-party"], /) -> "ThirdPartyClient": ...
+
+    @overload
+    def _require_role(self, *roles: str) -> "WorkSession": ...
+
+    def _require_role(self, *roles: str) -> "WorkSession":
         """在取证前检查资源支持的身份.
 
         Args:
             *roles: 可调用该接口的身份。
+
+        Returns:
+            通过身份校验的客户端，可调用该身份专用的凭据方法。
+
+        Raises:
+            ValueError: 当前客户端身份不在允许范围内。
         """
         if self.role not in roles:
             raise ValueError(f"This WeCom API requires a {' or '.join(roles)} client")
+        return self
 
-    def _token_source(self, kind):
+    def _token_source(self, kind: str) -> tuple[tuple[object, ...], Callable[..., Any]]:
         """选择对应身份的缓存标识及取证方法.
 
         Args:
             kind: 凭据种类。
+
+        Returns:
+            由子类提供的缓存标识及取证方法。
+
+        Raises:
+            ValueError: 当前客户端无法提供该凭据。
         """
         raise ValueError(f"{type(self).__name__} cannot supply a {kind} credential")
 
@@ -99,7 +138,11 @@ class WorkSession(ClientSession):
         """
         if self.role in ("self-built", "customized") and (
             kind == "corp"
-            or (kind == "downstream" and not self.app_id and not self.secret_id)
+            or (
+                kind == "downstream"
+                and not cast("Client", self).app_id
+                and not cast("Client", self).secret_id
+            )
         ):
             external = self.token_store.get("access_token")
             if external:
@@ -160,6 +203,7 @@ class WorkSession(ClientSession):
             key, cached, fetch = self._lookup_token(kind)
             if cached is not None:
                 return key, *cached
+            assert fetch is not None
             with self._token_errors():
                 return self._save_token(kind, key, fetch())
 
@@ -177,6 +221,7 @@ class WorkSession(ClientSession):
             key, cached, fetch = self._lookup_token(kind)
             if cached is not None:
                 return key, *cached
+            assert fetch is not None
             with self._token_errors():
                 return self._save_token(kind, key, await fetch(asynchronous=True))
 
@@ -251,7 +296,7 @@ class WorkSession(ClientSession):
             anonymous = (
                 raw
                 and self.role == "self-built"
-                and not self.app_id
+                and not cast("Client", self).app_id
                 and not self.token_store.get("access_token")
             )
             if not supplied and not anonymous:
@@ -304,7 +349,9 @@ class WorkSession(ClientSession):
             unsupported,
         )
         record = self._token_record(kind) if name is not None else None
-        options["params"] = params.set(name, record[2]) if record else params
+        options["params"] = (
+            params.set(name, record[2]) if name is not None and record else params
+        )
         try:
             res = self._send(method, url, allow_retry=allow_retry, **options)
             data = self._parse(res, response_decoder, allow_binary)
@@ -359,7 +406,9 @@ class WorkSession(ClientSession):
             unsupported,
         )
         record = await self._atoken_record(kind) if name is not None else None
-        options["params"] = params.set(name, record[2]) if record else params
+        options["params"] = (
+            params.set(name, record[2]) if name is not None and record else params
+        )
         try:
             res = await self._asend(method, url, allow_retry=allow_retry, **options)
             data = self._parse(res, response_decoder, allow_binary)

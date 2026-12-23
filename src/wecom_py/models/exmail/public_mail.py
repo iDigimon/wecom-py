@@ -5,8 +5,19 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import BinaryFlag, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+from .recipients import AddressList, OrganizationList
+
+
+class MailAuthCode(RequestFields, total=False):
+    """邮箱授权码信息.
+
+    Attributes:
+        remark: 授权码的备注。
+    """
+
+    remark: str
 
 
 class CreateBody(TypedDict, total=False):
@@ -24,11 +35,11 @@ class CreateBody(TypedDict, total=False):
 
     email: Required[str]
     name: Required[str]
-    user_id_list: Annotated[JSONObject, Field(alias="userid_list")]
-    department_list: JSONObject
-    tag_list: JSONObject
-    create_auth_code: int
-    auth_code_info: JSONObject
+    user_id_list: Annotated[AddressList, Field(alias="userid_list")]
+    department_list: OrganizationList
+    tag_list: OrganizationList
+    create_auth_code: BinaryFlag
+    auth_code_info: MailAuthCode
 
 
 class CreateResponse(StatusResponse):
@@ -139,12 +150,12 @@ class UpdateBody(TypedDict, total=False):
 
     id: Required[int]
     name: str
-    user_id_list: Annotated[JSONObject, Field(alias="userid_list")]
-    department_list: JSONObject
-    tag_list: JSONObject
-    alias_list: JSONObject
+    user_id_list: Annotated[AddressList, Field(alias="userid_list")]
+    department_list: OrganizationList
+    tag_list: OrganizationList
+    alias_list: AddressList
     create_auth_code: int
-    auth_code_info: JSONObject
+    auth_code_info: MailAuthCode
 
 
 class UpdateResponse(StatusResponse):

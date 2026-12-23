@@ -1,12 +1,24 @@
 """企业微信 meeting.rooms 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject
+from ...core.models import IntOption, JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
+
+
+class MraAddress(RequestFields, total=False):
+    """硬件会议终端地址.
+
+    Attributes:
+        protocol: 必填。1 使用 SIP，2 使用 H.323。
+        dial_string: 必填。终端拨号地址。
+    """
+
+    protocol: Required[IntOption[Literal[1, 2]]]
+    dial_string: Required[str]
 
 
 class BookBody(TypedDict, total=False):
@@ -41,12 +53,12 @@ class CallBody(TypedDict, total=False):
     Attributes:
         meeting_id: 会议 ID，协议字段 meetingid，必填。
         meeting_room_id: Rooms会议室 ID，与 mra_address 二选一。
-        mra_address: MRA 对象，详见MRA。
+        mra_address: 硬件会议终端地址，与 meeting_room_id 二选一。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     meeting_room_id: str
-    mra_address: JSONObject
+    mra_address: MraAddress
 
 
 class CallResponse(StatusResponse):
@@ -66,13 +78,13 @@ class CancelCallBody(TypedDict, total=False):
         meeting_id: 会议 ID，协议字段 meetingid，必填。
         invite_id: 呼叫 ID，必填。
         meeting_room_id: Rooms会议室 ID，与 mra_address 二选一。
-        mra_address: MRA 对象，详见MRA。
+        mra_address: 硬件会议终端地址，与 meeting_room_id 二选一。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     invite_id: Required[str]
     meeting_room_id: str
-    mra_address: JSONObject
+    mra_address: MraAddress
 
 
 class GetConfigBody(TypedDict, total=False):
@@ -167,12 +179,12 @@ class GetResponseStatusBody(TypedDict, total=False):
     Attributes:
         meeting_id: 会议 ID，协议字段 meetingid，必填。
         meeting_room_id: Rooms会议室 ID，与 mra_address 二选一。
-        mra_address: MRA 对象，详见MRA。
+        mra_address: 硬件会议终端地址，与 meeting_room_id 二选一。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     meeting_room_id: str
-    mra_address: JSONObject
+    mra_address: MraAddress
 
 
 class GetResponseStatusResponse(StatusResponse):

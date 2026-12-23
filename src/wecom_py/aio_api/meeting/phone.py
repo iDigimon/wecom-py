@@ -28,7 +28,9 @@ class PhoneAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98823
 
         Args:
-            **fields: CallOutBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、phone_numbers。
+            **fields: CallOutBody 定义的关键字参数。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                phone_numbers: 必填。外呼的电话号码对象数组。每项须含 area、phone。
 
         Returns:
             CallOutResponse 对象，保留微信返回的业务字段。
@@ -57,7 +59,10 @@ class PhoneAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98824
 
         Args:
-            **fields: GetCallOutStatusBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id。
+            **fields: GetCallOutStatusBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                cursor: 分页查询用，将上一个请求返回的next_cursor字段传入。第一次查询时可不传值。
+                limit: 分页大小，默认20，最大100。
 
         Returns:
             GetCallOutStatusResponse 对象，保留微信返回的业务字段。
@@ -86,7 +91,9 @@ class PhoneAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98825
 
         Args:
-            **fields: GetTmpOpenIdBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 meeting_id、phone_numbers。
+            **fields: GetTmpOpenIdBody 定义的关键字参数。
+                meeting_id: 必填。会议ID，协议字段 meetingid。
+                phone_numbers: 必填。外呼的电话号码对象数组，上限20个。每项须含 area、phone。
 
         Returns:
             GetTmpOpenIdResponse 对象，保留微信返回的业务字段。

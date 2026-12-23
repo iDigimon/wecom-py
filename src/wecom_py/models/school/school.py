@@ -1,11 +1,11 @@
 """企业微信 school.school 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue
+from ...core.models import IntOption, JSONValue
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -64,8 +64,8 @@ class GetTradeBody(TypedDict, total=False):
     """获取订单详情的 JSON 业务字段.
 
     Attributes:
-        payment_id: 收款项目id，由返回，必填。
-        trade_no: 订单号，由返回，必填。
+        payment_id: 发起班级收款时返回的收款项目 ID，必填。
+        trade_no: 查询学生付款结果时返回的订单号，必填。
     """
 
     payment_id: Required[str]
@@ -113,7 +113,7 @@ class SetArchSyncModeBody(TypedDict, total=False):
         arch_sync_mode: 家校通讯录同步模式：1-禁止将标签同步至家校通讯录，2-禁止将家校通讯录同步至标签，3-禁止家校通讯录和标签相互同步，必填。
     """
 
-    arch_sync_mode: Required[int]
+    arch_sync_mode: Required[IntOption[Literal[1, 2, 3]]]
 
 
 class SetChatCreateModeBody(TypedDict, total=False):
@@ -159,7 +159,7 @@ class SetTeacherViewModeBody(TypedDict, total=False):
         view_mode: 查看模式, 1-全部班级, 2-仅负责范围内的班级，必填。
     """
 
-    view_mode: Required[int]
+    view_mode: Required[IntOption[Literal[1, 2]]]
 
 
 class SetUpgradeInfoBody(TypedDict, total=False):

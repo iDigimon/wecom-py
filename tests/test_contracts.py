@@ -263,3 +263,120 @@ def test_contract(row, monkeypatch):
 
     asyncio.run(exercise(False))
     asyncio.run(exercise(True))
+
+
+@pytest.mark.parametrize(
+    ("route", "changes", "location"),
+    [
+        ("ai_bot.topic.search", {"permission": 1, "public_range": {}}, None),
+        ("agent.batch_set_workbench_data", {"data": {"type": "image"}}, ("data",)),
+        ("exmail.app.compose_send", {"to": {"emails": [], "userids": []}}, ("to",)),
+        (
+            "hr.get_staff_info",
+            {"field_ids": [{"field_id": 1}]},
+            ("field_ids", 0, "fieldid"),
+        ),
+        (
+            "hr.update_staff_info",
+            {"update_items": [{"fieldid": 1, "value_uint32": "1"}]},
+            ("update_items", 0, "value_uint32"),
+        ),
+        ("message.send", {"text": {"contnet": "Hi"}}, ("text", "content")),
+        ("message.send", {"text": {"content": 1}}, ("text", "content")),
+        ("message.send", {"text": None}, ("text",)),
+        ("message.send", {"msg_type": "textcard"}, ("text_card",)),
+        ("message.send", {"msg_type": "unknown"}, ("msgtype",)),
+        ("message.send", {"msg_type": "image", "image": {}}, ("image", "media_id")),
+        ("message.send", {"safe": 2}, ("safe",)),
+        ("message.send", {"safe": True}, ("safe",)),
+        ("message.send", {"safe": 0.0}, ("safe",)),
+        ("message.send", {"to_user": ""}, ()),
+        (
+            "webhook.send",
+            {"msg_type": "image", "image": {"base64": "AA=="}},
+            ("image", "md5"),
+        ),
+        (
+            "webhook.send",
+            {"text": {"content": "Hi", "mentioned_list": [1]}},
+            ("text", "mentioned_list", 0),
+        ),
+        ("app_chat.send", {"msg_type": "video"}, ("video",)),
+        (
+            "external_contact.message.send",
+            {"msg_type": "miniprogram"},
+            ("mini_program",),
+        ),
+        ("ai_bot.response", {"markdown": {}}, ("markdown", "content")),
+        ("kf.send_msg", {"msg_type": "file"}, ("file",)),
+        ("kf.send_msg_on_event", {"msg_type": "msgmenu"}, ("msg_menu",)),
+        ("agent.set_workbench_data", {"type": "webview"}, ("webview",)),
+        ("user.create", {"email": ""}, ()),
+        ("we_doc.del_doc", {"form_id": "form"}, ()),
+        ("we_doc.del_doc", {"doc_id": ""}, ()),
+        ("meeting.rooms.call", {"meeting_room_id": "room"}, ()),
+        (
+            "meeting.rooms.call",
+            {"mra_address": {"protocol": 1}},
+            ("mra_address", "dial_string"),
+        ),
+        (
+            "meeting.create",
+            {"settings": {"hosts": {"userid": [0]}}},
+            ("settings", "hosts", "userid", 0),
+        ),
+        (
+            "exmail.app.compose_send",
+            {"attachment_list": [{"file_name": "a"}]},
+            ("attachment_list", 0, "content"),
+        ),
+        (
+            "we_doc.smart_sheet.add_records",
+            {"records": [{"value": {}}]},
+            ("records", 0, "values"),
+        ),
+    ],
+)
+def test_invalid_request_fields(route, changes, location):
+    """Reject malformed nested objects and missing alternatives before token lookup.
+
+    Args:
+        route: Fixture to extend.
+        changes: Invalid replacements for a subset of valid arguments.
+        location: Expected Pydantic location, or None for a resource-level check.
+    """
+    row = next(entry for entry in ROUTES if entry["id"] == route)
+    arguments = {**CASES[route]["arguments"], **changes}
+
+    def reject(request):
+        """Fail on any request including credential acquisition.
+
+        Args:
+            request: Unexpected HTTP request.
+        """
+        pytest.fail(request.url.path)
+
+    async def exercise():
+        """Check that both implementations report the same field."""
+        with httpx.Client(
+            transport=httpx.MockTransport(reject), trust_env=False
+        ) as sync:
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(reject), trust_env=False
+            ) as aio:
+                clients = identities(http_client=sync, async_http_client=aio)
+                for asynchronous in (False, True):
+                    cls, name = resource(row, asynchronous)
+                    call = getattr(cls(clients[role(row)]), name)
+                    error = ValidationError if location is not None else ValueError
+                    with pytest.raises(error) as failed:
+                        if asynchronous:
+                            await call(**arguments)
+                        else:
+                            call(**arguments)
+                    if location is None:
+                        assert "public_range" in str(failed.value)
+                    else:
+                        assert location in {e["loc"] for e in failed.value.errors()}
+
+    asyncio.run(exercise())

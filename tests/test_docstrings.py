@@ -1,10 +1,17 @@
 """Check Google sections against the actual declarations, including private ones."""
 
 import ast
+import inspect
 import re
 from pathlib import Path
+from typing import get_args
 
 import pytest
+
+from wecom_py._field_names import wire_key
+from wecom_py.api.message import MessageAPI
+from wecom_py.api.webhook import WebhookAPI
+from wecom_py.models.message import MessageType, SendBody
 
 ROOT = Path(__file__).resolve().parents[1]
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
@@ -160,3 +167,17 @@ def test_invalid_docs(source):
     tree = ast.parse(source)
     with pytest.raises(AssertionError):
         audit(tree if isinstance(tree.body[0], ast.Expr) else tree.body[0])
+
+
+def test_message_parameter_help():
+    """Keep conditions, aliases and concrete payload examples visible at the call."""
+    doc = inspect.getdoc(MessageAPI.send)
+    assert 'text: msg_type 为 "text" 时必填。' in doc
+    assert '{"content": "你好"}' in doc
+    assert "to_user、to_party、to_tag" in doc
+    assert "单位为秒" in doc
+    assert "协议字段 agentid" in doc
+    assert "base64、md5" in inspect.getdoc(WebhookAPI.send)
+    keys = {wire_key(SendBody, key): key for key in SendBody.__annotations__}
+    for kind in get_args(MessageType):
+        assert f'{keys[kind]}: msg_type 为 "{kind}" 时必填。' in doc

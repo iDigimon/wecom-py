@@ -5,11 +5,25 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONObject, JSONValue
+from ..core.models import JSONValue, RequestFields
 from ..core.models import StatusResponse as StatusResponse
 from .multipart import (
     MediaUploadResponse as MediaUploadResponse,
 )
+
+
+class SensitiveInfoConfig(RequestFields, total=False):
+    """会话内容的敏感信息隐藏规则.
+
+    Attributes:
+        hide_mobile: 隐藏手机号码。
+        hide_idcard: 隐藏身份证号码。
+        hide_bankno: 隐藏银行卡号。
+    """
+
+    hide_mobile: bool
+    hide_idcard: bool
+    hide_bankno: bool
 
 
 class AsyncProgramResultBody(TypedDict, total=False):
@@ -191,7 +205,7 @@ class SetHideSensitiveInfoConfigBody(TypedDict, total=False):
     """
 
     user_id: Required[Annotated[str, Field(alias="userid")]]
-    config: Required[JSONObject]
+    config: Required[SensitiveInfoConfig]
 
 
 class SetLogLevelBody(TypedDict, total=False):
@@ -234,8 +248,8 @@ class SyncCallProgramBody(TypedDict, total=False):
     Attributes:
         program_id: 应用关联的程序id，必填。
         ability_id: 程序关联的能力id，必填。
-        notify_id: 通知id。由返回。
-        request_data: 请求的输入JSON，要求与配置的**输入协议**格式匹配，如需使用，请留意Java版本demo的输入无需在request_data内包裹一层input对象，必填。
+        notify_id: 专区通知应用时返回的通知 ID。
+        request_data: 请求的输入JSON，要求与配置的输入协议格式匹配，如需使用，请留意Java版本demo的输入无需在request_data内包裹一层input对象，必填。
     """
 
     program_id: Required[str]
