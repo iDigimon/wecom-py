@@ -228,16 +228,25 @@ def test_examples(monkeypatch, tmp_path):
     snippets = re.findall(
         r"^```python\n(.*?)^```", readme.read_text(encoding="utf-8"), re.M | re.S
     )
-    assert len(snippets) == 3
+    assert len(snippets) == 4
     for index, source in enumerate(snippets):
         path = tmp_path / f"example_{index}.py"
         path.write_text(source, encoding="utf-8")
         namespace = runpy.run_path(str(path))
-        if "member" in namespace:
+        if "DirectoryAPI" in namespace:
+            member = namespace["member"]
+            assert isinstance(member, namespace["MemberResponse"])
+            assert member.user_id == "member" and member.extension is False
+            with Client(app_id="company", secret_id="example") as client:
+                with pytest.raises(ValueError, match="user_id"):
+                    namespace["DirectoryAPI"](client).get(user_id="")
+        elif "member" in namespace:
             assert namespace["member"].user_id == "member"
         else:
             assert namespace["result"].msg_id == "delivered"
     assert trace.paths == ["/cgi-bin/gettoken", "/cgi-bin/user/get"] * 4 + [
         "/cgi-bin/gettoken",
         "/cgi-bin/message/send",
+        "/cgi-bin/gettoken",
+        "/cgi-bin/user/get",
     ]

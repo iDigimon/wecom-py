@@ -121,6 +121,76 @@ with Client(app_id=os.environ["CORPID"], secret_id=os.environ["APP_SECRET"]) as 
 - **下游企业**可用上游应用的 `client.for_downstream(corp_id=..., agent_id=...)` 绑定目标应用。在上游连接关闭前使用派生客户端。
 - **群机器人 Webhook** 可使用无应用配置的 `Client()`。从 `wecom_py.api.webhook` 导入 `WebhookAPI`，调用 `WebhookAPI(client).send(...)` 时传入群机器人地址中的 `key`、`msg_type` 和对应消息内容。
 
+## 自行封装尚未支持的接口
+
+如果[接口索引](https://github.com/iDigimon/wecom-py/blob/main/API.md)中找不到需要的企业微信接口，可以在自己的项目中继承 `WorkAPI`，复用客户端的令牌缓存、连接和错误处理。
+
+以 SDK 已支持的“读取成员”接口为例。临时查询时，可以直接调用 `client.request("GET", "/cgi-bin/user/get", params={"userid": user_id})`。异步调用使用 `await client.arequest(...)`。对于普通 JSON 接口，省略 `result_processor` 时会得到通过错误检查的字典。
+
+如果要在多处调用，可以把参数校验、字段映射和响应解析封装在一个资源类中。下面的示例沿用前文的环境变量，将 Python 参数 `user_id` 映射为企业微信要求的 `userid`，并用自定义模型接收结果。
+
+```python
+import os
+
+from pydantic import Field
+
+from wecom_py import Client
+from wecom_py.api import WorkAPI
+from wecom_py.core.models import StatusResponse
+from wecom_py.core.responses import response_parser
+
+
+class MemberResponse(StatusResponse):
+    """读取成员的结果.
+
+    Attributes:
+        user_id: 成员标识，对应响应中的 userid。
+    """
+
+    user_id: str = Field(alias="userid")
+
+
+class DirectoryAPI(WorkAPI):
+    """自建应用的通讯录查询接口."""
+
+    def get(self, *, user_id: str) -> MemberResponse:
+        """接口英文名：get.
+
+        该接口用于读取应用可见范围内的成员资料。
+
+        Args:
+            user_id: 企业通讯录中的成员标识。
+
+        Returns:
+            成员标识及企业微信返回的其他字段。
+
+        Raises:
+            ValueError: 成员标识为空或缺少企业凭据。
+            WorkAPIError: 企业微信拒绝读取成员。
+        """
+        if not user_id:
+            raise ValueError("user_id 不能为空")
+        return self._request(
+            "GET",
+            "/cgi-bin/user/get",
+            credential="corp",
+            params={"userid": user_id},
+            result_processor=response_parser(MemberResponse),
+        )
+
+
+with Client(app_id=os.environ["CORPID"], secret_id=os.environ["APP_SECRET"]) as client:
+    member = DirectoryAPI(client).get(user_id=os.environ["USER_ID"])
+```
+
+封装新接口时，请根据企业微信官方文档调整示例。
+
+- 替换 HTTP 方法和路径。路径以单个 `/` 开头，省略域名。查询参数用 `params`，JSON 请求体用 `json`，字典键保留协议拼写。按实际响应调整模型。
+- 核对应用权限和凭据类型。示例中的 `credential="corp"` 表示由客户端自动获取并注入企业 `access_token`，无需手动拼接令牌。
+- 对于消耗一次性凭证或有副作用的 GET 请求，传入 `allow_retry=False`，避免启用重试后重复执行。
+
+封装异步接口时，从 `wecom_py.aio_api` 导入 `WorkAPI`，将方法改为 `async def`，并用 `return await self._arequest(...)` 发送请求。调用时使用 `async with` 和 `await`。
+
 ## 连接和异常处理
 
 同一身份的多次调用可以复用客户端。异步客户端应在同一个事件循环内使用。`with` 和 `async with` 会关闭 SDK 创建的连接。自行传入的 `http_client` 或 `async_http_client` 由调用方关闭。
