@@ -686,7 +686,7 @@ class ServiceAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/service/get_suite_token",
-            json=client._suite_credentials(),
+            json=await client._asuite_credentials(),
             credential=None,
             result_processor=response_parser(SuiteTokenResponse),
         )

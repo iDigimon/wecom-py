@@ -2,12 +2,14 @@
 
 [![PyPI version](https://badge.fury.io/py/wecom-py.svg)](https://badge.fury.io/py/wecom-py)
 [![Download count](https://img.shields.io/pypi/dm/wecom-py)](https://img.shields.io/pypi/dm/wecom-py)
+[![Supported Python versions](https://img.shields.io/pypi/pyversions/wecom-py.svg)](https://pypi.org/project/wecom-py/)
 
 用 Python 调用企业微信服务端接口，支持同步和异步调用。需要 Python 3.9 或更高版本。
 
 [完整接口索引](https://github.com/iDigimon/wecom-py/blob/main/API.md) ·
 [通讯录](https://github.com/iDigimon/wecom-py/blob/main/API.md#user) ·
 [应用消息](https://github.com/iDigimon/wecom-py/blob/main/API.md#message) ·
+[接收回调](https://github.com/iDigimon/wecom-py/blob/main/API.md#callback) ·
 [群机器人](https://github.com/iDigimon/wecom-py/blob/main/API.md#webhook) ·
 [客户联系](https://github.com/iDigimon/wecom-py/blob/main/API.md#external_contact) ·
 [文档](https://github.com/iDigimon/wecom-py/blob/main/API.md#we_doc) ·
@@ -118,13 +120,167 @@ with Client(app_id=os.environ["CORPID"], secret_id=os.environ["APP_SECRET"]) as 
 | --- | --- | --- |
 | 企业自建应用 | `Client` | `app_id`、`secret_id` |
 | 代开发应用 | `CustomizedClient` | `app_id`、`secret_id`（永久授权码） |
-| 第三方应用 | `ThirdPartyClient` | `suite_id`、`suite_secret`、`suite_ticket`。代企业调用另需 `auth_corp_id`、`permanent_code` |
+| 第三方应用 | `ThirdPartyClient` | `suite_id`、`suite_secret`、`suite_ticket` 或 `ticket_store`。代企业调用另需 `auth_corp_id`、`permanent_code` |
 | 服务商 | `ProviderClient` | `corp_id`、`provider_secret`。签名订单另需 `pay_key` |
 | 智能机器人 | `BotClient` | `bot_id`、`secret_id` |
-| 智能硬件 | `HardwareClient` | `model_id`、`model_secret`、`model_ticket`。访问设备另需 `device_sn`、`device_secret` |
+| 智能硬件 | `HardwareClient` | `model_id`、`model_secret`、`model_ticket` 或 `ticket_store`。访问设备另需 `device_sn`、`device_secret` |
 
 - **下游企业**可用上游应用的 `client.for_downstream(corp_id=..., agent_id=...)` 绑定目标应用。在上游连接关闭前使用派生客户端。
 - **群机器人 Webhook** 可使用无应用配置的 `Client()`。从 `wecom_py.api.webhook` 导入 `WebhookAPI`，调用 `WebhookAPI(client).send(...)` 时传入群机器人地址中的 `key`、`msg_type` 和对应消息内容。
+
+## 接收企业微信回调
+
+在企业微信后台设置接收地址、Token 和 EncodingAESKey。由你的 Web 服务接收 HTTP 请求，SDK 负责校验签名和接收方、解密消息、分发事件及加密回复。应用消息和套件指令使用 XML，硬件型号票据使用 JSON。
+
+建议在仍获得安全更新的 Python 版本上部署回调服务。Python 3.9.0 和 3.9.1 需要旧版 `cryptography` 才能安装。
+
+### 创建回调组件
+
+只接收回调的服务可以独立创建组件。使用已有客户端时，可调用 `client.callback(token=..., encoding_aes_key=...)` 复用企业 ID。回调 Token 与调用 API 的访问令牌分别配置。
+
+```python
+import os
+
+from wecom_py.callback import Callback
+from wecom_py.callback.models import TextMessage
+from wecom_py.callback.replies import TextReply
+
+callback = Callback.for_corp(
+    corp_id=os.environ["CORPID"],
+    token=os.environ["CALLBACK_TOKEN"],
+    encoding_aes_key=os.environ["CALLBACK_AES_KEY"],
+)
+
+
+@callback.on(TextMessage)
+def receive_text(message: TextMessage) -> TextReply:
+    """返回文本消息的接收回执.
+
+    Args:
+        message: 通过验签的文本消息。
+
+    Returns:
+        发送给该成员的被动回复。
+    """
+    return TextReply(content="已收到你的消息。")
+```
+
+在服务启动时注册处理函数。每次投递只调用最具体的匹配函数。可用 `Event` 接收未单独注册的已建模应用事件，用 `UnknownEvent` 接收尚未建模的应用事件，用 `Incoming` 兜底。未知字段保留在 `model_extra`，原始明文可从 `raw` 读取。完整列表见[回调与被动回复索引](https://github.com/iDigimon/wecom-py/blob/main/API.md#callback)。
+
+### 校验地址与分发请求
+
+请在框架层拒绝重复的同名参数，将已做过一次 URL 解码的参数按原字符串传入。应用回调地址验证需在 1 秒内将返回的字节直接写回，避免附加引号、换行或 BOM。应用消息 POST 需在 5 秒内应答。传入原始请求体字节，单个请求上限为 2 MiB。以下函数沿用前面的 `callback`。
+
+```python
+from wecom_py.callback import CallbackResponse
+
+
+def verify(query: dict[str, str]) -> bytes:
+    """验证企业微信回调地址.
+
+    Args:
+        query: GET 查询参数。
+
+    Returns:
+        验证串明文。
+    """
+    return callback.verify_url(
+        msg_signature=query["msg_signature"],
+        timestamp=query["timestamp"],
+        nonce=query["nonce"],
+        echostr=query["echostr"],
+    )
+
+
+def receive(query: dict[str, str], body: bytes) -> CallbackResponse:
+    """接收一次回调.
+
+    Args:
+        query: POST 查询参数。
+        body: 原始请求体。
+
+    Returns:
+        应写回的 HTTP 响应信息。
+    """
+    return callback.dispatch(
+        body,
+        msg_signature=query["msg_signature"],
+        timestamp=query["timestamp"],
+        nonce=query["nonce"],
+    )
+
+
+async def receive_async(query: dict[str, str], body: bytes) -> CallbackResponse:
+    """异步接收一次回调.
+
+    Args:
+        query: POST 查询参数。
+        body: 原始请求体。
+
+    Returns:
+        应写回的 HTTP 响应信息。
+    """
+    return await callback.adispatch(
+        body,
+        msg_signature=query["msg_signature"],
+        timestamp=query["timestamp"],
+        nonce=query["nonce"],
+    )
+```
+
+将 `result.body`、`result.status_code` 和 `result.content_type` 交给框架构造响应。异步服务改用 `await callback.adispatch(...)`，可以注册 `async def` 处理函数。异步入口会在线程中执行同步处理函数和同步票据存储操作。
+
+如果已有自己的消息解析逻辑，可单独调用 `callback.decrypt(body, msg_signature=..., timestamp=..., nonce=...)` 取得验签并核对接收方后的明文字节。它不执行分发或更新票据。应用数据回调可用 `callback.encrypt(reply_xml)` 加密已组装好的被动回复。使用低层方法时，请自行核对事件的回复权限。
+
+### 选择接收身份
+
+| 回调来源 | 独立组件 | 已有客户端 |
+| --- | --- | --- |
+| 自建应用 | `Callback.for_corp(corp_id=..., ...)` | `Client.callback(...)` |
+| 代开发应用数据 | `Callback.for_corp(role="customized", corp_id=..., ...)` | `CustomizedClient.callback(...)` |
+| 第三方授权企业数据 | `Callback.for_corp(role="third-party", corp_id=..., ...)` | 绑定了 `auth_corp_id` 的 `ThirdPartyClient.callback(...)` |
+| 套件或模板指令 | `Callback.for_suite(suite_id=..., ...)` | `ThirdPartyClient.suite_callback(...)`，代开发模板传 `role="customized"` |
+| 硬件型号票据 | `Callback.for_model(model_id=..., ...)` | `HardwareClient.callback(...)` |
+
+使用服务端可信配置选择回调组件。第三方数据地址在验证和投递时可能对应不同的企业 ID，此时将服务商企业 ID 传给 `verify_id`，将授权企业 ID 传给 `corp_id`。不要直接信任请求中声明的租户或接收方。
+
+个人主体的第三方应用需显式传 `personal=True`，此时按协议校验空的 `ReceiveId`，不能同时指定 `verify_id`。仍须配置授权企业或套件 ID，SDK 会核对解密后的接收方。
+
+### 自动更新 Ticket
+
+将同一份存储交给回调和取证客户端。使用 `ticket_store` 时，省略原来的 `suite_ticket` 或 `model_ticket`。可以在收到首张票据前创建组件。
+
+```python
+import os
+
+from wecom_py import ThirdPartyClient
+from wecom_py.callback import MemoryTicketStore
+
+tickets = MemoryTicketStore()
+client = ThirdPartyClient(
+    suite_id=os.environ["SUITE_ID"],
+    suite_secret=os.environ["SUITE_SECRET"],
+    ticket_store=tickets,
+)
+commands = client.suite_callback(
+    token=os.environ["SUITE_CALLBACK_TOKEN"],
+    encoding_aes_key=os.environ["SUITE_CALLBACK_AES_KEY"],
+)
+```
+
+用 `commands.verify_url` 验证指令地址，用 `commands.dispatch` 或 `commands.adispatch` 处理推送。SDK 内置处理票据，无需注册处理函数。套件指令成功时返回明文 `success`。服务退出时关闭客户端。
+
+[型号票据推送](https://developer.work.weixin.qq.com/document/path/96053)要求在 1 秒内响应。固定成功状态码和正文尚未核实。SDK 在存储确认后默认返回 HTTP 200 和空正文，可通过 `model_ack` 指定正文字节。接入前请在设备型号的测试环境核对应答。
+
+`result.ticket_update` 为 `saved`、`duplicate` 或 `stale`，分别表示已写入、重复或早于已有记录。票据从签发时间起有效 30 分钟。收到新票据不会强制刷新已有访问令牌。需要取证且无有效票据时抛出 `TicketError`。
+
+内存存储只在当前进程中有效。多进程服务可实现 `TicketStore` 的 `get` 和 `put`，在同一事务内调用 `record.compare(current)` 并按结果写入。参见[SQLite 共享存储和工单去重示例](https://github.com/iDigimon/wecom-py/blob/main/examples/callback.py)。示例数据库保存票据明文，请限制文件访问权限。
+
+### 处理错误与重复推送
+
+- 从 `wecom_py.exceptions` 导入 `CallbackError`，可分别捕获 `CallbackConfigError`、`CallbackSignatureError`、`CallbackDecryptError`、`CallbackIdentityError`、`CallbackFormatError` 和 `TicketError`。向请求方返回统一的失败响应，避免泄露错误细节、消息正文或凭据。
+- 处理函数返回 `None` 或没有匹配函数时，SDK 按端点生成默认应答。业务异常直接向调用方传播。需要耗时处理时，可先可靠保存任务，再确认接收。
+- 普通事件每次投递都会分发。建议将企业、应用和消息 ID 与业务写入放入同一事务。缺少唯一消息 ID 的事件应结合业务状态判断是否重复。
 
 ## 自行封装尚未支持的接口
 
@@ -206,4 +362,8 @@ with Client(app_id=os.environ["CORPID"], secret_id=os.environ["APP_SECRET"]) as 
 | 企业微信拒绝请求 | 捕获 `WorkAPIError`，根据 `code` 和 `status_code` 检查授权和可见范围。令牌失效时，客户端会清除对应缓存，下一次调用再获取令牌。 |
 | 超时、网络或服务异常 | 捕获 `WorkNetworkError` 或 `WorkSystemError`，也可用 `WorkTransportError` 统一处理。 |
 
-默认超时为 10 秒，`max_retries=0`。开启重试仅对允许重试的读取请求生效。发送消息等写操作超时后，先确认执行结果，以免重复发送。请勿将密钥、令牌或含凭据的请求地址写入日志。
+默认超时为 10 秒，默认关闭重试（`max_retries=0`）。例如，创建客户端时传入 `max_retries=3`，允许重试的 GET、HEAD 请求最多发送 4 次。只有遇到可重试的网络异常或未携带业务错误的 HTTP 502、503、504 响应时，客户端才会重试。
+
+同步和异步请求都采用指数退避。首次重试前最多等待 0.5 秒，之后上限逐次翻倍，单次最多等待 8 秒。每次等待时长都在 0 到当次上限之间均匀随机选取。异步等待不会阻塞事件循环。
+
+发送消息等写操作超时后，先确认执行结果，以免重复发送。请勿将密钥、令牌或含凭据的请求地址写入日志。

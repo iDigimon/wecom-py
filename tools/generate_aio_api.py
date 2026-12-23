@@ -36,6 +36,16 @@ def render(source: Path) -> bytes:
             dispatch = False
             for call in (n for n in ast.walk(method) if isinstance(n, ast.Call)):
                 name = ast.unparse(call.func)
+                if name in ("client._suite_credentials", "client._model_credentials"):
+                    start = offsets[call.lineno - 1] + call.col_offset
+                    edits.append(
+                        (
+                            start,
+                            start + len(name),
+                            name.replace("client._", "await client._a").encode(),
+                        )
+                    )
+                    continue
                 if name in ("multipart_media", "payment_image"):
                     start = offsets[call.lineno - 1] + call.col_offset
                     edits.append(

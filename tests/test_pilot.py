@@ -225,9 +225,14 @@ def test_examples(monkeypatch, tmp_path):
     assert asyncio.run(sample["read_member_async"]()).user_id == "member"
 
     readme = Path(__file__).resolve().parents[1] / "README.md"
-    snippets = re.findall(
-        r"^```python\n(.*?)^```", readme.read_text(encoding="utf-8"), re.M | re.S
+    # The callback section uses a shared namespace in test_callback_examples.
+    examples = re.sub(
+        r"^## 接收企业微信回调\n.*?(?=^## )",
+        "",
+        readme.read_text(encoding="utf-8"),
+        flags=re.M | re.S,
     )
+    snippets = re.findall(r"^```python\n(.*?)^```", examples, re.M | re.S)
     assert len(snippets) == 4
     for index, source in enumerate(snippets):
         path = tmp_path / f"example_{index}.py"

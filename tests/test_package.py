@@ -67,6 +67,8 @@ from wecom_py import client
 assert "Client" in wecom_py.__all__
 assert Client is client.Client and Client.__name__ == "Client"
 assert wecom_py.__version__ == version("wecom-py")
+assert "wecom_py.callback.models" not in sys.modules
+assert "wecom_py.callback._crypto" not in sys.modules
 assert not any(m.startswith(("wecom_py.api.", "wecom_py.aio_api.")) for m in sys.modules)
 root = Path(wecom_py.__file__).parent
 assert (root / "py.typed").is_file()

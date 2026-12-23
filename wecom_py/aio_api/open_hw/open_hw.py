@@ -85,7 +85,7 @@ class OpenHwAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/openhw/get_model_token",
-            json=client._model_credentials(),
+            json=await client._amodel_credentials(),
             credential=None,
             result_processor=response_parser(ModelTokenResponse),
         )

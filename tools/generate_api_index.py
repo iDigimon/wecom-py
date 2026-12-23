@@ -105,6 +105,95 @@ def load(source: Path) -> list[dict]:
     return records
 
 
+def callback_index() -> list[str]:
+    """生成独立于出站 HTTP 路由的回调索引.
+
+    Returns:
+        接收分支、官方依据和被动回复类型的 Markdown 行。
+
+    Raises:
+        ValueError: 回调契约缺少样例或对应的回复类别。
+    """
+
+    def read_rows(name: str) -> dict[str, dict]:
+        """读取以回调标识为键的清单.
+
+        Args:
+            name: 清单名称。
+
+        Returns:
+            每个标识对应的唯一记录。
+        """
+        path = CONTRACTS.with_name(f"callback_{name}.jsonl")
+        result = {}
+        for line in path.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            key = row["id"]
+            if key in result:
+                raise ValueError(f"Duplicate callback {key}")
+            result[key] = row
+        return result
+
+    def links(record: dict) -> str:
+        """列出该分支的企业微信文档.
+
+        Args:
+            record: 回调或被动回复契约。
+
+        Returns:
+            以官方页面编号为文本的链接。
+        """
+        return "、".join(
+            f"[{n}](https://developer.work.weixin.qq.com/document/path/{n})"
+            for n in record["sources"]
+        )
+
+    inputs = read_rows("contracts")
+    outputs = read_rows("replies")
+    if inputs.keys() != read_rows("samples").keys() or {
+        r["reply"] for r in inputs.values()
+    } != {"none", *(r["reply"] for r in outputs.values())}:
+        raise ValueError("Check callback contracts, samples and replies")
+    roles = {**ROLES, "hardware": "型号"}
+    groups = {"message": "普通回复", "none": "—", "card": "卡片更新"}
+    lines = [
+        "",
+        "## 接收回调",
+        "",
+        "### callback",
+        "",
+        f"以下 {len(inputs)} 个接收分支按协议标识列出，包含同一事件的不同子类型和文档中出现的不同拼写。回调不计入出站接口数。",
+        "",
+        "从 `wecom_py.callback.models` 导入接收模型，使用 `callback.on(模型类)` 注册处理函数。应用消息按 `MsgType`、事件按 `Event`、套件指令按 `InfoType` 区分，末尾的子类型对应 `ChangeType`。未识别的应用事件使用 `UnknownEvent`。",
+        "",
+        "企业与套件回调采用 XML，硬件仅接收 JSON 型号票据。套件指令成功时返回 `success`，应用数据无回复时返回空正文。票据由 SDK 内置处理。型号票据的固定成功状态码和正文尚待核实，默认返回 HTTP 200 和空正文，可用 `model_ack` 指定正文。",
+        "",
+        "| 分支 | 接收模型 | 适用身份 | 允许的被动回复 | 官方文档 |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for key, row in inputs.items():
+        labels = "、".join(roles[r] for r in row["roles"])
+        lines.append(
+            f"| `{key}` | `{row['model']}` | {labels} | {groups[row['reply']]} | {links(row)} |"
+        )
+    lines.extend(
+        [
+            "",
+            "#### 被动回复",
+            "",
+            "从 `wecom_py.callback.replies` 导入回复类。整卡更新使用 `UpdateTemplateCardReply(template_card=卡片对象)`，按钮更新仅限按钮交互、投票选择和多项选择型卡片。",
+            "",
+            "| 消息类型或卡片子类型 | 回复或卡片模型 | 类别 | 官方文档 |",
+            "| --- | --- | --- | --- |",
+        ]
+    )
+    for key, row in outputs.items():
+        lines.append(
+            f"| `{key}` | `{row['model']}` | {groups[row['reply']]} | {links(row)} |"
+        )
+    return lines
+
+
 def render(records: list[dict]) -> str:
     """Group public methods by use case and import path.
 
@@ -129,6 +218,8 @@ def render(records: list[dict]) -> str:
         "# 企业微信接口索引",
         "",
         f"[安装与快速上手](README.md) · {len(groups)} 个模块 · {len(records)} 个接口",
+        "",
+        "[接收回调与被动回复](#callback)",
         "",
         "按业务选择模块，点击接口名称可查看企业微信官方文档。表中的方法路径省略了 `wecom_py.api.` 前缀。",
         "",
@@ -163,6 +254,7 @@ def render(records: list[dict]) -> str:
                     f"| [{label}]({row['source_url']}) | `{resource}` | {row['auth']} | {denied} | "
                     f"`{row['response']}` | `{row['method']} {row['path']}` |"
                 )
+    lines.extend(callback_index())
     return "\n".join(lines) + "\n"
 
 

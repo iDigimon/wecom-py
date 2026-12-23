@@ -139,12 +139,13 @@ def test_fixture_set():
 
 
 @pytest.mark.parametrize("row", ROUTES, ids=lambda r: r["id"])
-def test_contract(row, monkeypatch):
+def test_contract(row, monkeypatch, retry_waits):
     """Compare both clients to the wire contract, including failure cases.
 
     Args:
         row: Supported route with its expected HTTP policy.
         monkeypatch: Freeze signature inputs and nonce generation.
+        retry_waits: Record only the waits before permitted retries.
     """
     monkeypatch.setattr("wecom_py.client.time", lambda: 100)
     monkeypatch.setattr("wecom_py.client.secrets.token_hex", lambda size: "nonce")
@@ -263,6 +264,8 @@ def test_contract(row, monkeypatch):
 
     asyncio.run(exercise(False))
     asyncio.run(exercise(True))
+    sync_wait, async_wait = retry_waits
+    assert sync_wait.call_count == async_wait.await_count == int(row["retry"])
 
 
 @pytest.mark.parametrize(

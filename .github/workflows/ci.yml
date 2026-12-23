@@ -35,6 +35,7 @@ jobs:
           uv run --locked ruff format --check . .github/scripts
           uv run --locked python tools/generate_field_docs.py --check
           uv run --locked python tools/generate_aio_api.py --check
+          uv run --locked python tools/generate_callback_models.py --check
           uv run --locked python tools/generate_api_index.py --check
       - name: Check typed requests and usage examples
         if: matrix.python-version == '3.11'
@@ -55,4 +56,4 @@ jobs:
           python -m venv smoke
           smoke/bin/python -I -m pip install rebuilt/*.whl pytest
           smoke/bin/python -I -m pip check
-          smoke/bin/python -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_pilot.py" "$GITHUB_WORKSPACE/tests/test_package.py"
+          smoke/bin/python -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_pilot.py" "$GITHUB_WORKSPACE/tests/test_package.py" "$GITHUB_WORKSPACE/tests/test_callbacks.py"

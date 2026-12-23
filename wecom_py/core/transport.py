@@ -1,8 +1,11 @@
 """Manage HTTPX pools, replay policy and transport errors."""
 
 import asyncio
-from collections.abc import AsyncIterable, Iterable
+from asyncio import sleep as async_sleep
+from collections.abc import AsyncIterable, Iterable, Iterator
 from inspect import iscoroutinefunction
+from random import uniform
+from time import sleep
 from typing import Optional
 
 import httpx
@@ -11,6 +14,20 @@ from ..exceptions import WorkNetworkError, WorkSystemError
 from .session import MemoryTokenStore, TokenStore
 
 GATEWAYS = {502, 503, 504}
+_INITIAL_RETRY_DELAY = 0.5
+_MAX_RETRY_DELAY = 8.0
+
+
+def _retry_delays() -> Iterator[float]:
+    """为单次请求生成带全抖动的指数退避时间.
+
+    Yields:
+        每次重试前的等待秒数，在零与当前上限之间均匀采样。
+    """
+    limit = _INITIAL_RETRY_DELAY
+    while True:
+        yield uniform(0.0, limit)
+        limit = min(limit * 2, _MAX_RETRY_DELAY)
 
 
 def _transport_error(exc):
@@ -239,6 +256,7 @@ class ClientSession:
             最终的 HTTP 响应。
         """
         retries = self._retries(method, url, allow_retry)
+        delays = _retry_delays()
         for attempt in range(retries + 1):
             try:
                 response = self._client.request(
@@ -252,6 +270,7 @@ class ClientSession:
                 error = self._gateway_error(response)
             if attempt == retries or not error.retryable:
                 raise error
+            sleep(next(delays))
 
     async def _asend(self, method, url, *, allow_retry, **options):
         """按重试策略执行异步 HTTP 请求.
@@ -266,6 +285,7 @@ class ClientSession:
             最终的 HTTP 响应。
         """
         retries = self._retries(method, url, allow_retry)
+        delays = _retry_delays()
         send = self._async_client.request
         native = iscoroutinefunction(send)
         content = options.get("content")
@@ -293,6 +313,7 @@ class ClientSession:
                 error = self._gateway_error(response)
             if attempt == retries or not error.retryable:
                 raise error
+            await async_sleep(next(delays))
 
     @staticmethod
     def _gateway_error(response):

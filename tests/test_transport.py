@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from unittest import mock
 
 import httpx
 import pytest
@@ -58,8 +59,101 @@ def test_downloads(value):
     assert trusted_download_url("https://wework.qpic.cn/a", (), ("qpic.cn",))
 
 
-def test_error_order():
-    """Check transport status, WeCom status and processor ordering."""
+@pytest.mark.parametrize("asynchronous", [False, True])
+def test_retry_backoff(asynchronous, monkeypatch, retry_waits):
+    """Sample every retry independently, including after reaching the cap.
+
+    Args:
+        asynchronous: Use the native async transport when true.
+        monkeypatch: Make jitter deterministic.
+        retry_waits: Capture the actual delays passed to each sleep function.
+    """
+    samples = [0.25, 1.0, 0.0, 3.5, 8.0, 1.25]
+    jitter = mock.Mock(side_effect=samples)
+    monkeypatch.setattr("wecom_py.core.transport.uniform", jitter)
+    reply = mock.Mock(
+        side_effect=[
+            httpx.ReadTimeout("timeout"),
+            httpx.Response(502),
+            httpx.Response(503),
+            httpx.Response(504),
+            httpx.ConnectError("offline"),
+            httpx.Response(503),
+            httpx.Response(200, json={"ok": True}),
+        ]
+    )
+    transport = httpx.MockTransport(reply)
+
+    async def fetch():
+        """Retry a read on the native async connection.
+
+        Returns:
+            Final successful response body.
+        """
+        async with httpx.AsyncClient(transport=transport) as http:
+            async with Client(async_http_client=http, max_retries=6) as app:
+                return await app.arequest("GET", "/example")
+
+    sync_wait, async_wait = retry_waits
+    if asynchronous:
+        assert asyncio.run(fetch()) == {"ok": True}
+        sync_wait.assert_not_called()
+        waits = async_wait.await_args_list
+    else:
+        with httpx.Client(transport=transport) as http:
+            with Client(http_client=http, max_retries=6) as app:
+                assert app.request("GET", "/example") == {"ok": True}
+        async_wait.assert_not_called()
+        waits = sync_wait.call_args_list
+    limits = [0.5, 1, 2, 4, 8, 8]
+    assert jitter.call_args_list == [mock.call(0, limit) for limit in limits]
+    assert waits == [mock.call(delay) for delay in samples]
+    assert reply.call_count == 7
+
+
+def test_retry_disabled(retry_waits):
+    """Skip waits and replays by default and on explicit opt-out.
+
+    Args:
+        retry_waits: Detect any unexpected delay.
+    """
+    reply = mock.Mock(side_effect=httpx.ReadTimeout("timeout"))
+    with httpx.Client(transport=httpx.MockTransport(reply)) as http:
+        for options, allowed in [({}, True), ({"max_retries": 3}, False)]:
+            with Client(http_client=http, **options) as app:
+                with pytest.raises(WorkNetworkError):
+                    app.request("GET", "/example", allow_retry=allowed)
+                with pytest.raises(WorkNetworkError):
+                    asyncio.run(app.arequest("GET", "/example", allow_retry=allowed))
+    assert reply.call_count == 4
+    for wait in retry_waits:
+        wait.assert_not_called()
+
+
+def test_cancel_during_backoff(retry_waits):
+    """Propagate cancellation before reusing an injected synchronous pool.
+
+    Args:
+        retry_waits: Cancel the task at its first async delay.
+    """
+    sync_wait, async_wait = retry_waits
+    async_wait.side_effect = asyncio.CancelledError
+    reply = mock.Mock(return_value=httpx.Response(503))
+    with httpx.Client(transport=httpx.MockTransport(reply)) as http:
+        with Client(http_client=http, max_retries=2) as app:
+            with pytest.raises(asyncio.CancelledError):
+                asyncio.run(app.arequest("GET", "/example"))
+    sync_wait.assert_not_called()
+    async_wait.assert_awaited_once()
+    reply.assert_called_once()
+
+
+def test_error_order(retry_waits):
+    """Check transport status, WeCom status and processor ordering.
+
+    Args:
+        retry_waits: Record waits for gateway failures without business errors.
+    """
     replies = iter(
         [
             httpx.Response(403, json={"errcode": "48002", "errmsg": "denied"}),
@@ -82,8 +176,10 @@ def test_error_order():
                 with pytest.raises(error):
                     app.request("GET", "/example", result_processor=results.append)
             assert not results
+            retry_waits[0].assert_not_called()
             app.request("GET", "/example", result_processor=results.append)
             assert results == [{"errcode": "0", "nested": {"errcode": 123}}]
+            retry_waits[0].assert_called_once()
 
 
 def test_processor_error():

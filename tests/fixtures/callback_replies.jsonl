@@ -1,0 +1,11 @@
+{"id":"text","model":"TextReply","reply":"message","sources":[90241,90377,96469],"checked_on":"2026-12-23"}
+{"id":"image","model":"ImageReply","reply":"message","sources":[90241,90377,96469],"checked_on":"2026-12-23"}
+{"id":"voice","model":"VoiceReply","reply":"message","sources":[90241,90377,96469],"checked_on":"2026-12-23"}
+{"id":"video","model":"VideoReply","reply":"message","sources":[90241,90377,96469],"checked_on":"2026-12-23"}
+{"id":"news","model":"NewsReply","reply":"message","sources":[90241,90377,96469],"checked_on":"2026-12-23"}
+{"id":"update_button","model":"UpdateButtonReply","reply":"card","sources":[90241,90377,96469],"checked_on":"2026-12-23"}
+{"id":"update_template_card.text_notice","model":"TextNoticeCard","reply":"card","sources":[90241,90377,96469],"checked_on":"2026-12-23"}
+{"id":"update_template_card.news_notice","model":"NewsNoticeCard","reply":"card","sources":[90241,90377,96469],"checked_on":"2026-12-23"}
+{"id":"update_template_card.button_interaction","model":"ButtonCard","reply":"card","sources":[90241,90377,96469],"checked_on":"2026-12-23"}
+{"id":"update_template_card.vote_interaction","model":"VoteCard","reply":"card","sources":[90241,90377,96469],"checked_on":"2026-12-23"}
+{"id":"update_template_card.multiple_interaction","model":"MultipleCard","reply":"card","sources":[90241,90377,96469],"checked_on":"2026-12-23"}

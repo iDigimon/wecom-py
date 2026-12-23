@@ -5,14 +5,18 @@ import hashlib
 import hmac
 import secrets
 from time import time
-from typing import Callable, Optional, Union
+from typing import Callable, Literal, Optional, Union
 
 import httpx
 
+from . import callback as _callback
 from ._session import WorkSession
+from .callback.tickets import read_ticket
 from .core import TokenStore
 from .core.models import BinaryFlag
 from .core.request import validate_request
+from .core.transport import run_sync
+from .exceptions import CallbackConfigError
 from .models.credentials import (
     BotTokenRequest,
     CorpAuthorizationRequest,
@@ -82,6 +86,34 @@ class Client(WorkSession):
             async_http_client=async_http_client,
             token_store=token_store,
             max_retries=max_retries,
+        )
+
+    def callback(
+        self, *, token: str, encoding_aes_key: str, verify_id: Optional[str] = None
+    ) -> "_callback.Callback":
+        """为自建或代开发应用创建独立的回调组件.
+
+        Args:
+            token: 接收消息页面配置的 Token。
+            encoding_aes_key: 接收消息页面配置的加密密钥。
+            verify_id: 验证 URL 所需的企业标识，默认同企业 ID。
+
+        Returns:
+            绑定当前企业的数据回调组件。
+
+        Raises:
+            CallbackConfigError: 未绑定企业、身份不受支持或配置无效。
+        """
+        if isinstance(self, _DownstreamClient) or not self.app_id:
+            raise CallbackConfigError(
+                "An explicit enterprise callback identity is required"
+            )
+        return _callback.Callback.for_corp(
+            corp_id=self.app_id,
+            token=token,
+            encoding_aes_key=encoding_aes_key,
+            role="customized" if self.role == "customized" else "self-built",
+            verify_id=verify_id,
         )
 
     def _fetch_corp_token(self, *, asynchronous=False):
@@ -278,7 +310,8 @@ class ThirdPartyClient(WorkSession):
         role: 应用或服务商身份。
         suite_id: 第三方应用的套件标识。
         suite_secret: 套件密钥。
-        suite_ticket: 最新套件票据或读取该票据的无参函数。
+        suite_ticket: 套件票据或读取函数，与 ticket_store 二选一。
+        ticket_store: 接收套件推送并为取证提供最新票据的共享后端。
     """
 
     role = "third-party"
@@ -289,7 +322,8 @@ class ThirdPartyClient(WorkSession):
         *,
         suite_id: str,
         suite_secret: str,
-        suite_ticket: Ticket,
+        suite_ticket: Optional[Ticket] = None,
+        ticket_store: Optional[_callback.TicketStore] = None,
         auth_corp_id: Optional[str] = None,
         permanent_code: Optional[str] = None,
         **options,
@@ -299,28 +333,124 @@ class ThirdPartyClient(WorkSession):
         Args:
             suite_id: 第三方应用的套件标识。
             suite_secret: 套件密钥。
-            suite_ticket: 最新套件票据或读取该票据的无参函数。
+            suite_ticket: 套件票据或读取函数，与 ticket_store 二选一。
+            ticket_store: 接收套件推送并为取证提供最新票据的共享后端。
             auth_corp_id: 授权企业标识。
             permanent_code: 企业的永久授权码。
             **options: 连接池、超时、重试和凭据存储等客户端选项。
+
+        Raises:
+            CallbackConfigError: suite_ticket 和 ticket_store 同时提供或均未提供。
         """
         self.suite_id = suite_id
         self.suite_secret = suite_secret
+        if (suite_ticket is None) == (ticket_store is None):
+            raise CallbackConfigError("Provide either suite_ticket or ticket_store")
         self.suite_ticket = suite_ticket
+        self.ticket_store = ticket_store
         self.auth_corp_id = auth_corp_id
         self.permanent_code = permanent_code
         super().__init__(**options)
+
+    def callback(
+        self,
+        *,
+        token: str,
+        encoding_aes_key: str,
+        verify_id: Optional[str] = None,
+        personal: bool = False,
+    ) -> "_callback.Callback":
+        """为已绑定的授权企业创建数据回调组件.
+
+        Args:
+            token: 应用回调 Token。
+            encoding_aes_key: 应用回调密钥。
+            verify_id: 验证地址时使用的服务商企业 ID，默认同授权企业 ID。
+            personal: 个人主体的第三方应用设为 True，不与 verify_id 共用。
+
+        Returns:
+            按授权企业 ID 验证推送的组件。
+
+        Raises:
+            CallbackConfigError: 缺少授权企业 ID 或回调配置错误。
+        """
+        if not self.auth_corp_id:
+            raise CallbackConfigError("Data callbacks require auth_corp_id")
+        return _callback.Callback.for_corp(
+            corp_id=self.auth_corp_id,
+            token=token,
+            encoding_aes_key=encoding_aes_key,
+            role="third-party",
+            verify_id=verify_id,
+            personal=personal,
+        )
+
+    def suite_callback(
+        self,
+        *,
+        token: str,
+        encoding_aes_key: str,
+        role: Literal["third-party", "customized"] = "third-party",
+        verify_id: Optional[str] = None,
+        personal: bool = False,
+    ) -> "_callback.Callback":
+        """创建套件指令回调并复用票据存储.
+
+        Args:
+            token: 套件或模板回调 Token。
+            encoding_aes_key: 回调密钥。
+            role: 代开发模板传 customized，默认第三方。
+            verify_id: 验证地址时的接收方标识。
+            personal: 个人主体的第三方应用设为 True，不与 verify_id 共用。
+
+        Returns:
+            套件或模板指令回调组件。自动写入票据时需配置 ticket_store。
+
+        Raises:
+            CallbackConfigError: 回调身份或密钥配置无效。
+        """
+        return _callback.Callback.for_suite(
+            suite_id=self.suite_id,
+            token=token,
+            encoding_aes_key=encoding_aes_key,
+            role=role,
+            verify_id=verify_id,
+            personal=personal,
+            ticket_store=self.ticket_store,
+        )
+
+    async def _asuite_credentials(self):
+        """在线程中读取套件票据，避免阻塞事件循环.
+
+        Returns:
+            获取套件令牌的请求参数。
+
+        Raises:
+            TicketError: 票据存储不可用或没有有效的套件票据。
+        """
+        return await run_sync(self._suite_credentials)
 
     def _suite_credentials(self):
         """按协议组装套件取证参数.
 
         Returns:
             含最新票据的套件身份参数。
+
+        Raises:
+            TicketError: 票据存储不可用或没有有效的套件票据。
         """
+        suite_id = self._require_credential("suite_id")
+        suite_secret = self._require_credential("suite_secret")
+        if self.suite_ticket is not None:
+            ticket = _current_ticket(self.suite_ticket)
+        elif self.ticket_store is not None:
+            ticket = read_ticket(self.ticket_store, "suite_ticket", suite_id)
+        else:
+            raise CallbackConfigError("Missing ticket source")
         return SuiteTokenRequest(
-            suite_id=self._require_credential("suite_id"),
-            suite_secret=self._require_credential("suite_secret"),
-            suite_ticket=_current_ticket(self.suite_ticket),
+            suite_id=suite_id,
+            suite_secret=suite_secret,
+            suite_ticket=ticket,
         ).to_payload()
 
     def _corp_authorization(self):
@@ -632,7 +762,8 @@ class HardwareClient(WorkSession):
         device_sn: 目标设备序列号。
         model_id: 硬件型号标识。
         model_secret: 型号密钥。
-        model_ticket: 型号票据或获取最新票据的无参函数。
+        model_ticket: 型号票据或读取函数，与 ticket_store 二选一。
+        ticket_store: 接收型号推送并为取证提供最新票据的共享后端。
         role: 应用或服务商身份。
     """
 
@@ -644,7 +775,8 @@ class HardwareClient(WorkSession):
         *,
         model_id: str,
         model_secret: str,
-        model_ticket: Ticket,
+        model_ticket: Optional[Ticket] = None,
+        ticket_store: Optional[_callback.TicketStore] = None,
         device_sn: Optional[str] = None,
         device_secret: Optional[str] = None,
         **options,
@@ -654,28 +786,81 @@ class HardwareClient(WorkSession):
         Args:
             model_id: 硬件型号标识。
             model_secret: 型号密钥。
-            model_ticket: 型号票据或获取最新票据的无参函数。
+            model_ticket: 型号票据或读取函数，与 ticket_store 二选一。
+            ticket_store: 接收型号推送并为取证提供最新票据的共享后端。
             device_sn: 目标设备序列号。
             device_secret: 目标设备密钥。
             **options: 连接池、超时、重试和凭据存储等客户端选项。
+
+        Raises:
+            CallbackConfigError: model_ticket 和 ticket_store 同时提供或均未提供。
         """
         self.model_id = model_id
         self.model_secret = model_secret
+        if (model_ticket is None) == (ticket_store is None):
+            raise CallbackConfigError("Provide either model_ticket or ticket_store")
         self.model_ticket = model_ticket
+        self.ticket_store = ticket_store
         self.device_sn = device_sn
         self.device_secret = device_secret
         super().__init__(**options)
+
+    def callback(
+        self, *, token: str, encoding_aes_key: str, model_ack: bytes = b""
+    ) -> "_callback.Callback":
+        """创建型号票据回调并复用票据存储.
+
+        Args:
+            token: 型号回调 Token。
+            encoding_aes_key: 型号回调加密密钥。
+            model_ack: 写入成功时的 HTTP 响应正文。
+
+        Returns:
+            型号回调组件。自动写入票据时需配置 ticket_store。
+
+        Raises:
+            CallbackConfigError: 回调身份或密钥配置无效。
+        """
+        return _callback.Callback.for_model(
+            model_id=self.model_id,
+            token=token,
+            encoding_aes_key=encoding_aes_key,
+            model_ack=model_ack,
+            ticket_store=self.ticket_store,
+        )
+
+    async def _amodel_credentials(self):
+        """在线程中读取型号票据，避免阻塞事件循环.
+
+        Returns:
+            获取型号令牌的请求参数。
+
+        Raises:
+            TicketError: 票据存储不可用或没有有效的型号票据。
+        """
+        return await run_sync(self._model_credentials)
 
     def _model_credentials(self):
         """组装智能硬件型号凭据.
 
         Returns:
             含型号标识、密钥和最新票据的协议参数。
+
+        Raises:
+            TicketError: 票据存储不可用或没有有效的型号票据。
         """
+        model_id = self._require_credential("model_id")
+        model_secret = self._require_credential("model_secret")
+        if self.model_ticket is not None:
+            ticket = _current_ticket(self.model_ticket)
+        elif self.ticket_store is not None:
+            ticket = read_ticket(self.ticket_store, "model_ticket", model_id)
+        else:
+            raise CallbackConfigError("Missing ticket source")
         return ModelTokenRequest(
-            model_id=self._require_credential("model_id"),
-            model_secret=self._require_credential("model_secret"),
-            model_ticket=_current_ticket(self.model_ticket),
+            model_id=model_id,
+            model_secret=model_secret,
+            model_ticket=ticket,
         ).to_payload()
 
     def _device_credentials(self):
