@@ -1,5 +1,8 @@
 # wecom-py
 
+[![PyPI version](https://badge.fury.io/py/wecom-py.svg)](https://badge.fury.io/py/wecom-py)
+[![Download count](https://img.shields.io/pypi/dm/wecom-py)](https://img.shields.io/pypi/dm/wecom-py)
+
 用 Python 调用企业微信服务端接口，支持同步和异步调用。需要 Python 3.9 或更高版本。
 
 [完整接口索引](https://github.com/iDigimon/wecom-py/blob/main/API.md) ·
