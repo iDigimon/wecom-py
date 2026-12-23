@@ -1,0 +1,377 @@
+"""企业微信 ai_bot.topic 数据模型."""
+
+from typing import Annotated, Optional
+
+from pydantic import Field
+from typing_extensions import Required, TypedDict
+
+from ...core.models import JSONObject, JSONValue
+from ...core.models import StatusResponse as StatusResponse
+
+
+class EditBody(TypedDict, total=False):
+    """编辑帖子/评论的 JSON 业务字段.
+
+    Attributes:
+        topic_id: 频道ID，长度不超过 128 字节，必填。
+        post_id: 帖子ID，必填。
+        reply_id: 回复/评论ID。
+        content: markdown格式内容，可内嵌文件/@人。长度不超过 20480 字节，必填。
+        inline_file_list: content内嵌文件列表，不超过8个。
+        inline_mention_list: content内嵌@人列表，不超过8个。
+        image_list: 图片列表，不超过8个。
+    """
+
+    topic_id: Required[str]
+    post_id: Required[str]
+    reply_id: str
+    content: Required[str]
+    inline_file_list: list[JSONObject]
+    inline_mention_list: list[JSONObject]
+    image_list: list[JSONObject]
+
+
+class GetChatRecordBody(TypedDict, total=False):
+    """获取聊天记录内容的 JSON 业务字段.
+
+    Attributes:
+        chat_record_id: 聊天记录ID，取自帖子详情中的 `inline_chat_record_list[].chat_record_id`，长度不超过 256 字节，必填。
+        topic_id: 聊天记录所在的频道ID，长度不超过 128 字节，必填。
+        post_id: 聊天记录所在的帖子ID，长度不超过 128 字节，必填。
+    """
+
+    chat_record_id: Required[str]
+    topic_id: Required[str]
+    post_id: Required[str]
+
+
+class GetChatRecordResponse(StatusResponse):
+    """获取聊天记录内容的返回字段.
+
+    Attributes:
+        status: 内容状态：0-完整内容。
+        msg_type: 消息类型，须与消息内容字段相匹配，协议字段 msgtype。
+        merged_msg: 聊天记录内容。
+    """
+
+    status: Optional[int] = Field(None, description="内容状态：0-完整内容")
+    msg_type: Optional[str] = Field(
+        None, alias="msgtype", description="固定为 `merged_msg"
+    )
+    merged_msg: Optional[JSONObject] = Field(None, description="聊天记录内容")
+
+
+class GetPostListBody(TypedDict, total=False):
+    """获取指定的帖子列表和内容的 JSON 业务字段.
+
+    Attributes:
+        topic_id: 频道ID，长度不超过 128 字节，必填。
+        post_id_list: 指定获取的帖子ID列表，不超过 50 个，单个ID长度不超过 128 字节。
+        begin_time: 查询起始时间，单位为秒。
+        cursor: 分页游标。
+        end_time: 查询截止时间，单位为秒。
+        limit: 每页记录数。
+        sort_type: 查询结果的排序方式。
+        type: 话题内容筛选类型。
+    """
+
+    topic_id: Required[str]
+    post_id_list: list[str]
+    begin_time: int
+    cursor: str
+    end_time: int
+    limit: Annotated[int, Field(le=50)]
+    sort_type: int
+    type: int
+
+
+class GetPostListResponse(StatusResponse):
+    """获取指定的帖子列表和内容的返回字段.
+
+    Attributes:
+        post_list: 帖子详情列表。
+        has_more: 是否有更多数据。
+        next_cursor: 下一页的游标。
+    """
+
+    post_list: JSONValue = Field(None, description="帖子详情列表")
+    has_more: Optional[bool] = Field(None, description="是否有更多数据")
+    next_cursor: Optional[str] = Field(None, description="下一页的游标")
+
+
+class GetReplyListBody(TypedDict, total=False):
+    """获取指定的评论列表和内容的 JSON 业务字段.
+
+    Attributes:
+        topic_id: 频道ID，长度不超过 128 字节，必填。
+        post_id: 帖子ID，长度不超过 128 字节，必填。
+        reply_id_list: 指定获取的评论ID列表，不超过 50 个，单个ID长度不超过 128 字节。
+        begin_time: 查询起始时间，单位为秒。
+        cursor: 分页游标。
+        end_time: 查询截止时间，单位为秒。
+        limit: 每页记录数。
+        sort_type: 查询结果的排序方式。
+        type: 话题内容筛选类型。
+    """
+
+    topic_id: Required[str]
+    post_id: Required[str]
+    reply_id_list: list[str]
+    begin_time: int
+    cursor: str
+    end_time: int
+    limit: Annotated[int, Field(le=50)]
+    sort_type: int
+    type: int
+
+
+class GetReplyListResponse(StatusResponse):
+    """获取指定的评论列表和内容的返回字段.
+
+    Attributes:
+        reply_list: 评论/回复详情列表。
+        has_more: 是否有更多数据。
+        next_cursor: 下一页的游标。
+    """
+
+    reply_list: JSONValue = Field(None, description="评论/回复详情列表")
+    has_more: Optional[bool] = Field(None, description="是否有更多数据")
+    next_cursor: Optional[str] = Field(None, description="下一页的游标")
+
+
+class GetSearchResultBody(TypedDict, total=False):
+    """获取搜索结果详情的 JSON 业务字段.
+
+    Attributes:
+        job_id: 搜索任务 ID，获取搜索结果详情时需传入，协议字段 jobid，必填。
+        topic_id: 要拉取详情的频道 ID，长度不超过 128 字节（从「搜索频道列表」返回的 `topic_list` 中获取），必填。
+        cursor: 分页游标，首页为空，长度不超过 256 字节。
+        limit: 分页大小，默认 20，最大 50。
+    """
+
+    job_id: Required[Annotated[str, Field(alias="jobid")]]
+    topic_id: Required[str]
+    cursor: str
+    limit: int
+
+
+class GetSearchResultResponse(StatusResponse):
+    """获取搜索结果详情的返回字段.
+
+    Attributes:
+        result_list: 命中的帖子列表。
+        has_more: 是否有更多帖子。
+        next_cursor: 下一页的游标。
+    """
+
+    result_list: Optional[list[JSONObject]] = Field(None, description="命中的帖子列表")
+    has_more: Optional[bool] = Field(None, description="是否有更多帖子")
+    next_cursor: Optional[str] = Field(None, description="下一页的游标")
+
+
+class GetTopicListBody(TypedDict, total=False):
+    """获取频道列表的 JSON 业务字段.
+
+    Attributes:
+        type: 获取类型：0-指定`topic_id_list`获取（默认）；1-分页获取机器人已加入的所有频道。
+        topic_id_list: 指定获取的频道ID列表，不超过100个，单个 ID 长度不超过 128 字节，`type`为 0 时有效。需为机器人已加入的频道，未加入的频道ID将被跳过。
+        member_list: 成员列表。
+        cursor: 分页游标，首页为空，长度不超过 256 字节，`type`为 1 时有效。
+        limit: 分页大小，默认20，最大100，`type`为 1 时有效。
+    """
+
+    type: int
+    topic_id_list: list[str]
+    member_list: list[JSONObject]
+    cursor: str
+    limit: int
+
+
+class GetTopicListResponse(StatusResponse):
+    """获取频道列表的返回字段.
+
+    Attributes:
+        topic_list: 频道详情列表。
+        has_more: 是否有更多数据，`type`为 1 时有效。
+        next_cursor: 下一页的游标，`type`为 1 时有效。
+    """
+
+    topic_list: JSONValue = Field(None, description="频道详情列表")
+    has_more: Optional[bool] = Field(
+        None, description="是否有更多数据，`type`为 1 时有效"
+    )
+    next_cursor: Optional[str] = Field(
+        None, description="下一页的游标，`type`为 1 时有效"
+    )
+
+
+class GetTopicMemberListBody(TypedDict, total=False):
+    """获取频道成员列表的 JSON 业务字段.
+
+    Attributes:
+        topic_id: 频道 ID，长度不超过 128 字节，必填。
+        cursor: 分页游标，首页为空，长度不超过 256 字节，`type`为 1 时有效。
+        limit: 分页大小，默认20，最大100，`type`为 1 时有效。
+    """
+
+    topic_id: Required[str]
+    cursor: str
+    limit: int
+
+
+class GetTopicMemberListResponse(StatusResponse):
+    """获取频道成员列表的返回字段.
+
+    Attributes:
+        member_list: 成员列表。
+        has_more: 是否有更多数据。
+        next_cursor: 下一页的游标。
+    """
+
+    member_list: JSONValue = Field(None, description="成员列表")
+    has_more: Optional[bool] = Field(None, description="是否有更多数据")
+    next_cursor: Optional[str] = Field(None, description="下一页的游标")
+
+
+class PostEmojiBody(TypedDict, total=False):
+    """贴表情/取消贴表情的 JSON 业务字段.
+
+    Attributes:
+        topic_id: 频道ID，长度不超过 128 字节，必填。
+        post_id: 帖子ID，长度不超过 128 字节，必填。
+        reply_id: 回复/评论ID。
+        emoji_type: 表情类型，必填。
+        action: 操作类型：0-取消贴表情 1-贴表情，必填。
+    """
+
+    topic_id: Required[str]
+    post_id: Required[str]
+    reply_id: str
+    emoji_type: Required[int]
+    action: Required[int]
+
+
+class RecallBody(TypedDict, total=False):
+    """撤回帖子/评论的 JSON 业务字段.
+
+    Attributes:
+        topic_id: 频道ID，长度不超过 128 字节，必填。
+        post_id: 帖子ID，必填。
+        reply_id: 回复/评论ID。
+    """
+
+    topic_id: Required[str]
+    post_id: Required[str]
+    reply_id: str
+
+
+class SearchBody(TypedDict, total=False):
+    """搜索频道列表的 JSON 业务字段.
+
+    Attributes:
+        keyword_list: 正文关键词，多个之间取「且」关系。最多不超过 8 个关键字，单个关键字长度不超过 32 字节，必填。
+        topic_id_list: 限定搜索范围的频道 ID 列表，多个之间「或」关系，最多不超过 8 个，单个 ID 长度不超过 128 字节。不传则搜索机器人已加入的全部频道。
+        topic_keyword_list: 频道名关键词，多个之间「且」关系，最多不超过 8 个关键字，单个关键字长度不超过 32 字节。用于按频道名称过滤搜索范围。
+        creator_list: 限定发帖人，多个之间「或」关系，精确匹配，最多不超过 8 个。不传则不限定。
+        member_list: 用于筛选的成员列表。
+        begin_time: 起始时间（秒级时间戳）。
+        end_time: 结束时间（秒级时间戳）。
+        permission: 按频道公开状态筛选：0-仅公开频道，1-仅私有频道。不传则不限定。
+        public_range: 按频道在「发现频道」中的公开范围筛选，传入时仅搜索公开频道。不可与 `permission` 为 1 同时传。
+        cursor: 分页游标，首页为空，长度不超过 256 字节。
+        limit: 分页大小，默认 20，最大 50。
+    """
+
+    keyword_list: Required[list[str]]
+    topic_id_list: list[str]
+    topic_keyword_list: list[str]
+    creator_list: list[JSONObject]
+    member_list: list[JSONObject]
+    begin_time: int
+    end_time: int
+    permission: int
+    public_range: JSONObject
+    cursor: str
+    limit: int
+
+
+class SearchResponse(StatusResponse):
+    """搜索频道列表的返回字段.
+
+    Attributes:
+        job_id: 搜索任务 ID，获取搜索结果详情时需传入，协议字段 jobid。
+        topic_list: 命中的频道列表。
+        has_more: 是否有更多频道。
+        next_cursor: 下一页的游标。
+    """
+
+    job_id: Optional[str] = Field(
+        None, alias="jobid", description="搜索任务 ID，获取搜索结果详情时需传入"
+    )
+    topic_list: Optional[list[JSONObject]] = Field(None, description="命中的频道列表")
+    has_more: Optional[bool] = Field(None, description="是否有更多频道")
+    next_cursor: Optional[str] = Field(None, description="下一页的游标")
+
+
+class SendPostBody(TypedDict, total=False):
+    """发送帖子的 JSON 业务字段.
+
+    Attributes:
+        topic_id: 频道ID，长度不超过 128 字节，必填。
+        content: markdown格式内容，可内嵌文件/@人。长度不超过 20480 字节，必填。
+        inline_file_list: content内嵌文件列表，不超过8个。
+        inline_mention_list: content内嵌@人列表，不超过8个。
+        image_list: 图片列表，不超过8个。
+        feedback: 反馈配置。
+    """
+
+    topic_id: Required[str]
+    content: Required[str]
+    inline_file_list: list[JSONObject]
+    inline_mention_list: list[JSONObject]
+    image_list: list[JSONObject]
+    feedback: JSONObject
+
+
+class SendPostResponse(StatusResponse):
+    """发送帖子的返回字段.
+
+    Attributes:
+        post_id: 帖子ID。
+    """
+
+    post_id: Optional[str] = Field(None, description="帖子ID")
+
+
+class SendReplyBody(TypedDict, total=False):
+    """发送评论的 JSON 业务字段.
+
+    Attributes:
+        topic_id: 频道ID，长度不超过 128 字节，必填。
+        post_id: 帖子ID，长度不超过 128 字节，必填。
+        parent_reply_id: 回复某条评论ID，长度不超过 128 字节。空表示评论，非空则表示回复某条评论/回复。
+        content: markdown格式内容，可内嵌文件/@人。长度不超过 20480 字节，必填。
+        inline_file_list: content内嵌文件列表，不超过8个。
+        inline_mention_list: content内嵌@人列表，不超过8个。
+        image_list: 图片列表，不超过8个。
+        feedback: 反馈配置。
+    """
+
+    topic_id: Required[str]
+    post_id: Required[str]
+    parent_reply_id: str
+    content: Required[str]
+    inline_file_list: list[JSONObject]
+    inline_mention_list: list[JSONObject]
+    image_list: list[JSONObject]
+    feedback: JSONObject
+
+
+class SendReplyResponse(StatusResponse):
+    """发送评论的返回字段.
+
+    Attributes:
+        reply_id: 回复/评论ID。
+    """
+
+    reply_id: Optional[str] = Field(None, description="回复/评论ID")

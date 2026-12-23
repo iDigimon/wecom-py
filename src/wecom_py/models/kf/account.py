@@ -1,0 +1,79 @@
+"""企业微信 kf.account 数据模型."""
+
+from typing import Annotated, Optional
+
+from pydantic import Field
+from typing_extensions import Required, TypedDict
+
+from ...core.models import JSONObject
+from ...core.models import StatusResponse as StatusResponse
+
+
+class AddBody(TypedDict, total=False):
+    """添加客服账号的 JSON 业务字段.
+
+    Attributes:
+        name: 客服名称不多于16个字符，必填。
+        media_id: 客服头像临时素材。可以调用接口获取。不多于128个字节，必填。
+    """
+
+    name: Required[str]
+    media_id: Required[str]
+
+
+class AddResponse(StatusResponse):
+    """添加客服账号的返回字段.
+
+    Attributes:
+        open_kf_id: 新创建的客服账号ID，协议字段 open_kfid。
+    """
+
+    open_kf_id: Optional[str] = Field(
+        None, alias="open_kfid", description="新创建的客服账号ID"
+    )
+
+
+class DelBody(TypedDict, total=False):
+    """删除客服账号的 JSON 业务字段.
+
+    Attributes:
+        open_kf_id: 客服账号ID。不多于64字节，协议字段 open_kfid，必填。
+    """
+
+    open_kf_id: Required[Annotated[str, Field(alias="open_kfid")]]
+
+
+class ListBody(TypedDict, total=False):
+    """获取客服账号列表的 JSON 业务字段.
+
+    Attributes:
+        offset: 分页，偏移量, 默认为0。
+        limit: 分页，预期请求的数据量，默认为100，取值范围 1 ~ 100。
+    """
+
+    offset: int
+    limit: int
+
+
+class ListResponse(StatusResponse):
+    """获取客服账号列表的返回字段.
+
+    Attributes:
+        account_list: 账号信息列表。
+    """
+
+    account_list: Optional[list[JSONObject]] = Field(None, description="账号信息列表")
+
+
+class UpdateBody(TypedDict, total=False):
+    """修改客服账号的 JSON 业务字段.
+
+    Attributes:
+        open_kf_id: 要修改的客服账号ID。不多于64字节，协议字段 open_kfid，必填。
+        name: 新的客服名称，如不需要修改可不填。不多于16个字符。
+        media_id: 新的客服头像临时素材，如不需要修改可不填。可以调用接口获取。不多于128个字节。
+    """
+
+    open_kf_id: Required[Annotated[str, Field(alias="open_kfid")]]
+    name: str
+    media_id: str

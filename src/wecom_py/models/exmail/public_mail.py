@@ -1,0 +1,165 @@
+"""企业微信 exmail.public_mail 数据模型."""
+
+from typing import Annotated, Optional
+
+from pydantic import Field
+from typing_extensions import Required, TypedDict
+
+from ...core.models import JSONObject, JSONValue
+from ...core.models import StatusResponse as StatusResponse
+
+
+class CreateBody(TypedDict, total=False):
+    """创建公共邮箱的 JSON 业务字段.
+
+    Attributes:
+        email: 公共邮箱地址，必填。
+        name: 公共邮箱名称，不多于64个字符或32个汉字，不得与其他公共邮箱重名，必填。
+        user_id_list: 有权限使用公共邮箱的成员列表。userid_list、department_list、taglist不能同时为空，协议字段 userid_list。
+        department_list: 有权限使用公共邮箱的列表。
+        tag_list: 有权限使用公共邮箱的列表。
+        create_auth_code: 是否创建客户端专用密码，0表示否，1表示是，默认0。客户端专用密码只会显示一次，请在客户端中输入该密码进行验证，每次生成的密码皆可使用，请勿告诉他人。
+        auth_code_info: 公共邮箱授权码配置。
+    """
+
+    email: Required[str]
+    name: Required[str]
+    user_id_list: Annotated[JSONObject, Field(alias="userid_list")]
+    department_list: JSONObject
+    tag_list: JSONObject
+    create_auth_code: int
+    auth_code_info: JSONObject
+
+
+class CreateResponse(StatusResponse):
+    """创建公共邮箱的返回字段.
+
+    Attributes:
+        id: 公共邮箱ID。
+        auth_code_id: 客户端专用密码ID，仅当设置创建客户端专用密码的时候返回，后续可通过接口删除客户端专用密码。
+        auth_code: 客户端专用密码, 仅当设置创建客户端专用密码的时候返回，该客户端专用密码仅会返回一次，请妥善存储。
+    """
+
+    id: Optional[int] = Field(None, description="公共邮箱ID")
+    auth_code_id: Optional[int] = Field(
+        None,
+        description="客户端专用密码ID，仅当设置创建客户端专用密码的时候返回，后续可通过接口删除客户端专用密码",
+    )
+    auth_code: Optional[str] = Field(
+        None,
+        description="客户端专用密码, 仅当设置创建客户端专用密码的时候返回，该客户端专用密码仅会返回一次，请妥善存储",
+    )
+
+
+class DeleteAuthCodeBody(TypedDict, total=False):
+    """删除客户端专用密码的 JSON 业务字段.
+
+    Attributes:
+        id: 公共邮箱ID，必填。
+        auth_code_id: 客户端专用密码ID，必填。
+    """
+
+    id: Required[int]
+    auth_code_id: Required[int]
+
+
+class DeleteBody(TypedDict, total=False):
+    """删除公共邮箱的 JSON 业务字段.
+
+    Attributes:
+        id: 公共邮箱ID，必填。
+    """
+
+    id: Required[int]
+
+
+class GetAuthCodeListBody(TypedDict, total=False):
+    """获取客户端专用密码列表的 JSON 业务字段.
+
+    Attributes:
+        id: 公共邮箱ID，必填。
+    """
+
+    id: Required[int]
+
+
+class GetAuthCodeListResponse(StatusResponse):
+    """获取客户端专用密码列表的返回字段.
+
+    Attributes:
+        auth_code_list: 公共邮箱授权码列表。
+    """
+
+    auth_code_list: JSONValue = Field(None, description="auth_code_list")
+
+
+class GetBody(TypedDict, total=False):
+    """获取公共邮箱详情的 JSON 业务字段.
+
+    Attributes:
+        id_list: 公共邮箱ID列表，必填。
+    """
+
+    id_list: Required[list[int]]
+
+
+class GetResponse(StatusResponse):
+    """获取公共邮箱详情的返回字段.
+
+    Attributes:
+        list: 符合条件的公共邮箱记录。
+    """
+
+    list: JSONValue = Field(None, description="list")
+
+
+class SearchResponse(StatusResponse):
+    """模糊搜索公共邮箱的返回字段.
+
+    Attributes:
+        list: 符合条件的公共邮箱记录。
+    """
+
+    list: JSONValue = Field(None, description="list")
+
+
+class UpdateBody(TypedDict, total=False):
+    """更新公共邮箱的 JSON 业务字段.
+
+    Attributes:
+        id: 公共邮箱ID，必填。
+        name: 公共邮箱名称，不多于64个字符或32个汉字，不得与其他公共邮箱重名。
+        user_id_list: 有权限使用公共邮箱的成员列表，不传则不变，传空为清空。userid_list、department_list、tag_list不能同时为空（使用成员不允许全部清空），协议字段 userid_list。
+        department_list: 有权限使用公共邮箱的部门列表，不传则不变，传空为清空。
+        tag_list: 有权限使用公共邮箱的标签列表，不传则不变，传空为清空。
+        alias_list: 邮箱别名。长度6~64个字节，且为有效的企业邮箱格式。企业内必须唯一，最多可设置5个别名。更新时为覆盖式更新。传空结构或传空数组会清空当前邮箱别名。
+        create_auth_code: 是否为公共邮箱创建授权码。
+        auth_code_info: 公共邮箱授权码配置。
+    """
+
+    id: Required[int]
+    name: str
+    user_id_list: Annotated[JSONObject, Field(alias="userid_list")]
+    department_list: JSONObject
+    tag_list: JSONObject
+    alias_list: JSONObject
+    create_auth_code: int
+    auth_code_info: JSONObject
+
+
+class UpdateResponse(StatusResponse):
+    """更新公共邮箱的返回字段.
+
+    Attributes:
+        auth_code_id: 客户端专用密码ID，仅当设置创建客户端专用密码的时候返回，后续可通过接口删除客户端专用密码。
+        auth_code: 客户端专用密码, 仅当设置创建客户端专用密码的时候返回，该客户端专用密码仅会返回一次，请妥善存储。
+    """
+
+    auth_code_id: Optional[int] = Field(
+        None,
+        description="客户端专用密码ID，仅当设置创建客户端专用密码的时候返回，后续可通过接口删除客户端专用密码",
+    )
+    auth_code: Optional[str] = Field(
+        None,
+        description="客户端专用密码, 仅当设置创建客户端专用密码的时候返回，该客户端专用密码仅会返回一次，请妥善存储",
+    )

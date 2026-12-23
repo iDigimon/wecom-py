@@ -1,0 +1,54 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install locked tools
+        run: |
+          python -m pip install uv
+          echo "UV_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+          uv sync --locked --python "$(command -v python)" --group dev
+      - name: Check conventions and generated files
+        if: matrix.python-version == '3.11'
+        run: |
+          uv run --locked ruff check . .github/scripts
+          uv run --locked ruff format --check . .github/scripts
+          uv run --locked python tools/generate_aio_api.py --check
+          uv run --locked python tools/generate_api_index.py --check
+      - name: Offline contract tests
+        run: uv run --locked python -m pytest -q
+      - name: Verify both archives
+        if: matrix.python-version == '3.11'
+        run: |
+          uv build
+          uv run --locked python .github/scripts/verify_release.py "$(uv version --short)"
+      - name: Test wheel rebuilt from source
+        if: matrix.python-version == '3.9' || matrix.python-version == '3.11'
+        run: |
+          uv build --sdist
+          uv build --wheel dist/*.tar.gz --out-dir "$RUNNER_TEMP/rebuilt"
+          cd "$RUNNER_TEMP"
+          python -m venv smoke
+          smoke/bin/python -I -m pip install rebuilt/*.whl pytest
+          smoke/bin/python -I -m pip check
+          smoke/bin/python -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_pilot.py" "$GITHUB_WORKSPACE/tests/test_package.py"

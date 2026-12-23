@@ -1,0 +1,116 @@
+"""企业微信 kf.account 接口."""
+
+from typing_extensions import Unpack
+
+from ..._field_names import wire_body
+from ...core.models import StatusResponse
+from ...core.responses import response_parser
+from ...models.kf.account import (
+    AddBody,
+    AddResponse,
+    DelBody,
+    ListBody,
+    ListResponse,
+    UpdateBody,
+)
+from .. import WorkAPI
+
+
+class AccountAPI(WorkAPI):
+    """企业微信 kf.account 资源."""
+
+    def add(self, **fields: Unpack[AddBody]) -> AddResponse:
+        """接口英文名：add.
+
+        该接口用于添加客服账号。
+
+        https://developer.work.weixin.qq.com/document/path/94662
+
+        Args:
+            **fields: AddBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 name、media_id。
+
+        Returns:
+            AddResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+            ValueError: 请求字段或凭据不符合接口要求。
+        """
+        return self._request(
+            "POST",
+            "/cgi-bin/kf/account/add",
+            json=self._checked_body(AddBody, fields),
+            result_processor=response_parser(AddResponse),
+        )
+
+    def del_(self, **fields: Unpack[DelBody]) -> StatusResponse:
+        """接口英文名：del.
+
+        该接口用于删除客服账号。
+
+        https://developer.work.weixin.qq.com/document/path/94663
+
+        Args:
+            **fields: DelBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 open_kf_id。
+
+        Returns:
+            StatusResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+            ValueError: 请求字段或凭据不符合接口要求。
+        """
+        return self._request(
+            "POST",
+            "/cgi-bin/kf/account/del",
+            json=self._checked_body(DelBody, fields),
+            result_processor=response_parser(StatusResponse),
+        )
+
+    def list(self, **fields: Unpack[ListBody]) -> ListResponse:
+        """接口英文名：list.
+
+        该接口用于获取客服账号列表。
+
+        https://developer.work.weixin.qq.com/document/path/94661
+
+        Args:
+            **fields: ListBody 中的业务字段，嵌套对象使用协议字段名。
+
+        Returns:
+            ListResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+            ValueError: 请求字段或凭据不符合接口要求。
+        """
+        return self._request(
+            "POST",
+            "/cgi-bin/kf/account/list",
+            json=wire_body(ListBody, fields),
+            result_processor=response_parser(ListResponse),
+        )
+
+    def update(self, **fields: Unpack[UpdateBody]) -> StatusResponse:
+        """接口英文名：update.
+
+        该接口用于修改客服账号。
+
+        https://developer.work.weixin.qq.com/document/path/94664
+
+        Args:
+            **fields: UpdateBody 中的业务字段，嵌套对象使用协议字段名。必填字段为 open_kf_id。
+
+        Returns:
+            StatusResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+            ValueError: 请求字段或凭据不符合接口要求。
+        """
+        return self._request(
+            "POST",
+            "/cgi-bin/kf/account/update",
+            json=self._checked_body(UpdateBody, fields),
+            result_processor=response_parser(StatusResponse),
+        )

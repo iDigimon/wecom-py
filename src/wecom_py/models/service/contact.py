@@ -1,0 +1,130 @@
+"""企业微信 service.contact 数据模型."""
+
+from typing import Annotated
+
+from pydantic import Field
+from typing_extensions import Required, TypedDict
+
+from ...core.models import JSONObject, JSONValue, StatusResponse
+
+
+class BatchSearchBody(TypedDict, total=False):
+    """通讯录批量搜索的 JSON 业务字段.
+
+    Attributes:
+        auth_corp_id: 查询的企业corpid，协议字段 auth_corpid，必填。
+        agent_id: 企业应用标识，协议字段 agentid。
+        query_request_list: 搜索请求列表,每次搜索列表数量不超过50，必填。
+    """
+
+    auth_corp_id: Required[Annotated[str, Field(alias="auth_corpid")]]
+    agent_id: Annotated[int, Field(alias="agentid")]
+    query_request_list: Required[list[JSONObject]]
+
+
+class BatchSearchResponse(StatusResponse):
+    """通讯录批量搜索的返回字段.
+
+    Attributes:
+        query_result_list: 搜索结果列表。
+    """
+
+    query_result_list: JSONValue = Field(None, description="搜索结果列表")
+
+
+class IdTranslateBody(TypedDict, total=False):
+    """异步通讯录id转译的 JSON 业务字段.
+
+    Attributes:
+        auth_corp_id: 授权企业corpid，协议字段 auth_corpid，必填。
+        media_id_list: 需要转译的文件的media_id列表，只支持后缀名为xls/xlsx、doc/docx、csv、txt的文件。csv/txt 必须为 UTF-8 编码，不超过20个文件，获取方式参考，必填。
+        output_file_name: 转换结果文件名。
+        output_file_format: 转换结果文件格式。
+    """
+
+    auth_corp_id: Required[Annotated[str, Field(alias="auth_corpid")]]
+    media_id_list: Required[list[str]]
+    output_file_name: str
+    output_file_format: str
+
+
+class IdTranslateResponse(StatusResponse):
+    """异步通讯录id转译的返回字段.
+
+    Attributes:
+        job_id: 异步任务id，最大长度为64字节，协议字段 jobid。
+    """
+
+    job_id: JSONValue = Field(
+        None, alias="jobid", description="异步任务id，最大长度为64字节"
+    )
+
+
+class SearchBody(TypedDict, total=False):
+    """通讯录单个搜索的 JSON 业务字段.
+
+    Attributes:
+        auth_corp_id: 查询的企业corpid，协议字段 auth_corpid，必填。
+        query_word: 搜索关键词。当查询用户时应为用户名称、名称拼音或者英文名；当查询部门时应为部门名称或者部门名称拼音。最长64个utf8字，必填。
+        query_type: 查询类型 1：查询用户，返回用户userid列表 2：查询部门，返回部门id列表。 不填该字段或者填0代表同时查询部门跟用户。
+        query_range: 查询范围，仅查询类型包含用户时有效。 0：只查询在职用户 1：同时查询在职和离职用户（**离职用户仅当离职前有激活企业微信才可以被搜到**）。
+        agent_id: 企业应用标识，协议字段 agentid。
+        limit: 查询返回的最大数量，默认为50，最多为200，查询返回的数量可能小于limit指定的值。limit会分别控制在职数据和离职数据的数量。
+        full_match_field: 精确匹配的字段。1：匹配用户名称或者部门名称 2：匹配用户英文名。不填则为模糊匹配。
+        cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+    """
+
+    auth_corp_id: Required[Annotated[str, Field(alias="auth_corpid")]]
+    query_word: Required[str]
+    query_type: int
+    query_range: int
+    agent_id: Annotated[int, Field(alias="agentid")]
+    limit: int
+    full_match_field: int
+    cursor: str
+
+
+class SearchResponse(StatusResponse):
+    """通讯录单个搜索的返回字段.
+
+    Attributes:
+        query_result: 查询结果。
+        is_last: 根据该字段判断是否是最后一页，若为false，开发者需要使用limit+cursor继续调用。
+        next_cursor: 分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空。
+    """
+
+    query_result: JSONValue = Field(None, description="查询结果")
+    is_last: JSONValue = Field(
+        None,
+        description="根据该字段判断是否是最后一页，若为false，开发者需要使用limit+cursor继续调用",
+    )
+    next_cursor: JSONValue = Field(
+        None,
+        description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
+    )
+
+
+class SortBody(TypedDict, total=False):
+    """通讯录userid排序的 JSON 业务字段.
+
+    Attributes:
+        auth_corp_id: 查询的企业corpid，协议字段 auth_corpid，必填。
+        user_id_list: 要排序的userid列表，最多支持1000个，协议字段 useridlist，必填。
+        sort_options: 排序选项列表。如果指定多个，将根据优先级排序。如示例参数，先根据姓名拼音降序排列，如果姓名拼音相同，再根据别名升序排列。
+    """
+
+    auth_corp_id: Required[Annotated[str, Field(alias="auth_corpid")]]
+    user_id_list: Required[Annotated[list[str], Field(alias="useridlist")]]
+    sort_options: list[JSONObject]
+
+
+class SortResponse(StatusResponse):
+    """通讯录userid排序的返回字段.
+
+    Attributes:
+        user_id_list: 排序后的userid列表，协议字段 useridlist。
+    """
+
+    user_id_list: JSONValue = Field(
+        None, alias="useridlist", description="排序后的userid列表"
+    )

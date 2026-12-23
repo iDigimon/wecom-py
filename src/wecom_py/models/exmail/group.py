@@ -1,0 +1,125 @@
+"""企业微信 exmail.group 数据模型."""
+
+from typing import Annotated, Optional
+
+from pydantic import Field
+from typing_extensions import Required, TypedDict
+
+from ...core.models import JSONObject, JSONValue
+from ...core.models import StatusResponse as StatusResponse
+
+
+class CreateBody(TypedDict, total=False):
+    """创建邮件群组的 JSON 业务字段.
+
+    Attributes:
+        group_id: 邮件群组ID，邮箱格式，协议字段 groupid，必填。
+        group_name: 邮件群组名称，不能与其他群组重名，长度限定200字节，协议字段 groupname，必填。
+        email_list: 邮件组包含的邮箱地址。
+        tag_list: 群组内包含的。
+        department_list: 群组内包含的。
+        group_list: 群组内包含的群组邮箱。
+        allow_type: 群组使用权限，0 企业成员，1 任何人，2 组内成员，3 自定义成员。
+        allow_email_list: 允许使用群组群发的成员邮箱地址，读取成员的字段，协议字段 allow_emaillist。
+        allow_department_list: 允许使用群组群发的部门ID，协议字段 allow_departmentlist。
+        allow_tag_list: 允许使用群组群发的标签ID，协议字段 allow_taglist。
+    """
+
+    group_id: Required[Annotated[str, Field(alias="groupid")]]
+    group_name: Required[Annotated[str, Field(alias="groupname")]]
+    email_list: JSONObject
+    tag_list: JSONObject
+    department_list: JSONObject
+    group_list: JSONObject
+    allow_type: int
+    allow_email_list: Annotated[JSONObject, Field(alias="allow_emaillist")]
+    allow_department_list: Annotated[JSONObject, Field(alias="allow_departmentlist")]
+    allow_tag_list: Annotated[JSONObject, Field(alias="allow_taglist")]
+
+
+class DeleteBody(TypedDict, total=False):
+    """删除邮件群组的 JSON 业务字段.
+
+    Attributes:
+        group_id: 邮件群组ID，邮箱格式，协议字段 groupid，必填。
+    """
+
+    group_id: Required[Annotated[str, Field(alias="groupid")]]
+
+
+class GetResponse(StatusResponse):
+    """获取邮件群组详情的返回字段.
+
+    Attributes:
+        group_id: 邮件群组ID，邮箱格式，协议字段 groupid。
+        group_name: 邮件群组名称，协议字段 groupname。
+        email_list: 群组内成员邮箱地址。
+        tag_list: 群组内包含的标签ID。
+        department_list: 群组内包含的部门ID。
+        group_list: 群组内包含的群组邮箱ID。
+        allow_type: 群组使用权限。
+        allow_email_list: 允许使用群组群发的成员邮箱地址，协议字段 allow_emaillist。
+        allow_department_list: 允许使用群组群发的部门ID，协议字段 allow_departmentlist。
+        allow_tag_list: 允许使用群组群发的标签ID，协议字段 allow_taglist。
+    """
+
+    group_id: Optional[str] = Field(
+        None, alias="groupid", description="邮件群组ID，邮箱格式"
+    )
+    group_name: Optional[str] = Field(
+        None, alias="groupname", description="邮件群组名称"
+    )
+    email_list: JSONValue = Field(None, description="群组内成员邮箱地址")
+    tag_list: JSONValue = Field(None, description="群组内包含的标签ID")
+    department_list: JSONValue = Field(None, description="群组内包含的部门ID")
+    group_list: JSONValue = Field(None, description="群组内包含的群组邮箱ID")
+    allow_type: Optional[int] = Field(None, description="群组使用权限")
+    allow_email_list: JSONValue = Field(
+        None, alias="allow_emaillist", description="允许使用群组群发的成员邮箱地址"
+    )
+    allow_department_list: JSONValue = Field(
+        None, alias="allow_departmentlist", description="允许使用群组群发的部门ID"
+    )
+    allow_tag_list: JSONValue = Field(
+        None, alias="allow_taglist", description="允许使用群组群发的标签ID"
+    )
+
+
+class SearchResponse(StatusResponse):
+    """模糊搜索邮件群组的返回字段.
+
+    Attributes:
+        count: 返回条数。
+        groups: 搜索匹配的邮件组。
+    """
+
+    count: JSONValue = Field(None, description="返回条数")
+    groups: JSONValue = Field(None, description="groups")
+
+
+class UpdateBody(TypedDict, total=False):
+    """更新邮件群组的 JSON 业务字段.
+
+    Attributes:
+        group_id: 邮件群组ID，邮箱格式，协议字段 groupid，必填。
+        group_name: 邮件群组名称，不能与其他群组重名，长度限定200字节，协议字段 groupname。
+        email_list: 群组内成员邮箱地址，读取成员的字段，不传则不变，传空则清空。成员由email_list，group_list，department_list，tag_list共同组成，不允许全部清空。
+        tag_list: 群组内包含的，不传则不变，传空为清空。
+        department_list: 群组内包含的，不传则不变，传空为清空。
+        group_list: 群组内包含的群组邮箱ID，不传则不变，传空为清空。
+        allow_type: 群组使用权限，0 企业成员，1 任何人，2 组内成员，3 自定义成员。
+        allow_email_list: 允许使用群组群发的成员邮箱地址，不传则不变，传空为清空，协议字段 allow_emaillist。
+        allow_department_list: 允许使用群组群发的部门ID，不传则不变，传空为清空，协议字段 allow_departmentlist。
+        allow_tag_list: 允许使用群组群发的标签ID，不传则不变，传空为清空，协议字段 allow_taglist。
+    """
+
+    group_id: Required[Annotated[str, Field(alias="groupid")]]
+    group_name: Annotated[str, Field(alias="groupname")]
+    email_list: JSONObject
+    tag_list: JSONObject
+    department_list: JSONObject
+    group_list: JSONObject
+    allow_type: int
+    allow_email_list: Annotated[JSONObject, Field(alias="allow_emaillist")]
+    allow_department_list: Annotated[JSONObject, Field(alias="allow_departmentlist")]
+    allow_tag_list: Annotated[JSONObject, Field(alias="allow_taglist")]

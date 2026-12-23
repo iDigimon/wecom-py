@@ -69,8 +69,8 @@ instance/
 # Scrapy stuff:
 .scrapy
 
-# Sphinx documentation
-docs/_build/
+# Local development documentation
+/docs/
 
 # PyBuilder
 .pybuilder/
@@ -221,3 +221,37 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local AI assistant instructions, settings and sessions
+AGENTS.md
+AGENTS.local.md
+AGENTS.override.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+QWEN.md
+CODEX.md
+.ai/
+.agent/
+.agents/
+.codex/
+.claude/
+.gemini/
+.cursor/
+.cursorrules
+.cursorignore
+.windsurf/
+.windsurfrules
+.clinerules
+.roo/
+.roorules
+.aider*
+.continue/
+.opencode/
+.copilot/
+.github/copilot-instructions.md
+.github/instructions/*.instructions.md
+.github/prompts/*.prompt.md
+.github/agents/
+.github/skills/
+.mcp.json

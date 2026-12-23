@@ -1,0 +1,9 @@
+include .python-version uv.lock
+include API.md
+prune docs
+recursive-include tests *.py *.jsonl
+recursive-include examples *.py
+recursive-include tools *.py
+include .githooks/pre-push
+recursive-include .github/scripts *.py
+global-exclude AGENTS.md

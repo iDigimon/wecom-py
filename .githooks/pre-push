@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+
+while read -r local_ref local_oid remote_ref remote_oid; do
+    case "$remote_ref" in
+        refs/tags/*) tag=${remote_ref#refs/tags/} ;;
+        *) continue ;;
+    esac
+    [ "$local_ref" != "(delete)" ] || continue
+    commit=$(git rev-parse --verify "$local_oid^{commit}")
+    project_dir=$(mktemp -d)
+    trap 'rm -rf "$project_dir"' EXIT
+    git show "$commit:pyproject.toml" > "$project_dir/pyproject.toml"
+    version=$(uv version --project "$project_dir" --short --offline --no-sync)
+    [ -n "$version" ] || exit 1
+    rm -rf "$project_dir"
+    trap - EXIT
+    [ "${tag#v}" != "$version" ] || continue
+    printf '标签 %s 指向提交 %s，该提交的包版本为 %s。\n' "$tag" "$commit" "$version" >&2
+    printf '如确认推送此标签，请输入完整标签名 %s：' "$tag" >&2
+    if ! IFS= read -r answer </dev/tty || [ "$answer" != "$tag" ]; then
+        echo '未收到确认，已取消推送。' >&2
+        exit 1
+    fi
+done
