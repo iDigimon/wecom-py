@@ -1,7 +1,7 @@
 """Wire decoding for WeCom JSON and file responses."""
 
 from .exceptions import WorkSystemError
-from .models.media.media import MediaDownload
+from .models.media import MediaDownload
 
 
 class ResponseDecoder:

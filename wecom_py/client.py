@@ -126,11 +126,11 @@ class Client(WorkSession):
             取证响应或异步取证调用。
         """
         if asynchronous:
-            from .aio_api.cgi_bin import CgiBinAPI
+            from .aio_api.auth import AuthAPI
         else:
-            from .api.cgi_bin import CgiBinAPI
+            from .api.auth import AuthAPI
 
-        return CgiBinAPI(self).get_token()
+        return AuthAPI(self).get_token()
 
     def _token_source(self, kind):
         """选择对应身份的缓存标识及取证方法.
@@ -474,11 +474,11 @@ class ThirdPartyClient(WorkSession):
             取证响应或异步取证调用。
         """
         if asynchronous:
-            from .aio_api.service import ServiceAPI
+            from .aio_api.service.auth import AuthAPI
         else:
-            from .api.service import ServiceAPI
+            from .api.service.auth import AuthAPI
 
-        return ServiceAPI(self).get_suite_token()
+        return AuthAPI(self).get_suite_token()
 
     def _fetch_corp_token(self, *, asynchronous=False):
         """通过对应的企业微信接口换取凭据.
@@ -490,11 +490,11 @@ class ThirdPartyClient(WorkSession):
             取证响应或异步取证调用。
         """
         if asynchronous:
-            from .aio_api.service import ServiceAPI
+            from .aio_api.service.auth import AuthAPI
         else:
-            from .api.service import ServiceAPI
+            from .api.service.auth import AuthAPI
 
-        return ServiceAPI(self).get_corp_token()
+        return AuthAPI(self).get_corp_token()
 
     def _token_source(self, kind):
         """选择对应身份的缓存标识及取证方法.
@@ -601,11 +601,11 @@ class ProviderClient(WorkSession):
             取证响应或异步取证调用。
         """
         if asynchronous:
-            from .aio_api.service import ServiceAPI
+            from .aio_api.service.auth import AuthAPI
         else:
-            from .api.service import ServiceAPI
+            from .api.service.auth import AuthAPI
 
-        return ServiceAPI(self).get_provider_token()
+        return AuthAPI(self).get_provider_token()
 
     def _token_source(self, kind):
         """选择对应身份的缓存标识及取证方法.
@@ -884,11 +884,11 @@ class HardwareClient(WorkSession):
             取证响应或异步取证调用。
         """
         if asynchronous:
-            from .aio_api.open_hw import OpenHwAPI
+            from .aio_api.open_hw.model import ModelAPI
         else:
-            from .api.open_hw import OpenHwAPI
+            from .api.open_hw.model import ModelAPI
 
-        return OpenHwAPI(self).get_model_token()
+        return ModelAPI(self).get_model_token()
 
     def _fetch_device_token(self, *, asynchronous=False):
         """通过对应的企业微信接口换取凭据.
@@ -900,11 +900,11 @@ class HardwareClient(WorkSession):
             取证响应或异步取证调用。
         """
         if asynchronous:
-            from .aio_api.open_hw import OpenHwAPI
+            from .aio_api.open_hw.device import DeviceAPI
         else:
-            from .api.open_hw import OpenHwAPI
+            from .api.open_hw.device import DeviceAPI
 
-        return OpenHwAPI(self).get_device_token()
+        return DeviceAPI(self).get_device_token()
 
     def _token_source(self, kind):
         """选择对应身份的缓存标识及取证方法.

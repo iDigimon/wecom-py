@@ -115,3 +115,13 @@ class StrategyMember(RequestFields, total=False):
     type: int
     userid: str
     partyid: int
+
+
+class CustomerTagGroup(RequestFields, total=False):
+    """一组客户标签.
+
+    Attributes:
+        tag_list: 标签标识列表。
+    """
+
+    tag_list: list[str]

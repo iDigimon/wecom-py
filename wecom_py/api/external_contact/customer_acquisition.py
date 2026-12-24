@@ -1,4 +1,4 @@
-"""企业微信 external_contact.customer_acquisition 接口."""
+"""获客链接、授权与使用额度接口."""
 
 from typing_extensions import Unpack
 
@@ -10,6 +10,7 @@ from ...models.external_contact.customer_acquisition import (
     CreateLinkResponse,
     CreateOnceKeyBody,
     CreateOnceKeyResponse,
+    CustomerAcquisitionQuotaResponse,
     CustomerBody,
     CustomerResponse,
     DeleteLinkBody,
@@ -17,6 +18,7 @@ from ...models.external_contact.customer_acquisition import (
     GetChatInfoBody,
     GetChatInfoResponse,
     GetCompAuthInfoResponse,
+    GetPermitResponse,
     GetResponse,
     ListLinkBody,
     ListLinkResponse,
@@ -28,7 +30,7 @@ from .. import WorkAPI
 
 
 class CustomerAcquisitionAPI(WorkAPI):
-    """企业微信 external_contact.customer_acquisition 资源."""
+    """管理获客链接、授权与使用额度."""
 
     def create_link(self, **fields: Unpack[CreateLinkBody]) -> CreateLinkResponse:
         """接口英文名：create_link.
@@ -85,33 +87,6 @@ class CustomerAcquisitionAPI(WorkAPI):
             "/cgi-bin/externalcontact/customer_acquisition/create_once_key",
             json=self._checked_body(CreateOnceKeyBody, fields),
             result_processor=response_parser(CreateOnceKeyResponse),
-        )
-
-    def customer(self, **fields: Unpack[CustomerBody]) -> CustomerResponse:
-        """接口英文名：customer.
-
-        该接口用于获取由获客链接添加的客户信息。
-
-        https://developer.work.weixin.qq.com/document/path/97298
-
-        Args:
-            **fields: CustomerBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
-                link_id: 必填。获客链接id。需要是当前应用创建。
-                limit: 返回的最大记录数，整型，最大值1000。
-                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
-
-        Returns:
-            CustomerResponse 对象，保留微信返回的业务字段。
-
-        Raises:
-            WorkAPIError: 企业微信拒绝本次操作。
-            ValueError: 请求字段或凭据不符合接口要求。
-        """
-        return self._request(
-            "POST",
-            "/cgi-bin/externalcontact/customer_acquisition/customer",
-            json=self._checked_body(CustomerBody, fields),
-            result_processor=response_parser(CustomerResponse),
         )
 
     def delete_link(self, **fields: Unpack[DeleteLinkBody]) -> StatusResponse:
@@ -214,20 +189,21 @@ class CustomerAcquisitionAPI(WorkAPI):
             result_processor=response_parser(GetCompAuthInfoResponse),
         )
 
-    def list_link(self, **fields: Unpack[ListLinkBody]) -> ListLinkResponse:
-        """接口英文名：list_link.
+    def get_customer(self, **fields: Unpack[CustomerBody]) -> CustomerResponse:
+        """接口英文名：customer.
 
-        该接口用于获取获客链接列表。
+        该接口用于获取由获客链接添加的客户信息。
 
-        https://developer.work.weixin.qq.com/document/path/97297
+        https://developer.work.weixin.qq.com/document/path/97298
 
         Args:
-            **fields: ListLinkBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
-                limit: 返回的最大记录数，整型，最大值100。
+            **fields: CustomerBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                link_id: 必填。获客链接id。需要是当前应用创建。
+                limit: 返回的最大记录数，整型，最大值1000。
                 cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
 
         Returns:
-            ListLinkResponse 对象，保留微信返回的业务字段。
+            CustomerResponse 对象，保留微信返回的业务字段。
 
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
@@ -235,12 +211,53 @@ class CustomerAcquisitionAPI(WorkAPI):
         """
         return self._request(
             "POST",
-            "/cgi-bin/externalcontact/customer_acquisition/list_link",
-            json=wire_body(ListLinkBody, fields),
-            result_processor=response_parser(ListLinkResponse),
+            "/cgi-bin/externalcontact/customer_acquisition/customer",
+            json=self._checked_body(CustomerBody, fields),
+            result_processor=response_parser(CustomerResponse),
         )
 
-    def statistic(self, **fields: Unpack[StatisticBody]) -> StatisticResponse:
+    def get_permit(self) -> GetPermitResponse:
+        """接口英文名：get_permit.
+
+        该接口用于获取客户可建联成员。
+
+        自建应用、代开发应用暂不支持此接口。
+
+        https://developer.work.weixin.qq.com/document/path/101146
+
+        Returns:
+            GetPermitResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+        """
+        return self._request(
+            "GET",
+            "/cgi-bin/externalcontact/customer_acquisition_app/get_permit",
+            unsupported=("self-built", "customized"),
+            result_processor=response_parser(GetPermitResponse),
+        )
+
+    def get_quota(self) -> CustomerAcquisitionQuotaResponse:
+        """接口英文名：customer_acquisition_quota.
+
+        该接口用于查询剩余使用量。
+
+        https://developer.work.weixin.qq.com/document/path/97375
+
+        Returns:
+            CustomerAcquisitionQuotaResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+        """
+        return self._request(
+            "GET",
+            "/cgi-bin/externalcontact/customer_acquisition_quota",
+            result_processor=response_parser(CustomerAcquisitionQuotaResponse),
+        )
+
+    def get_statistic(self, **fields: Unpack[StatisticBody]) -> StatisticResponse:
         """接口英文名：statistic.
 
         该接口用于查询链接使用详情。
@@ -271,6 +288,32 @@ class CustomerAcquisitionAPI(WorkAPI):
                 max_days=30,
             ),
             result_processor=response_parser(StatisticResponse),
+        )
+
+    def list_link(self, **fields: Unpack[ListLinkBody]) -> ListLinkResponse:
+        """接口英文名：list_link.
+
+        该接口用于获取获客链接列表。
+
+        https://developer.work.weixin.qq.com/document/path/97297
+
+        Args:
+            **fields: ListLinkBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                limit: 返回的最大记录数，整型，最大值100。
+                cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
+
+        Returns:
+            ListLinkResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+            ValueError: 请求字段或凭据不符合接口要求。
+        """
+        return self._request(
+            "POST",
+            "/cgi-bin/externalcontact/customer_acquisition/list_link",
+            json=wire_body(ListLinkBody, fields),
+            result_processor=response_parser(ListLinkResponse),
         )
 
     def update_link(self, **fields: Unpack[UpdateLinkBody]) -> StatusResponse:

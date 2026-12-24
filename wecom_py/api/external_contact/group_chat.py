@@ -1,4 +1,4 @@
-"""企业微信 external_contact.group_chat 接口."""
+"""客户群、进群方式与统计接口."""
 
 from typing_extensions import Unpack
 
@@ -21,6 +21,8 @@ from ...models.external_contact.group_chat import (
     ListResponse,
     OnJobTransferBody,
     OnJobTransferResponse,
+    OpenGidToChatIdBody,
+    OpenGidToChatIdResponse,
     StatisticBody,
     StatisticGroupByDayBody,
     StatisticGroupByDayResponse,
@@ -33,7 +35,7 @@ from .. import WorkAPI
 
 
 class GroupChatAPI(WorkAPI):
-    """企业微信 external_contact.group_chat 资源."""
+    """管理客户群、进群方式与统计."""
 
     def add_join_way(self, **fields: Unpack[AddJoinWayBody]) -> AddJoinWayResponse:
         """接口英文名：add_join_way.
@@ -206,6 +208,72 @@ class GroupChatAPI(WorkAPI):
             result_processor=response_parser(GetRoomTemplateListResponse),
         )
 
+    def get_statistic(self, **fields: Unpack[StatisticBody]) -> StatisticResponse:
+        """接口英文名：statistic.
+
+        该接口用于按群主聚合的方式。
+
+        https://developer.work.weixin.qq.com/document/path/92133
+
+        Args:
+            **fields: StatisticBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                day_begin_time: 必填。起始日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天。
+                day_end_time: 结束日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天。
+                    如果不填，默认同 day_begin_time（即默认取一天的数据）。
+                owner_filter: 群主过滤。
+                    如果不填，表示获取应用可见范围内全部群主的数据（但是不建议这么用，如果可见范围人数超过1000人，为了防止数据包过大，
+                    会报错 81017）。可传 userid_list。
+                order_by: 排序方式。1 - 新增群的数量2 - 群总数3 - 新增群人数4 - 群总人数默认为1。
+                order_asc: 是否升序。0-否；1-是。默认降序。
+                offset: 分页，偏移量, 默认为0。
+                limit: 分页，预期请求的数据量，默认为500，取值范围 1 ~ 1000。
+
+        Returns:
+            StatisticResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+            ValueError: 请求字段或凭据不符合接口要求。
+        """
+        return self._request(
+            "POST",
+            "/cgi-bin/externalcontact/groupchat/statistic",
+            json=self._checked_body(StatisticBody, fields),
+            result_processor=response_parser(StatisticResponse),
+        )
+
+    def get_statistic_group_by_day(
+        self, **fields: Unpack[StatisticGroupByDayBody]
+    ) -> StatisticGroupByDayResponse:
+        """接口英文名：statistic_group_by_day.
+
+        该接口用于按自然日聚合的方式。
+
+        https://developer.work.weixin.qq.com/document/path/92133
+
+        Args:
+            **fields: StatisticGroupByDayBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                day_begin_time: 必填。起始日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天。
+                day_end_time: 结束日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天。
+                    如果不填，默认同 day_begin_time（即默认取一天的数据）。
+                owner_filter: 群主过滤。
+                    如果不填，表示获取应用可见范围内全部群主的数据（但是不建议这么用，如果可见范围人数超过1000人，为了防止数据包过大，
+                    会报错 81017）。可传 userid_list。
+
+        Returns:
+            StatisticGroupByDayResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+            ValueError: 请求字段或凭据不符合接口要求。
+        """
+        return self._request(
+            "POST",
+            "/cgi-bin/externalcontact/groupchat/statistic_group_by_day",
+            json=self._checked_body(StatisticGroupByDayBody, fields),
+            result_processor=response_parser(StatisticGroupByDayResponse),
+        )
+
     def list(self, **fields: Unpack[ListBody]) -> ListResponse:
         """接口英文名：list.
 
@@ -262,28 +330,21 @@ class GroupChatAPI(WorkAPI):
             result_processor=response_parser(OnJobTransferResponse),
         )
 
-    def statistic(self, **fields: Unpack[StatisticBody]) -> StatisticResponse:
-        """接口英文名：statistic.
+    def open_gid_to_chat_id(
+        self, **fields: Unpack[OpenGidToChatIdBody]
+    ) -> OpenGidToChatIdResponse:
+        """接口英文名：opengid_to_chatid.
 
-        该接口用于按群主聚合的方式。
+        该接口用于客户群opengid转换。
 
-        https://developer.work.weixin.qq.com/document/path/92133
+        https://developer.work.weixin.qq.com/document/path/94822
 
         Args:
-            **fields: StatisticBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
-                day_begin_time: 必填。起始日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天。
-                day_end_time: 结束日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天。
-                    如果不填，默认同 day_begin_time（即默认取一天的数据）。
-                owner_filter: 群主过滤。
-                    如果不填，表示获取应用可见范围内全部群主的数据（但是不建议这么用，如果可见范围人数超过1000人，为了防止数据包过大，
-                    会报错 81017）。可传 userid_list。
-                order_by: 排序方式。1 - 新增群的数量2 - 群总数3 - 新增群人数4 - 群总人数默认为1。
-                order_asc: 是否升序。0-否；1-是。默认降序。
-                offset: 分页，偏移量, 默认为0。
-                limit: 分页，预期请求的数据量，默认为500，取值范围 1 ~ 1000。
+            **fields: OpenGidToChatIdBody 定义的关键字参数。
+                open_gid: 必填。小程序在微信获取到的群ID，协议字段 opengid。
 
         Returns:
-            StatisticResponse 对象，保留微信返回的业务字段。
+            OpenGidToChatIdResponse 对象，保留微信返回的业务字段。
 
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
@@ -291,41 +352,9 @@ class GroupChatAPI(WorkAPI):
         """
         return self._request(
             "POST",
-            "/cgi-bin/externalcontact/groupchat/statistic",
-            json=self._checked_body(StatisticBody, fields),
-            result_processor=response_parser(StatisticResponse),
-        )
-
-    def statistic_group_by_day(
-        self, **fields: Unpack[StatisticGroupByDayBody]
-    ) -> StatisticGroupByDayResponse:
-        """接口英文名：statistic_group_by_day.
-
-        该接口用于按自然日聚合的方式。
-
-        https://developer.work.weixin.qq.com/document/path/92133
-
-        Args:
-            **fields: StatisticGroupByDayBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
-                day_begin_time: 必填。起始日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天。
-                day_end_time: 结束日期的时间戳，填当天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天。
-                    如果不填，默认同 day_begin_time（即默认取一天的数据）。
-                owner_filter: 群主过滤。
-                    如果不填，表示获取应用可见范围内全部群主的数据（但是不建议这么用，如果可见范围人数超过1000人，为了防止数据包过大，
-                    会报错 81017）。可传 userid_list。
-
-        Returns:
-            StatisticGroupByDayResponse 对象，保留微信返回的业务字段。
-
-        Raises:
-            WorkAPIError: 企业微信拒绝本次操作。
-            ValueError: 请求字段或凭据不符合接口要求。
-        """
-        return self._request(
-            "POST",
-            "/cgi-bin/externalcontact/groupchat/statistic_group_by_day",
-            json=self._checked_body(StatisticGroupByDayBody, fields),
-            result_processor=response_parser(StatisticGroupByDayResponse),
+            "/cgi-bin/externalcontact/opengid_to_chatid",
+            json=self._checked_body(OpenGidToChatIdBody, fields),
+            result_processor=response_parser(OpenGidToChatIdResponse),
         )
 
     def transfer(self, **fields: Unpack[TransferBody]) -> TransferResponse:

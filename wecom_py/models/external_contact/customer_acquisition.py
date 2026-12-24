@@ -1,12 +1,11 @@
-"""企业微信 external_contact.customer_acquisition 数据模型."""
+"""获客链接、授权与使用额度的数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, RequestFields, max_utf8_bytes
-from ...core.models import StatusResponse as StatusResponse
+from ...core.models import JSONValue, RequestFields, StatusResponse, max_utf8_bytes
 from .content import MemberScope
 
 
@@ -253,3 +252,34 @@ class UpdateLinkBody(TypedDict, total=False):
     skip_verify: bool
     priority_option: PriorityOption
     mark_source: bool
+
+
+class GetPermitResponse(StatusResponse):
+    """获取客户可建联成员的返回字段.
+
+    Attributes:
+        user_list: 成员ID列表。
+        department_list: 部门ID列表，可根据部门ID再调用「获取部门成员」接口，以获取部门下的成员ID。
+        tag_list: 标签ID列表。
+    """
+
+    user_list: JSONValue = Field(None, description="成员ID列表")
+    department_list: Optional[list[int]] = Field(
+        None,
+        description="部门ID列表，可根据部门ID再调用「获取部门成员」接口，以获取部门下的成员ID",
+    )
+    tag_list: Optional[list[int]] = Field(None, description="标签ID列表")
+
+
+class CustomerAcquisitionQuotaResponse(StatusResponse):
+    """查询剩余使用量的返回字段.
+
+    Attributes:
+        total: 历史累计使用量。
+        balance: 剩余使用量。
+        quota_list: 获客额度明细。
+    """
+
+    total: JSONValue = Field(None, description="历史累计使用量")
+    balance: JSONValue = Field(None, description="剩余使用量")
+    quota_list: JSONValue = Field(None, description="quota_list")

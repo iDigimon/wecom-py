@@ -647,7 +647,9 @@ class SmartSheetAPI(WorkAPI):
             result_processor=response_parser(UpdateViewResponse),
         )
 
-    def webhook(self, *, key: str, **fields: Unpack[WebhookBody]) -> WebhookResponse:
+    def upsert_by_webhook(
+        self, *, key: str, **fields: Unpack[WebhookBody]
+    ) -> WebhookResponse:
         """接口英文名：webhook.
 
         该接口用于通过 Webhook 添加或更新智能表格记录。

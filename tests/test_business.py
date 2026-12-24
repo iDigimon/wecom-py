@@ -17,15 +17,15 @@ from wecom_py import (
     WorkSystemError,
 )
 from wecom_py.api.ai_bot.topic import TopicAPI
-from wecom_py.api.external_contact import ExternalContactAPI
+from wecom_py.api.external_contact.group_message import GroupMessageAPI
 from wecom_py.api.media import MediaAPI
 from wecom_py.api.meeting import MeetingAPI
 from wecom_py.api.mini_app_pay import MiniAppPayAPI
-from wecom_py.api.oa import OaAPI
+from wecom_py.api.oa.approval import ApprovalAPI
 from wecom_py.api.pay_tool import PayToolAPI
-from wecom_py.api.we_doc import WeDocAPI
 from wecom_py.api.we_doc.document import DocumentAPI
-from wecom_py.api.we_drive import WeDriveAPI
+from wecom_py.api.we_doc.form import FormAPI
+from wecom_py.api.we_drive.file import FileAPI
 
 
 def test_provider_order_and_invoices():
@@ -199,16 +199,16 @@ def test_conditions():
     """Reject missing alternatives before obtaining any credentials."""
     with Client() as client:
         for method, kwargs in [
-            (ExternalContactAPI(client).add_msg_template, {}),
-            (WeDriveAPI(client).file_download, {}),
-            (WeDocAPI(client).doc_share, {}),
+            (GroupMessageAPI(client).add_msg_template, {}),
+            (FileAPI(client).file_download, {}),
+            (DocumentAPI(client).doc_share, {}),
             (
-                WeDocAPI(client).get_form_statistic,
+                FormAPI(client).get_form_statistic,
                 dict(req_type=2, repeated_id="r", end_time=30),
             ),
             (MeetingAPI(client).get_info, {}),
             (
-                OaAPI(client).apply_event,
+                ApprovalAPI(client).apply_event,
                 dict(
                     creator_user_id="id",
                     template_id="t",

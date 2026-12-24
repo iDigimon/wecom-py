@@ -652,7 +652,7 @@ class SmartSheetAPI(WorkAPI):
             result_processor=response_parser(UpdateViewResponse),
         )
 
-    async def webhook(
+    async def upsert_by_webhook(
         self, *, key: str, **fields: Unpack[WebhookBody]
     ) -> WebhookResponse:
         """接口英文名：webhook.

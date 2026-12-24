@@ -40,7 +40,7 @@ from . import Upload, WorkAPI
 class ChatDataAPI(WorkAPI):
     """企业微信 chat_data 资源."""
 
-    async def async_program_result(
+    async def get_async_program_result(
         self, **fields: Unpack[AsyncProgramResultBody]
     ) -> AsyncProgramResultResponse:
         """接口英文名：async_program_result.
@@ -67,7 +67,7 @@ class ChatDataAPI(WorkAPI):
             result_processor=response_parser(AsyncProgramResultResponse),
         )
 
-    async def async_program_task(
+    async def create_async_program_task(
         self, **fields: Unpack[AsyncProgramTaskBody]
     ) -> AsyncProgramTaskResponse:
         """接口英文名：async_program_task.

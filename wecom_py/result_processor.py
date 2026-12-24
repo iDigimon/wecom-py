@@ -1,6 +1,6 @@
 """企业微信素材下载结果转换."""
 
-from .models.media.media import MediaDownload
+from .models.media import MediaDownload
 
 
 class ResultProcessor:

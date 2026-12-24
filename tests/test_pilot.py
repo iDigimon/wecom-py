@@ -1,4 +1,4 @@
-"""Exercise the first six contract paths with fake identities only."""
+"""Exercise core resources and usage examples with fake identities."""
 
 import asyncio
 import json
@@ -61,6 +61,14 @@ class Recorder:
         if path == "/cgi-bin/user/get":
             assert params == {"userid": "member"}
             return httpx.Response(200, json={"userid": "member", "extension": False})
+        if path == "/cgi-bin/externalcontact/get_product_album_list":
+            assert request.method == "POST" and json.loads(request.content) == {
+                "limit": 20
+            }
+            return httpx.Response(200, json={"product_list": [], "next_cursor": "next"})
+        if path == "/cgi-bin/externalcontact/customer_acquisition_quota":
+            assert request.method == "GET" and not params
+            return httpx.Response(200, json={"balance": 0})
         if path == "/cgi-bin/message/send":
             assert json.loads(request.content) == dict(
                 touser="member", agentid=1, msgtype="text", text={"content": "example"}
@@ -233,7 +241,7 @@ def test_examples(monkeypatch, tmp_path):
         flags=re.M | re.S,
     )
     snippets = re.findall(r"^```python\n(.*?)^```", examples, re.M | re.S)
-    assert len(snippets) == 4
+    assert len(snippets) == 5
     for index, source in enumerate(snippets):
         path = tmp_path / f"example_{index}.py"
         path.write_text(source, encoding="utf-8")
@@ -247,9 +255,16 @@ def test_examples(monkeypatch, tmp_path):
                     namespace["DirectoryAPI"](client).get(user_id="")
         elif "member" in namespace:
             assert namespace["member"].user_id == "member"
+        elif "ProductAPI" in namespace:
+            assert namespace["page"].product_list == []
+            assert namespace["page"].next_cursor == "next"
+            assert namespace["quota"].balance == 0
         else:
             assert namespace["result"].msg_id == "delivered"
     assert trace.paths == ["/cgi-bin/gettoken", "/cgi-bin/user/get"] * 4 + [
+        "/cgi-bin/gettoken",
+        "/cgi-bin/externalcontact/get_product_album_list",
+        "/cgi-bin/externalcontact/customer_acquisition_quota",
         "/cgi-bin/gettoken",
         "/cgi-bin/message/send",
         "/cgi-bin/gettoken",

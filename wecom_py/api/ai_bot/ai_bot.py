@@ -64,7 +64,7 @@ class AiBotAPI(WorkAPI):
             result_processor=response_parser(BotTokenResponse),
         )
 
-    def response(
+    def reply(
         self, *, response_code: str, **fields: Unpack[ResponseBody]
     ) -> StatusResponse:
         """接口英文名：response.

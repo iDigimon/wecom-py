@@ -22,7 +22,7 @@ from .. import WorkAPI
 class VipAPI(WorkAPI):
     """企业微信 security.vip 资源."""
 
-    def batch_add_job_result(
+    def get_batch_add_job_result(
         self, **fields: Unpack[BatchAddJobResultBody]
     ) -> BatchAddJobResultResponse:
         """接口英文名：batch_add_job_result.
@@ -52,7 +52,7 @@ class VipAPI(WorkAPI):
             result_processor=response_parser(BatchAddJobResultResponse),
         )
 
-    def batch_del_job_result(
+    def get_batch_del_job_result(
         self, **fields: Unpack[BatchDelJobResultBody]
     ) -> BatchDelJobResultResponse:
         """接口英文名：batch_del_job_result.

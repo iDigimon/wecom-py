@@ -404,7 +404,7 @@ class SmartDocAPI(WorkAPI):
             result_processor=response_parser(PublishResponse),
         )
 
-    async def publish_setting(
+    async def set_publish_setting(
         self, **fields: Unpack[PublishSettingBody]
     ) -> StatusResponse:
         """接口英文名：publish_setting.

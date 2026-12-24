@@ -1,4 +1,4 @@
-"""企业微信 user 数据模型."""
+"""企业通讯录成员的数据模型."""
 
 from typing import Annotated, Literal, Optional
 
@@ -10,9 +10,97 @@ from ..core.models import (
     IntOption,
     JSONValue,
     RequestFields,
+    StatusResponse,
     max_utf8_bytes,
 )
-from ..core.models import StatusResponse as StatusResponse
+
+
+class InviteBody(TypedDict, total=False):
+    """邀请成员的 JSON 业务字段.
+
+    Attributes:
+        user: 成员ID列表, 最多支持1000个。
+        party: 部门ID列表，最多支持100个。
+        tag: 标签ID列表，最多支持100个。
+    """
+
+    user: Annotated[list[str], Field(max_length=1000)]
+    party: Annotated[list[int], Field(max_length=100)]
+    tag: Annotated[list[int], Field(max_length=100)]
+
+
+class InviteResponse(StatusResponse):
+    """邀请成员的返回字段.
+
+    Attributes:
+        invalid_user: 非法成员列表，协议字段 invaliduser。
+        invalid_party: 非法部门列表，协议字段 invalidparty。
+        invalid_tag: 非法标签列表，协议字段 invalidtag。
+    """
+
+    invalid_user: JSONValue = Field(
+        None, alias="invaliduser", description="非法成员列表"
+    )
+    invalid_party: JSONValue = Field(
+        None, alias="invalidparty", description="非法部门列表"
+    )
+    invalid_tag: JSONValue = Field(None, alias="invalidtag", description="非法标签列表")
+
+
+class OpenUserIdToUserIdBody(TypedDict, total=False):
+    """将服务商或机器人的密文成员 ID 转为企业 userid的 JSON 业务字段.
+
+    Attributes:
+        open_user_id_list: open_userid列表，最多不超过1000个。必须是source_agentid对应的应用所获取，协议字段 open_userid_list，必填。
+        source_agent_id: 企业授权的代开发自建应用或第三方应用的agentid，协议字段 source_agentid。
+    """
+
+    open_user_id_list: Required[
+        Annotated[list[str], Field(alias="open_userid_list", max_length=1000)]
+    ]
+    source_agent_id: Annotated[int, Field(alias="source_agentid")]
+
+
+class OpenUserIdToUserIdResponse(StatusResponse):
+    """将服务商或机器人的密文成员 ID 转为企业 userid的返回字段.
+
+    Attributes:
+        user_id_list: 明文userid，协议字段 userid_list。
+        invalid_open_user_id_list: 不合法的open_userid列表，协议字段 invalid_open_userid_list。
+    """
+
+    user_id_list: JSONValue = Field(None, alias="userid_list", description="明文userid")
+    invalid_open_user_id_list: JSONValue = Field(
+        None, alias="invalid_open_userid_list", description="不合法的open_userid列表"
+    )
+
+
+class UserIdToOpenUserIdBody(TypedDict, total=False):
+    """将企业 userid 转为服务商的 open_userid的 JSON 业务字段.
+
+    Attributes:
+        user_id_list: 获取到的成员ID列表，最多不超过1000个，协议字段 userid_list，必填。
+    """
+
+    user_id_list: Required[
+        Annotated[list[str], Field(alias="userid_list", max_length=1000)]
+    ]
+
+
+class UserIdToOpenUserIdResponse(StatusResponse):
+    """将企业 userid 转为服务商的 open_userid的返回字段.
+
+    Attributes:
+        open_user_id_list: 该服务商第三方应用下的成员ID，协议字段 open_userid_list。
+        invalid_user_id_list: 转换失败的userid列表，协议字段 invalid_userid_list。
+    """
+
+    open_user_id_list: JSONValue = Field(
+        None, alias="open_userid_list", description="该服务商第三方应用下的成员ID"
+    )
+    invalid_user_id_list: JSONValue = Field(
+        None, alias="invalid_userid_list", description="转换失败的userid列表"
+    )
 
 
 class ProfileText(RequestFields, total=False):

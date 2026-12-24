@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -13,31 +14,30 @@ SECTIONS = {
     "通讯录与应用消息": (
         "user",
         "department",
+        "contact_sync",
+        "contact_export",
+        "chat",
+        "app_chat",
         "message",
         "media",
         "webhook",
-        "cgi_bin",
     ),
     "身份与授权": (
+        "auth",
+        "ticket",
         "service",
         "corp_group",
         "ai_bot",
         "open_hw",
         "mini_program",
-        "sync",
     ),
     "企业与应用管理": (
         "agent",
-        "auth",
         "corp",
-        "batch",
         "contact_rule",
-        "export",
         "id_convert",
         "tag",
-        "ticket",
         "menu",
-        "app_chat",
     ),
     "客户联系与客服": ("external_contact", "kf", "chat_data", "msg_audit"),
     "办公与行业应用": (
@@ -80,20 +80,22 @@ def load(source: Path) -> list[dict]:
     records = []
     identifiers = set()
     routes = set()
+    resources = set()
     for line in source.read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
         name = row["id"]
         key = (row["host"], row["method"], row["path"])
-        if name in identifiers or key in routes:
-            raise ValueError(f"Duplicate route or identifier: {name}")
+        resource = row["resource"]
+        if name in identifiers or key in routes or resource in resources:
+            raise ValueError(f"Duplicate route, resource or identifier: {name}")
         identifiers.add(name)
         routes.add(key)
-        module = name.partition(".")[0]
+        resources.add(resource)
         if not (
             row["host"] == "qyapi.weixin.qq.com"
             and row["method"] in {"GET", "POST"}
             and row["path"].startswith("/cgi-bin/")
-            and row["resource"].startswith(f"api.{module}.")
+            and re.fullmatch(r"api(?:\.[a-z]\w*)+\.[A-Z]\w*API\.[a-z]\w*", resource)
             and row["source_url"].startswith(
                 "https://developer.work.weixin.qq.com/document/path/"
             )
@@ -209,7 +211,8 @@ def render(records: list[dict]) -> str:
     """
     groups = defaultdict(list)
     for row in records:
-        groups[row["id"].partition(".")[0]].append(row)
+        # Stable route IDs can outlive the original Python module layout.
+        groups[row["resource"].split(".", 2)[1]].append(row)
     modules = [name for section in SECTIONS.values() for name in section]
     if set(groups) != set(modules) or len(modules) != len(groups):
         raise ValueError(
@@ -224,7 +227,7 @@ def render(records: list[dict]) -> str:
         "",
         "按业务选择模块，点击接口名称可查看企业微信官方文档。表中的方法路径省略了 `wecom_py.api.` 前缀。",
         "",
-        "例如，调用 `user.UserAPI.get` 时，从 `wecom_py.api.user` 导入 `UserAPI`，再调用 `UserAPI(client).get(user_id=...)`。异步调用从 `wecom_py.aio_api.user` 导入同名类，并在调用前加上 `await`。",
+        "例如，要获取商品图册列表，从 `wecom_py.api.external_contact.product` 导入 `ProductAPI`，调用 `ProductAPI(client).get_product_album_list()`。异步调用从 `wecom_py.aio_api.external_contact.product` 导入同名类，并在调用前加上 `await`。",
         "",
         "“受限身份”列仅列出明确不支持的应用身份。实际可访问的数据取决于企业授权和应用可见范围。",
         "",
@@ -247,7 +250,7 @@ def render(records: list[dict]) -> str:
                     "| --- | --- | --- | --- | --- | --- |",
                 ]
             )
-            for row in sorted(groups[name], key=lambda r: r["id"]):
+            for row in sorted(groups[name], key=lambda r: r["resource"]):
                 denied = "、".join(ROLES[key] for key in row["unsupported"]) or "—"
                 label = row["title"].replace("|", "／")
                 resource = row["resource"].removeprefix("api.")

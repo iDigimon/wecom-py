@@ -1,7 +1,8 @@
-"""企业微信 auth 接口."""
+"""企业应用凭据与访问用户身份接口."""
 
 from typing_extensions import Unpack
 
+from ..core.models import AccessTokenResponse
 from ..core.responses import response_parser
 from ..models.auth import (
     GetTfaInfoBody,
@@ -10,12 +11,12 @@ from ..models.auth import (
     GetUserDetailResponse,
     GetUserInfoResponse,
 )
-from ..models.query import BoundedCodeParams
+from ..models.query import BoundedCodeParams, CorpTokenParams
 from . import WorkAPI
 
 
 class AuthAPI(WorkAPI):
-    """企业微信 auth 资源."""
+    """获取企业应用凭据并查询访问用户身份."""
 
     def get_tfa_info(self, **fields: Unpack[GetTfaInfoBody]) -> GetTfaInfoResponse:
         """接口英文名：get_tfa_info.
@@ -44,6 +45,32 @@ class AuthAPI(WorkAPI):
             json=self._checked_body(GetTfaInfoBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetTfaInfoResponse),
+        )
+
+    def get_token(self) -> AccessTokenResponse:
+        """接口英文名：gettoken.
+
+        该接口用于获取当前企业应用的接口调用凭据。
+
+        https://developer.work.weixin.qq.com/document/path/91039
+
+        Returns:
+            AccessTokenResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+        """
+        self.client._require_role("self-built", "customized")
+        return self._request(
+            "GET",
+            "/cgi-bin/gettoken",
+            params=CorpTokenParams(
+                corp_id=self.client._require_credential("app_id"),
+                corp_secret=self.client._require_credential("secret_id"),
+            ).to_payload(),
+            credential=None,
+            allow_retry=False,
+            result_processor=response_parser(AccessTokenResponse),
         )
 
     def get_user_detail(

@@ -14,7 +14,7 @@ from .core import TokenStore
 from .core._refresh_lock import RefreshLock
 from .core.transport import ClientSession, check_status
 from .exceptions import WorkAPIError, WorkNetworkError, WorkSystemError
-from .models.media.media import MediaDownload
+from .models.media import MediaDownload
 from .response_decoder import ResponseDecoder
 from .result_processor import ResultProcessor
 

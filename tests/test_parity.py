@@ -158,6 +158,10 @@ def test_resources():
         assert row["conditions"] in doc
         assert ast.unparse(methods[-1].returns) == row["response"]
         module, cls, method = key.rsplit(".", 2)
+        subject = module.rsplit(".", 1)[-1]
+        assert cls == "".join(word.capitalize() for word in subject.split("_")) + "API"
+        assert not re.fullmatch(r"get|list|batch|cgi_bin|v\d+", subject), key
+        assert method not in {"token", "quota", "statistic"}, key
         resource = getattr(import_module("wecom_py." + module), cls)
         counterpart = getattr(import_module("wecom_py.aio_" + module), cls)
         a = getattr(resource, method)
@@ -170,6 +174,25 @@ def test_resources():
         if fields and get_origin(fields.annotation) is Unpack:
             (model,) = get_args(fields.annotation)
             check_fields(doc, model)
+
+
+def test_list_operations():
+    """Keep list operations on their business resource with their original names."""
+    for package in ("api", "aio_api"):
+        user = import_module(f"wecom_py.{package}.user").UserAPI
+        for name in ("list", "list_id", "simple_list", "list_member_auth"):
+            assert callable(getattr(user, name))
+        product = import_module(
+            f"wecom_py.{package}.external_contact.product"
+        ).ProductAPI
+        for name in (
+            "add_product_album",
+            "get_product_album",
+            "get_product_album_list",
+            "update_product_album",
+            "delete_product_album",
+        ):
+            assert callable(getattr(product, name))
 
 
 @pytest.mark.parametrize(

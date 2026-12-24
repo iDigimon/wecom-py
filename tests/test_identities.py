@@ -18,7 +18,12 @@ from wecom_py import (
 )
 from wecom_py.api.mini_program import MiniProgramAPI
 from wecom_py.api.open_hw.device import DeviceAPI
+from wecom_py.api.service.auth import AuthAPI
 from wecom_py.core import MemoryTokenStore
+from wecom_py.models.service.auth import (
+    GetPermanentCodeResponse,
+    GetPermanentCodeV2Response,
+)
 
 
 def test_app_credentials():
@@ -196,6 +201,55 @@ def test_tenant_tickets(monkeypatch):
         now[0] += 28
         assert asyncio.run(first.aget_access_token()) == "first"
         assert tickets == ["100", "128"]
+
+
+def test_authorization_versions():
+    """Keep the two authorization code exchanges and their response models distinct."""
+    paths = []
+
+    def respond(request):
+        """Check the suite credential and the one-time authorization code.
+
+        Args:
+            request: Outgoing suite or authorization request.
+
+        Returns:
+            Synthetic token or version-specific authorization payload.
+        """
+        path = request.url.path
+        paths.append(path)
+        if path == "/cgi-bin/service/get_suite_token":
+            return httpx.Response(
+                200, json={"suite_access_token": "suite", "expires_in": 600}
+            )
+        assert dict(request.url.params) == {"suite_access_token": "suite"}
+        body = json.loads(request.content)
+        if path == "/cgi-bin/service/get_permanent_code":
+            assert body == {"auth_code": "first"}
+            return httpx.Response(200, json={"access_token": "corp", "expires_in": 60})
+        assert path == "/cgi-bin/service/v2/get_permanent_code"
+        assert body == {"auth_code": "second"}
+        return httpx.Response(200, json={"permanent_code": "issued"})
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as pool:
+        client = ThirdPartyClient(
+            suite_id="id",
+            suite_secret="example",
+            suite_ticket="ticket",
+            http_client=pool,
+        )
+        auth = AuthAPI(client)
+        first = auth.get_permanent_code(auth_code="first")
+        second = auth.get_permanent_code_v2(auth_code="second")
+        assert isinstance(first, GetPermanentCodeResponse)
+        assert first.access_token == "corp" and first.expires_in == 60
+        assert isinstance(second, GetPermanentCodeV2Response)
+        assert second.permanent_code == "issued"
+        assert paths == [
+            "/cgi-bin/service/get_suite_token",
+            "/cgi-bin/service/get_permanent_code",
+            "/cgi-bin/service/v2/get_permanent_code",
+        ]
 
 
 def test_downstream(monkeypatch):

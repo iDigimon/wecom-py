@@ -1,8 +1,22 @@
-"""企业微信 ticket 数据模型."""
+"""企业及应用签名票据的数据模型."""
 
 from pydantic import Field
 
 from ..core.models import JSONValue, StatusResponse
+
+
+class GetJsApiTicketResponse(StatusResponse):
+    """获取企业的 JS-SDK 签名票据的返回字段.
+
+    Attributes:
+        ticket: 生成签名所需的 jsapi_ticket，最长为512字节。
+        expires_in: 凭证的有效时间（秒）。
+    """
+
+    ticket: JSONValue = Field(
+        None, description="生成签名所需的 jsapi_ticket，最长为512字节"
+    )
+    expires_in: JSONValue = Field(None, description="凭证的有效时间（秒）")
 
 
 class GetResponse(StatusResponse):

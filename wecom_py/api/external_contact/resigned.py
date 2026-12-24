@@ -45,7 +45,7 @@ class ResignedAPI(WorkAPI):
             result_processor=response_parser(TransferCustomerResponse),
         )
 
-    def transfer_result(
+    def get_transfer_result(
         self, **fields: Unpack[TransferResultBody]
     ) -> TransferResultResponse:
         """接口英文名：transfer_result.

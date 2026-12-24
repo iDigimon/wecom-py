@@ -87,6 +87,26 @@ member = asyncio.run(read_member())
 
 在已有事件循环的异步函数中，直接使用 `member = await read_member()`。
 
+## 按业务选择资源
+
+在[接口索引](https://github.com/iDigimon/wecom-py/blob/main/API.md)中找到要调用的方法。方法路径的最后两段是类名和方法名，前面的部分是相对于 `wecom_py.api` 的模块路径。
+
+例如，查询[客户联系](https://github.com/iDigimon/wecom-py/blob/main/API.md#external_contact)中的商品图册和获客额度，可以用同一个客户端分别调用两个资源。应用需要具备对应权限。
+
+```python
+import os
+
+from wecom_py import Client
+from wecom_py.api.external_contact.customer_acquisition import CustomerAcquisitionAPI
+from wecom_py.api.external_contact.product import ProductAPI
+
+with Client(app_id=os.environ["CORPID"], secret_id=os.environ["APP_SECRET"]) as client:
+    page = ProductAPI(client).get_product_album_list(limit=20)
+    quota = CustomerAcquisitionAPI(client).get_quota()
+```
+
+`page.product_list` 是当前页的商品列表。若 `page.next_cursor` 非空，下次查询时将它传给 `cursor`。通过 `quota.balance` 读取剩余获客额度。
+
 ## 发送应用消息
 
 以下示例会向 `USER_ID` 指定的成员发送一条文本消息。另需设置 `AGENT_ID`（应用的数字 ID）和 `MESSAGE_TEXT`（消息正文）。发送前请确认接收人和内容。

@@ -583,9 +583,9 @@ def test_ticket_updates(monkeypatch):
             200, json={kind + "_access_token": "issued", "expires_in": 30}
         )
 
-    from wecom_py.aio_api.open_hw import OpenHwAPI as AsyncOpenHwAPI
-    from wecom_py.aio_api.service import ServiceAPI as AsyncServiceAPI
-    from wecom_py.api.open_hw import OpenHwAPI
+    from wecom_py.aio_api.open_hw.model import ModelAPI as AsyncModelAPI
+    from wecom_py.aio_api.service.auth import AuthAPI as AsyncAuthAPI
+    from wecom_py.api.open_hw.model import ModelAPI
 
     store = Store()
     pool = httpx.Client(transport=httpx.MockTransport(handle), trust_env=False)
@@ -609,7 +609,7 @@ def test_ticket_updates(monkeypatch):
         with pytest.raises(TicketError):
             app.get_suite_access_token()
         with pytest.raises(TicketError):
-            OpenHwAPI(hw).get_model_token()
+            ModelAPI(hw).get_model_token()
         assert not requests
         body, query = packet(BODIES["suite.suite_ticket"], "suite")
         assert cb.dispatch(body, **query).ticket_update == "saved"
@@ -631,12 +631,12 @@ def test_ticket_updates(monkeypatch):
         now[0] += 20
         assert asyncio.run(app.aget_suite_access_token()) == "issued"
         assert requests[-1] == ("suite", "new") and reads[-1] != threading.get_ident()
-        asyncio.run(AsyncServiceAPI(app).get_suite_token())
+        asyncio.run(AsyncAuthAPI(app).get_suite_token())
         assert reads[-1] != threading.get_ident()
         data, sign = packet(BODIES["model.model_ticket"], "model")
         assert model.dispatch(data, **sign).ticket_update == "saved"
-        assert OpenHwAPI(hw).get_model_token().model_access_token == "issued"
-        asyncio.run(AsyncOpenHwAPI(hw).get_model_token())
+        assert ModelAPI(hw).get_model_token().model_access_token == "issued"
+        asyncio.run(AsyncModelAPI(hw).get_model_token())
         assert reads[-1] != threading.get_ident() and requests[-1] == (
             "model",
             "test-ticket",

@@ -401,7 +401,9 @@ class SmartDocAPI(WorkAPI):
             result_processor=response_parser(PublishResponse),
         )
 
-    def publish_setting(self, **fields: Unpack[PublishSettingBody]) -> StatusResponse:
+    def set_publish_setting(
+        self, **fields: Unpack[PublishSettingBody]
+    ) -> StatusResponse:
         """接口英文名：publish_setting.
 
         该接口用于修改发布页可查看范围。

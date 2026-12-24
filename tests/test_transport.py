@@ -9,7 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from wecom_py import Client, WorkAPIError, WorkNetworkError, WorkSystemError
-from wecom_py.api.agent import AgentAPI
+from wecom_py.api.agent.group import GroupAPI
 from wecom_py.api.media import MediaAPI
 from wecom_py.api.message import MessageAPI
 from wecom_py.api.webhook import WebhookAPI
@@ -284,7 +284,7 @@ def test_nested_extensions():
     with httpx.Client(transport=httpx.MockTransport(check)) as http:
         with Client(http_client=http) as client:
             client.token_store.set("access_token", "stored")
-            AgentAPI(client).replace_group(
+            GroupAPI(client).replace_group(
                 reset=True, extension={"foo_bar": [False, 0, None]}
             )
     assert sent == [{"reset": True, "extension": {"foo_bar": [False, 0, None]}}]

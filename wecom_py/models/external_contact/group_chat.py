@@ -1,12 +1,37 @@
-"""企业微信 external_contact.group_chat 数据模型."""
+"""客户群、进群方式与统计的数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, IntOption, JSONValue, RequestFields
-from ...core.models import StatusResponse as StatusResponse
+from ...core.models import (
+    BinaryFlag,
+    IntOption,
+    JSONValue,
+    RequestFields,
+    StatusResponse,
+)
+
+
+class OpenGidToChatIdBody(TypedDict, total=False):
+    """客户群opengid转换的 JSON 业务字段.
+
+    Attributes:
+        open_gid: 小程序在微信获取到的群ID，协议字段 opengid，必填。
+    """
+
+    open_gid: Required[Annotated[str, Field(alias="opengid")]]
+
+
+class OpenGidToChatIdResponse(StatusResponse):
+    """客户群opengid转换的返回字段.
+
+    Attributes:
+        chat_id: 可用于获取客户群详情的群标识。
+    """
+
+    chat_id: Optional[str] = Field(None, description="可用于获取客户群详情的群标识")
 
 
 class GroupOwners(RequestFields, total=False):

@@ -1,12 +1,11 @@
-"""企业微信 kf.account 数据模型."""
+"""客服账号及接入链接的数据模型."""
 
 from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, UInt32
-from ...core.models import StatusResponse as StatusResponse
+from ...core.models import JSONObject, StatusResponse, UInt32
 
 
 class AddBody(TypedDict, total=False):
@@ -77,3 +76,28 @@ class UpdateBody(TypedDict, total=False):
     open_kf_id: Required[Annotated[str, Field(alias="open_kfid")]]
     name: str
     media_id: str
+
+
+class AddContactWayBody(TypedDict, total=False):
+    """获取客服账号链接的 JSON 业务字段.
+
+    Attributes:
+        open_kf_id: 客服账号ID，协议字段 open_kfid，必填。
+        scene: 场景值，字符串类型，由开发者自定义。不多于32字节字符串取值范围(正则表达式)：[0-9a-zA-Z_-]*。
+    """
+
+    open_kf_id: Required[Annotated[str, Field(alias="open_kfid")]]
+    scene: str
+
+
+class AddContactWayResponse(StatusResponse):
+    """获取客服账号链接的返回字段.
+
+    Attributes:
+        url: 客服链接，开发者可将该链接嵌入到H5页面中，用户点击链接即可向对应的微信客服账号发起咨询。
+    """
+
+    url: Optional[str] = Field(
+        None,
+        description="客服链接，开发者可将该链接嵌入到H5页面中，用户点击链接即可向对应的微信客服账号发起咨询",
+    )

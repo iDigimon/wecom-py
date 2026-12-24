@@ -1,4 +1,4 @@
-"""企业微信 user 接口."""
+"""企业通讯录成员接口."""
 
 from typing import List
 
@@ -31,6 +31,8 @@ from ..models.user import (
     GetUserIdByEmailResponse,
     GetUserIdResponse,
     GetUserInfoResponse,
+    InviteBody,
+    InviteResponse,
     ListIdBody,
     ListIdResponse,
     ListMemberAuthBody,
@@ -38,16 +40,20 @@ from ..models.user import (
     ListResponse,
     ListSelectedTicketUserBody,
     ListSelectedTicketUserResponse,
+    OpenUserIdToUserIdBody,
+    OpenUserIdToUserIdResponse,
     SimpleListResponse,
     TfaSuccBody,
     UpdateBody,
     UpdateRequestBody,
+    UserIdToOpenUserIdBody,
+    UserIdToOpenUserIdResponse,
 )
 from . import WorkAPI
 
 
 class UserAPI(WorkAPI):
-    """企业微信 user 资源."""
+    """管理企业通讯录成员."""
 
     @renamed_keywords(userid="user_id")
     def auth_succ(self, *, user_id: str) -> StatusResponse:
@@ -312,6 +318,31 @@ class UserAPI(WorkAPI):
             result_processor=response_parser(GetResponse),
         )
 
+    def get_user_id(self, **fields: Unpack[GetUserIdBody]) -> GetUserIdResponse:
+        """接口英文名：getuserid.
+
+        该接口用于手机号获取userid。
+
+        https://developer.work.weixin.qq.com/document/path/95402
+
+        Args:
+            **fields: GetUserIdBody 定义的关键字参数。
+                mobile: 必填。用户在企业微信通讯录中的手机号码。长度为5~32个字节。
+
+        Returns:
+            GetUserIdResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+            ValueError: 请求字段或凭据不符合接口要求。
+        """
+        return self._request(
+            "POST",
+            "/cgi-bin/user/getuserid",
+            json=self._checked_body(GetUserIdBody, fields),
+            result_processor=response_parser(GetUserIdResponse),
+        )
+
     def get_user_id_by_email(
         self, **fields: Unpack[GetUserIdByEmailBody]
     ) -> GetUserIdByEmailResponse:
@@ -340,31 +371,6 @@ class UserAPI(WorkAPI):
             result_processor=response_parser(GetUserIdByEmailResponse),
         )
 
-    def get_user_id(self, **fields: Unpack[GetUserIdBody]) -> GetUserIdResponse:
-        """接口英文名：getuserid.
-
-        该接口用于手机号获取userid。
-
-        https://developer.work.weixin.qq.com/document/path/95402
-
-        Args:
-            **fields: GetUserIdBody 定义的关键字参数。
-                mobile: 必填。用户在企业微信通讯录中的手机号码。长度为5~32个字节。
-
-        Returns:
-            GetUserIdResponse 对象，保留微信返回的业务字段。
-
-        Raises:
-            WorkAPIError: 企业微信拒绝本次操作。
-            ValueError: 请求字段或凭据不符合接口要求。
-        """
-        return self._request(
-            "POST",
-            "/cgi-bin/user/getuserid",
-            json=self._checked_body(GetUserIdBody, fields),
-            result_processor=response_parser(GetUserIdResponse),
-        )
-
     def get_user_info(self, *, code: str) -> GetUserInfoResponse:
         """接口英文名：getuserinfo.
 
@@ -388,6 +394,39 @@ class UserAPI(WorkAPI):
             params=CodeParams(code=code).to_payload(),
             allow_retry=False,
             result_processor=response_parser(GetUserInfoResponse),
+        )
+
+    def invite(self, **fields: Unpack[InviteBody]) -> InviteResponse:
+        """接口英文名：invite.
+
+        该接口用于邀请成员。
+
+        user、party 和 tag 至少提供一个非空列表。
+
+        https://developer.work.weixin.qq.com/document/path/90975
+
+        Args:
+            **fields: InviteBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                user: 成员ID列表, 最多支持1000个。
+                party: 部门ID列表，最多支持100个。
+                tag: 标签ID列表，最多支持100个。
+
+        Returns:
+            InviteResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+            ValueError: 请求字段或凭据不符合接口要求。
+        """
+        return self._request(
+            "POST",
+            "/cgi-bin/batch/invite",
+            json=wire_body(
+                InviteBody,
+                fields,
+                any_of=("user", "party", "tag"),
+            ),
+            result_processor=response_parser(InviteResponse),
         )
 
     def list(self, *, department_id: int) -> ListResponse:
@@ -496,6 +535,38 @@ class UserAPI(WorkAPI):
             result_processor=response_parser(ListSelectedTicketUserResponse),
         )
 
+    def open_user_id_to_user_id(
+        self, **fields: Unpack[OpenUserIdToUserIdBody]
+    ) -> OpenUserIdToUserIdResponse:
+        """接口英文名：openuserid_to_userid.
+
+        该接口用于将服务商或机器人的密文成员 ID 转为企业 userid。
+
+        代开发应用、第三方应用暂不支持此接口。
+
+        https://developer.work.weixin.qq.com/document/path/95884
+
+        Args:
+            **fields: OpenUserIdToUserIdBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                open_user_id_list: 必填。open_userid列表，最多不超过1000个。
+                    必须是source_agentid对应的应用所获取，协议字段 open_userid_list。
+                source_agent_id: 企业授权的代开发自建应用或第三方应用的agentid，协议字段 source_agentid。
+
+        Returns:
+            OpenUserIdToUserIdResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+            ValueError: 请求字段或凭据不符合接口要求。
+        """
+        return self._request(
+            "POST",
+            "/cgi-bin/batch/openuserid_to_userid",
+            json=self._checked_body(OpenUserIdToUserIdBody, fields),
+            unsupported=("customized", "third-party"),
+            result_processor=response_parser(OpenUserIdToUserIdResponse),
+        )
+
     def simple_list(self, *, department_id: int) -> SimpleListResponse:
         """接口英文名：simplelist.
 
@@ -601,4 +672,34 @@ class UserAPI(WorkAPI):
             json=self._checked_body(UpdateRequestBody, {"user_id": user_id, **fields}),
             unsupported=("customized",),
             result_processor=response_parser(StatusResponse),
+        )
+
+    def user_id_to_open_user_id(
+        self, **fields: Unpack[UserIdToOpenUserIdBody]
+    ) -> UserIdToOpenUserIdResponse:
+        """接口英文名：userid_to_openuserid.
+
+        该接口用于将企业 userid 转为服务商的 open_userid。
+
+        自建应用暂不支持此接口。
+
+        https://developer.work.weixin.qq.com/document/path/96516
+
+        Args:
+            **fields: UserIdToOpenUserIdBody 定义的关键字参数。
+                user_id_list: 必填。获取到的成员ID列表，最多不超过1000个，协议字段 userid_list。
+
+        Returns:
+            UserIdToOpenUserIdResponse 对象，保留微信返回的业务字段。
+
+        Raises:
+            WorkAPIError: 企业微信拒绝本次操作。
+            ValueError: 请求字段或凭据不符合接口要求。
+        """
+        return self._request(
+            "POST",
+            "/cgi-bin/batch/userid_to_openuserid",
+            json=self._checked_body(UserIdToOpenUserIdBody, fields),
+            unsupported=("self-built",),
+            result_processor=response_parser(UserIdToOpenUserIdResponse),
         )

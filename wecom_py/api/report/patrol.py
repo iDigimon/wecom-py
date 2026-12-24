@@ -23,7 +23,7 @@ from .. import WorkAPI
 class PatrolAPI(WorkAPI):
     """企业微信 report.patrol 资源."""
 
-    def category_statistic(
+    def get_category_statistic(
         self, **fields: Unpack[CategoryStatisticBody]
     ) -> CategoryStatisticResponse:
         """接口英文名：category_statistic.
