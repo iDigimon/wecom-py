@@ -254,6 +254,8 @@ class CheckInAPI(WorkAPI):
 
         该接口用于获取打卡记录数据。
 
+        查询跨度不能超过30天。
+
         https://developer.work.weixin.qq.com/document/path/90262
 
         Args:
@@ -274,7 +276,11 @@ class CheckInAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/checkin/getcheckindata",
-            json=self._checked_body(GetCheckInDataBody, fields),
+            json=self._checked_body(
+                GetCheckInDataBody,
+                fields,
+                max_days=30,
+            ),
             result_processor=response_parser(GetCheckInDataResponse),
         )
 
@@ -313,6 +319,8 @@ class CheckInAPI(WorkAPI):
 
         该接口用于获取打卡人员排班信息。
 
+        查询跨度不能超过一个月（按 31 天上限校验）。
+
         https://developer.work.weixin.qq.com/document/path/93380
 
         Args:
@@ -331,7 +339,11 @@ class CheckInAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/checkin/getcheckinschedulist",
-            json=self._checked_body(GetCheckInScheduleListBody, fields),
+            json=self._checked_body(
+                GetCheckInScheduleListBody,
+                fields,
+                max_days=31,
+            ),
             result_processor=response_parser(GetCheckInScheduleListResponse),
         )
 

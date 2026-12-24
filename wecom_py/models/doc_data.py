@@ -1,6 +1,6 @@
 """企业微信 doc_data 数据模型."""
 
-from typing import Optional
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import TypedDict
@@ -39,7 +39,7 @@ class GetAuthUserListBody(TypedDict, total=False):
     """
 
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
 
 
 class GetAuthUserListResponse(StatusResponse):

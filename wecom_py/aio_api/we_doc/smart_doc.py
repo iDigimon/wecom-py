@@ -376,6 +376,8 @@ class SmartDocAPI(WorkAPI):
 
         该接口用于发布智能文档。
 
+        publish_range 为 4 时须提供 auth_list。
+
         https://developer.work.weixin.qq.com/document/path/101616
 
         Args:
@@ -394,7 +396,11 @@ class SmartDocAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/wedoc/smartdoc/publish",
-            json=self._checked_body(PublishBody, fields),
+            json=self._checked_body(
+                PublishBody,
+                fields,
+                any_of=("auth_list",) if fields.get("publish_range") == 4 else (),
+            ),
             result_processor=response_parser(PublishResponse),
         )
 
@@ -404,6 +410,8 @@ class SmartDocAPI(WorkAPI):
         """接口英文名：publish_setting.
 
         该接口用于修改发布页可查看范围。
+
+        publish_range 为 4 时须提供 auth_list。
 
         https://developer.work.weixin.qq.com/document/path/101618
 
@@ -423,7 +431,11 @@ class SmartDocAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/wedoc/smartdoc/publish_setting",
-            json=self._checked_body(PublishSettingBody, fields),
+            json=self._checked_body(
+                PublishSettingBody,
+                fields,
+                any_of=("auth_list",) if fields.get("publish_range") == 4 else (),
+            ),
             result_processor=response_parser(StatusResponse),
         )
 

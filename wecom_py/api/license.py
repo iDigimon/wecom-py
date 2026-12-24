@@ -272,6 +272,8 @@ class LicenseAPI(WorkAPI):
 
         该接口用于下单购买账号。
 
+        每家企业的基础账号与互通账号数量不能同时为零。每类最多 100 万个，新购时长为 31 至 1860 天。
+
         https://developer.work.weixin.qq.com/document/path/95644
 
         Args:
@@ -296,7 +298,10 @@ class LicenseAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/license/create_new_order",
-            json=self._checked_body(CreateNewOrderBody, fields),
+            json=self._checked_body(
+                CreateNewOrderBody,
+                fields,
+            ),
             credential="provider",
             result_processor=response_parser(CreateNewOrderResponse),
         )
@@ -308,12 +313,14 @@ class LicenseAPI(WorkAPI):
 
         该接口用于创建多企业新购任务。
 
+        每家企业的基础账号与互通账号数量不能同时为零。每类最多 100 万个，新购时长为 31 至 1860 天。
+
         https://developer.work.weixin.qq.com/document/path/98892
 
         Args:
             **fields: CreateNewOrderJobBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
                 buy_list: 必填。企业新购信息列表。每次最多传10个，每个jobid最多关联100000个BuyInfo。
-                    每项可传 corpid、account_count、account_duration 等。
+                    每项须含 corpid、account_count、account_duration。
                 job_id: 多企业新购任务id：不传：默认创建一个新任务。
                     有传：必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid。
 
@@ -327,7 +334,10 @@ class LicenseAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/license/create_new_order_job",
-            json=self._checked_body(CreateNewOrderJobBody, fields),
+            json=self._checked_body(
+                CreateNewOrderJobBody,
+                fields,
+            ),
             credential="provider",
             result_processor=response_parser(CreateNewOrderJobResponse),
         )
@@ -571,6 +581,8 @@ class LicenseAPI(WorkAPI):
 
         该接口用于获取订单列表。
 
+        查询跨度不能超过31天。start_time 和 end_time 须同时提供或同时省略。
+
         https://developer.work.weixin.qq.com/document/path/95647
 
         Args:
@@ -593,7 +605,12 @@ class LicenseAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/license/list_order",
-            json=wire_body(ListOrderBody, fields),
+            json=wire_body(
+                ListOrderBody,
+                fields,
+                max_days=31,
+                together=("start_time", "end_time"),
+            ),
             credential="provider",
             result_processor=response_parser(ListOrderResponse),
         )

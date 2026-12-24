@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ....core.models import IntOption, JSONValue, RequestFields
+from ....core.models import IntOption, JSONValue, RequestFields, UInt32
 from ....core.models import StatusResponse as StatusResponse
 
 
@@ -168,7 +168,7 @@ class ModRuleMemberBody(TypedDict, total=False):
     """
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
-    rule_id: Required[int]
+    rule_id: Required[UInt32]
     add_member_range: RuleMembers
     del_member_range: RuleMembers
 
@@ -186,6 +186,6 @@ class UpdateSheetPrivBody(TypedDict, total=False):
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
     type: Required[IntOption[Literal[1, 2]]]
-    rule_id: int
+    rule_id: UInt32
     name: str
     priv_list: list[SheetPrivileges]

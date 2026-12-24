@@ -41,8 +41,10 @@ class CreateBody(TypedDict, total=False):
 
     name: str
     owner: str
-    user_list: Required[Annotated[list[str], Field(alias="userlist")]]
-    chat_id: Annotated[str, Field(alias="chatid")]
+    user_list: Required[
+        Annotated[list[str], Field(alias="userlist", min_length=2, max_length=2000)]
+    ]
+    chat_id: Annotated[str, Field(alias="chatid", max_length=32)]
 
 
 class CreateResponse(StatusResponse):

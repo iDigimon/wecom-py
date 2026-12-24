@@ -5,7 +5,7 @@ from typing_extensions import Unpack
 from ...core.models import StatusResponse
 from ...core.request import renamed_keywords
 from ...core.responses import response_parser
-from ...models.query import MemberDepartmentParams, UserIdParams
+from ...models.query import BoundedUserIdParams, MemberDepartmentParams, UserIdParams
 from ...models.school.user import (
     BatchCreateParentBody,
     BatchCreateParentResponse,
@@ -155,8 +155,8 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92336
 
         Args:
-            **fields: BatchUpdateParentBody 定义的关键字参数。
-                parents: 必填。家长列表，每次最多100个。每项须含 parent_userid。
+            **fields: BatchUpdateParentBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                parents: 家长列表，每次最多100个。每项须含 parent_userid。
 
         Returns:
             BatchUpdateParentResponse 对象，保留微信返回的业务字段。
@@ -182,8 +182,8 @@ class UserAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/92330
 
         Args:
-            **fields: BatchUpdateStudentBody 定义的关键字参数。
-                students: 必填。学生列表，每次最多100个。每项须含 student_userid。
+            **fields: BatchUpdateStudentBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                students: 学生列表，每次最多100个。每项须含 student_userid。
 
         Returns:
             BatchUpdateStudentResponse 对象，保留微信返回的业务字段。
@@ -333,7 +333,7 @@ class UserAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/school/user/get",
-            params=UserIdParams(user_id=user_id).to_payload(),
+            params=BoundedUserIdParams(user_id=user_id).to_payload(),
             result_processor=response_parser(GetResponse),
         )
 

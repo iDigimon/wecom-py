@@ -100,7 +100,7 @@ class GetBody(TypedDict, total=False):
         cal_id_list: 日历ID列表，调用创建日历接口后获得。一次最多可获取1000条，必填。
     """
 
-    cal_id_list: Required[list[str]]
+    cal_id_list: Required[Annotated[list[str], Field(max_length=1000)]]
 
 
 class GetResponse(StatusResponse):

@@ -180,6 +180,8 @@ class MeetingAPI(WorkAPI):
 
         仅已配置在会议可调用列表中的自建应用可调用。
 
+        查询跨度不能超过31天。
+
         https://developer.work.weixin.qq.com/document/path/98156
 
         Args:
@@ -203,7 +205,11 @@ class MeetingAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/meeting/get_attendee_list",
-            json=self._checked_body(GetAttendeeListBody, fields),
+            json=self._checked_body(
+                GetAttendeeListBody,
+                fields,
+                max_days=31,
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetAttendeeListResponse),
         )
@@ -493,6 +499,8 @@ class MeetingAPI(WorkAPI):
 
         该接口用于修改预约会议。
 
+        meeting_start 和 meeting_duration 须同时提供或同时省略。
+
         https://developer.work.weixin.qq.com/document/path/99047
 
         Args:
@@ -508,6 +516,8 @@ class MeetingAPI(WorkAPI):
                     可传 password、enable_waiting_room、allow_enter_before_host 等。
                 cal_id: 关联的日历标识。
                 reminders: 重复会议相关配置。可传 is_repeat、repeat_type、is_custom_repeat 等。
+                remind_time: 相对于会议开始时间的提醒提前量，单位为秒。
+                agent_id: 旧第三方多应用套件的应用 ID，协议字段 agentid。
 
         Returns:
             UpdateResponse 对象，保留微信返回的业务字段。
@@ -519,6 +529,10 @@ class MeetingAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/meeting/update",
-            json=self._checked_body(UpdateBody, fields),
+            json=self._checked_body(
+                UpdateBody,
+                fields,
+                together=("meeting_start", "meeting_duration"),
+            ),
             result_processor=response_parser(UpdateResponse),
         )

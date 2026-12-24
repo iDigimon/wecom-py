@@ -138,6 +138,8 @@ class ContentPrivAPI(WorkAPI):
 
         该接口用于更新智能表格子表权限。
 
+        type 为 2 时须提供 rule_id。
+
         https://developer.work.weixin.qq.com/document/path/99935
 
         Args:
@@ -158,6 +160,10 @@ class ContentPrivAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/wedoc/smartsheet/content_priv/update_sheet_priv",
-            json=self._checked_body(UpdateSheetPrivBody, fields),
+            json=self._checked_body(
+                UpdateSheetPrivBody,
+                fields,
+                required=("rule_id",) if fields.get("type") == 2 else (),
+            ),
             result_processor=response_parser(StatusResponse),
         )

@@ -34,6 +34,13 @@ CASES = {
         (FIXTURES / "routes.jsonl").read_text(encoding="utf-8").splitlines(),
     )
 }
+INVALID = {
+    row["id"]: row["invalid"]
+    for row in map(
+        json.loads,
+        (FIXTURES / "invalid_requests.jsonl").read_text(encoding="utf-8").splitlines(),
+    )
+}
 TOKEN_REPLIES = {
     r["path"]: CASES[r["id"]]["reply"]
     for r in ROUTES
@@ -136,6 +143,29 @@ def test_fixture_set():
     """Require exact correspondence, including non-positional changes."""
     assert set(CASES) == {row["id"] for row in ROUTES}
     assert len(CASES) == len(ROUTES)
+    assert INVALID.keys() <= CASES.keys()
+
+
+def invalid_arguments(route, args):
+    """Derive independent negative cases from the success arguments.
+
+    Args:
+        route: Contract identifier.
+        args: Valid caller arguments.
+
+    Yields:
+        Arguments with specified omissions, overrides or oversized strings and lists.
+    """
+    for case in INVALID.get(route, ()):
+        values = args.copy()
+        for key in case.get("omit", ()):
+            del values[key]
+        values.update(case.get("set", {}))
+        if "repeat" in case:
+            key, unit, count = case["repeat"]
+            values[key] = unit * count
+        assert values != args
+        yield values
 
 
 @pytest.mark.parametrize("row", ROUTES, ids=lambda r: r["id"])
@@ -222,6 +252,10 @@ def test_contract(row, monkeypatch, retry_waits):
                 for denied in row["unsupported"]:
                     with pytest.raises(ValueError):
                         await invoke(getattr(cls(clients[denied]), name), args)
+                for invalid in invalid_arguments(row["id"], args):
+                    with pytest.raises(ValueError):
+                        await invoke(call, invalid)
+                    assert not seen
                 signature = inspect.signature(call)
                 if "fields" in signature.parameters:
                     unpacked = get_args(signature.parameters["fields"].annotation)
@@ -246,6 +280,7 @@ def test_contract(row, monkeypatch, retry_waits):
                 if fixture["reply"] is None:
                     assert result == b"audio"
                 else:
+                    assert set(result.model_extra or {}) <= {"example_extension"}
                     assert (
                         result.model_dump(by_alias=True, exclude_unset=True)
                         == fixture["reply"]
@@ -383,3 +418,206 @@ def test_invalid_request_fields(route, changes, location):
                         assert location in {e["loc"] for e in failed.value.errors()}
 
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize(
+    ("route", "arguments", "expected"),
+    [
+        (
+            "user.update",
+            {
+                "user_id": "member",
+                "email": None,
+                "biz_mail": None,
+                "position": "岗" * 128,
+            },
+            {
+                "userid": "member",
+                "email": None,
+                "biz_mail": None,
+                "position": "岗" * 128,
+            },
+        ),
+        (
+            "device_data.get_check_in_data",
+            {
+                "user_type": 0,
+                "begin_time": 0,
+                "end_time": 31 * 86400,
+                "data_filter_type": 2,
+                "device_sn_list": [],
+                "open_user_id_list": ["member"],
+            },
+            {
+                "user_type": 0,
+                "begin_time": 0,
+                "end_time": 31 * 86400,
+                "data_filter_type": 2,
+                "device_sn_list": [],
+                "open_userid_list": ["member"],
+            },
+        ),
+        (
+            "we_drive.file_upload_init",
+            {
+                "space_id": "space",
+                "father_id": "root",
+                "file_name": "example",
+                "size": 1,
+                "block_sha": ["digest"],
+            },
+            {
+                "spaceid": "space",
+                "fatherid": "root",
+                "file_name": "example",
+                "size": 1,
+                "block_sha": ["digest"],
+            },
+        ),
+        (
+            "meeting.update",
+            {
+                "meeting_id": "m",
+                "meeting_start": 2051222400,
+                "meeting_duration": 300,
+                "agent_id": 1,
+                "remind_time": 0,
+            },
+            {
+                "meetingid": "m",
+                "meeting_start": 2051222400,
+                "meeting_duration": 300,
+                "agentid": 1,
+                "remind_time": 0,
+            },
+        ),
+        (
+            "meeting.real_control.set",
+            {"meeting_id": "m", "mute_all": False, "allow_unmute_self": False},
+            {"meetingid": "m", "mute_all": False, "allow_unmute_self": False},
+        ),
+        (
+            "exmail.user_option.update",
+            {"user_id": "member", "option": {"list": [{"type": 2, "value": "0"}]}},
+            {"userid": "member", "option": {"list": [{"type": 2, "value": "0"}]}},
+        ),
+        (
+            "exmail.group.update",
+            {
+                "group_id": "group",
+                "allow_type": 3,
+                "allow_email_list": {"list": ["member@example.org"]},
+                "department_list": 1,
+            },
+            {
+                "groupid": "group",
+                "allow_type": 3,
+                "allow_emaillist": {"list": ["member@example.org"]},
+                "department_list": 1,
+            },
+        ),
+        (
+            "oa.get_approval_info",
+            {
+                "start_time": "0",
+                "end_time": str(31 * 86400),
+                "size": 100,
+                "new_cursor": "",
+            },
+            {
+                "starttime": "0",
+                "endtime": str(31 * 86400),
+                "size": 100,
+                "new_cursor": "",
+            },
+        ),
+        (
+            "we_doc.smart_sheet.add_view",
+            {
+                "doc_id": "d",
+                "sheet_id": "s",
+                "view_title": "Gantt",
+                "view_type": "VIEW_TYPE_GANTT",
+                "property_gantt": {
+                    "start_date_field_id": "a",
+                    "end_date_field_id": "b",
+                },
+            },
+            {
+                "docid": "d",
+                "sheet_id": "s",
+                "view_title": "Gantt",
+                "view_type": "VIEW_TYPE_GANTT",
+                "property_gantt": {
+                    "start_date_field_id": "a",
+                    "end_date_field_id": "b",
+                },
+            },
+        ),
+        (
+            "meeting.webinar.update",
+            {
+                "meeting_id": "m",
+                "title": "Test",
+                "start_time": "2051222400",
+                "end_time": "2051226000",
+                "playback_for_audience": True,
+                "media_setting": [{"auto_record_type": "cloud"}],
+                "admission_type": 2,
+                "password": "0123",
+            },
+            {
+                "meetingid": "m",
+                "title": "Test",
+                "start_time": "2051222400",
+                "end_time": "2051226000",
+                "playback_for_audience": True,
+                "media_setting": [{"auto_record_type": "cloud"}],
+                "admission_type": 2,
+                "password": "0123",
+            },
+        ),
+    ],
+)
+def test_alternative_requests(route, arguments, expected):
+    """Exercise both clients with valid conditional fields and inclusive limits.
+
+    Args:
+        route: Interface identifier.
+        arguments: Caller input for the alternative branch.
+        expected: Exact protocol keys and values.
+    """
+    row = next(item for item in ROUTES if item["id"] == route)
+    seen = []
+
+    def reply(request):
+        """Serve credentials and collect the serialized payload.
+
+        Args:
+            request: Mock HTTP request.
+
+        Returns:
+            Successful protocol response.
+        """
+        if request.url.path != row["path"]:
+            return httpx.Response(200, json=TOKEN_REPLIES[request.url.path])
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json=CASES[route]["reply"])
+
+    async def exercise():
+        """Call the synchronous and asynchronous resources with isolated pools."""
+        with httpx.Client(
+            transport=httpx.MockTransport(reply), trust_env=False
+        ) as sync:
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(reply), trust_env=False
+            ) as aio:
+                client = identities(http_client=sync, async_http_client=aio)[role(row)]
+                for asynchronous in (False, True):
+                    cls, name = resource(row, asynchronous)
+                    result = getattr(cls(client), name)(**arguments)
+                    if asynchronous:
+                        await result
+
+    asyncio.run(exercise())
+    assert seen == [expected, expected]

@@ -5,7 +5,14 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, IntOption, JSONValue, RequestFields
+from ...core.models import (
+    BinaryFlag,
+    IntOption,
+    JSONValue,
+    RequestFields,
+    UInt32,
+    max_utf8_bytes,
+)
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -187,10 +194,10 @@ class GetPrinterJobListBody(TypedDict, total=False):
     open_user_id: Required[Annotated[str, Field(alias="open_userid")]]
     status: IntOption[Literal[0, 1, 2]]
     cursor: str
-    limit: int
-    begin_time: int
-    end_time: int
-    job_id_list: Annotated[list[str], Field(alias="jobid_list")]
+    limit: Annotated[int, Field(ge=0, le=200)]
+    begin_time: UInt32
+    end_time: UInt32
+    job_id_list: Annotated[list[str], Field(alias="jobid_list", max_length=200)]
 
 
 class GetPrinterJobListResponse(StatusResponse):
@@ -237,7 +244,7 @@ class GetUserInfoByPageBody(TypedDict, total=False):
     """
 
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=200)]
     only_perm_version: bool
 
 
@@ -313,7 +320,7 @@ class ReportBioInfoResultBody(TypedDict, total=False):
     user_type: IntOption[Literal[0, 2]]
     bio_info_type: IntOption[Literal[1, 2]]
     err_msg: Annotated[str, Field(alias="errmsg")]
-    err_code: Required[Annotated[int, Field(alias="errcode")]]
+    err_code: Required[Annotated[UInt32, Field(alias="errcode")]]
 
 
 class ReportCheckInDataBody(TypedDict, total=False):
@@ -347,9 +354,9 @@ class ReportDeviceStatusBody(TypedDict, total=False):
     """
 
     online_status: Required[IntOption[Literal[1, 2]]]
-    cur_version: Required[str]
-    upgradable_version: str
-    upgradable_version_desc: str
+    cur_version: Required[Annotated[str, max_utf8_bytes(32)]]
+    upgradable_version: Annotated[str, max_utf8_bytes(32)]
+    upgradable_version_desc: Annotated[str, max_utf8_bytes(256)]
 
 
 class ReportFirmwareUpgradeResultBody(TypedDict, total=False):
@@ -365,7 +372,7 @@ class ReportFirmwareUpgradeResultBody(TypedDict, total=False):
     oper_id: Required[str]
     cur_version: Required[str]
     err_msg: Annotated[str, Field(alias="errmsg")]
-    err_code: Required[Annotated[int, Field(alias="errcode")]]
+    err_code: Required[Annotated[UInt32, Field(alias="errcode")]]
 
 
 class ReportPrinterJobStatusBody(TypedDict, total=False):
@@ -380,7 +387,7 @@ class ReportPrinterJobStatusBody(TypedDict, total=False):
 
     job_id: Required[Annotated[str, Field(alias="jobid")]]
     status: Required[IntOption[Literal[1, 2]]]
-    err_code: Annotated[int, Field(alias="errcode")]
+    err_code: Annotated[UInt32, Field(alias="errcode")]
     err_msg: Annotated[str, Field(alias="errmsg")]
 
 
@@ -409,7 +416,7 @@ class ReportRemoteOpenResultBody(TypedDict, total=False):
     oper_id: Required[str]
     type: Required[Literal["remote_open_door", "scan_qrcode_open"]]
     err_msg: Annotated[str, Field(alias="errmsg")]
-    err_code: Required[Annotated[int, Field(alias="errcode")]]
+    err_code: Required[Annotated[UInt32, Field(alias="errcode")]]
 
 
 class ReportTemperatureDataBody(TypedDict, total=False):
@@ -448,10 +455,10 @@ class SetPrinterJobTransResultBody(TypedDict, total=False):
     """
 
     job_id: Required[Annotated[str, Field(alias="jobid")]]
-    setting_version: Required[int]
+    setting_version: Required[UInt32]
     type: BinaryFlag
-    page: int
-    page_size: Required[int]
+    page: UInt32
+    page_size: Required[UInt32]
     media_id: str
     download_url: str
     err_code: Annotated[int, Field(alias="errcode")]

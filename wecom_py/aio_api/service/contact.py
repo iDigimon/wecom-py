@@ -13,6 +13,7 @@ from ...models.service.contact import (
     SearchResponse,
     SortBody,
     SortResponse,
+    _check_output_file,
 )
 from .. import WorkAPI
 
@@ -58,6 +59,8 @@ class ContactAPI(WorkAPI):
 
         该接口用于异步通讯录id转译。
 
+        转译多个文件时须提供 output_file_name。
+
         https://developer.work.weixin.qq.com/document/path/91846
 
         Args:
@@ -78,7 +81,11 @@ class ContactAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/service/contact/id_translate",
-            json=self._checked_body(IdTranslateBody, fields),
+            json=self._checked_body(
+                IdTranslateBody,
+                fields,
+                check=_check_output_file,
+            ),
             credential="provider",
             result_processor=response_parser(IdTranslateResponse),
         )

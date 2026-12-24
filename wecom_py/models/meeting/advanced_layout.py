@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, RequestFields
+from ...core.models import JSONObject, RequestFields, UInt32
 from ...core.models import StatusResponse as StatusResponse
 from .seating import LayoutPage, ScreenLayout
 
@@ -67,7 +67,7 @@ class BatchDeleteBody(TypedDict, total=False):
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    layout_id_list: Required[list[str]]
+    layout_id_list: Required[Annotated[list[str], Field(max_length=20)]]
 
 
 class GetUserLayoutBody(TypedDict, total=False):
@@ -81,7 +81,7 @@ class GetUserLayoutBody(TypedDict, total=False):
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     tmp_open_id: Required[Annotated[str, Field(alias="tmp_openid")]]
-    instance_id: Required[int]
+    instance_id: Required[UInt32]
 
 
 class GetUserLayoutResponse(StatusResponse):

@@ -21,6 +21,8 @@ class StatisticsAPI(WorkAPI):
 
         该接口用于获取会议发起记录。
 
+        查询跨度不能超过30天。
+
         https://developer.work.weixin.qq.com/document/path/99651
 
         Args:
@@ -41,6 +43,10 @@ class StatisticsAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/meeting/statistics/get_start_list",
-            json=self._checked_body(GetStartListBody, fields),
+            json=self._checked_body(
+                GetStartListBody,
+                fields,
+                max_days=30,
+            ),
             result_processor=response_parser(GetStartListResponse),
         )

@@ -103,7 +103,7 @@ class GetOrderListBody(TypedDict, total=False):
     begin_create_time: int
     begin_modify_time: int
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=50)]
 
 
 class GetOrderListResponse(StatusResponse):

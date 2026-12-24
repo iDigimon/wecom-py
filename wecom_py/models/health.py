@@ -43,7 +43,7 @@ class GetReportAnswerBody(TypedDict, total=False):
     job_id: Required[Annotated[str, Field(alias="jobid")]]
     date: Required[str]
     offset: int
-    limit: int
+    limit: Annotated[int, Field(le=100)]
 
 
 class GetReportAnswerResponse(StatusResponse):
@@ -87,7 +87,7 @@ class GetReportJobIdsBody(TypedDict, total=False):
     """
 
     offset: int
-    limit: int
+    limit: Annotated[int, Field(le=100, ge=1)]
 
 
 class GetReportJobIdsResponse(StatusResponse):

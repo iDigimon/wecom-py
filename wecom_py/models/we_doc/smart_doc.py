@@ -342,7 +342,7 @@ class GetBlockListBody(TypedDict, total=False):
     page_id: Required[str]
     ids: list[str]
     start: int
-    limit: int
+    limit: Annotated[int, Field(le=200)]
 
 
 class GetBlockListResponse(StatusResponse):

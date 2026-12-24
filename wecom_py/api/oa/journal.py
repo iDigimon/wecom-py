@@ -92,6 +92,8 @@ class JournalAPI(WorkAPI):
 
         代开发应用、第三方应用暂不支持此接口。
 
+        查询跨度不能超过一个月（按 31 天上限校验）。
+
         https://developer.work.weixin.qq.com/document/path/93393
 
         Args:
@@ -112,7 +114,11 @@ class JournalAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/oa/journal/get_record_list",
-            json=self._checked_body(GetRecordListBody, fields),
+            json=self._checked_body(
+                GetRecordListBody,
+                fields,
+                max_days=31,
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetRecordListResponse),
         )

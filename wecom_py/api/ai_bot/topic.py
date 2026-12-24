@@ -27,6 +27,7 @@ from ...models.ai_bot.topic import (
     SendPostResponse,
     SendReplyBody,
     SendReplyResponse,
+    _check_topic_members,
 )
 from .. import WorkAPI
 
@@ -254,6 +255,8 @@ class TopicAPI(WorkAPI):
 
         该接口用于获取频道列表。
 
+        member_list 中 type 为 0 时须提供 userid，为 1 时须提供 aibotid。
+
         https://developer.work.weixin.qq.com/document/path/101925
 
         Args:
@@ -275,7 +278,11 @@ class TopicAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/aibot/topic/get_topic_list",
-            json=wire_body(GetTopicListBody, fields),
+            json=wire_body(
+                GetTopicListBody,
+                fields,
+                check=_check_topic_members,
+            ),
             credential="bot",
             result_processor=response_parser(GetTopicListResponse),
         )
@@ -373,7 +380,7 @@ class TopicAPI(WorkAPI):
 
         该接口用于搜索频道列表。
 
-        permission 为 1 时不能指定 public_range。
+        permission 为 1 时不能指定 public_range。member_list 中 type 为 0 时须提供 userid，为 1 时须提供 aibotid。
 
         https://developer.work.weixin.qq.com/document/path/101923
 
@@ -406,7 +413,11 @@ class TopicAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/aibot/topic/search",
-            json=self._checked_body(SearchBody, fields),
+            json=self._checked_body(
+                SearchBody,
+                fields,
+                check=_check_topic_members,
+            ),
             credential="bot",
             result_processor=response_parser(SearchResponse),
         )

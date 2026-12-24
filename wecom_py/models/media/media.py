@@ -7,7 +7,7 @@ import httpx
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONObject, JSONValue
+from ...core.models import IntOption, JSONObject, JSONValue, max_utf8_bytes
 from ...core.models import StatusResponse as StatusResponse
 from ..multipart import (
     MediaUploadResponse as MediaUploadResponse,
@@ -36,7 +36,7 @@ class GetUploadByUrlResultBody(TypedDict, total=False):
         job_id: 任务id。可通过此jobid查询结果，协议字段 jobid，必填。
     """
 
-    job_id: Required[Annotated[str, Field(alias="jobid")]]
+    job_id: Required[Annotated[str, Field(alias="jobid"), max_utf8_bytes(128)]]
 
 
 class GetUploadByUrlResultResponse(StatusResponse):
@@ -64,9 +64,9 @@ class UploadByUrlBody(TypedDict, total=False):
 
     scene: Required[IntOption[Literal[1]]]
     type: Required[Literal["video", "file"]]
-    file_name: Required[Annotated[str, Field(alias="filename")]]
-    url: Required[str]
-    md5: Required[str]
+    file_name: Required[Annotated[str, Field(alias="filename"), max_utf8_bytes(128)]]
+    url: Required[Annotated[str, max_utf8_bytes(1024)]]
+    md5: Required[Annotated[str, max_utf8_bytes(32)]]
 
 
 class UploadByUrlResponse(StatusResponse):

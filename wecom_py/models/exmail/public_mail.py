@@ -1,13 +1,13 @@
 """企业微信 exmail.public_mail 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Any, Mapping, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, JSONValue, RequestFields
+from ...core.models import BinaryFlag, JSONValue, RequestFields, UInt32
 from ...core.models import StatusResponse as StatusResponse
-from .recipients import AddressList, OrganizationList
+from .recipients import Addresses, Organizations, has_recipients
 
 
 class MailAuthCode(RequestFields, total=False):
@@ -35,9 +35,9 @@ class CreateBody(TypedDict, total=False):
 
     email: Required[str]
     name: Required[str]
-    user_id_list: Annotated[AddressList, Field(alias="userid_list")]
-    department_list: OrganizationList
-    tag_list: OrganizationList
+    user_id_list: Annotated[Addresses, Field(alias="userid_list")]
+    department_list: Organizations
+    tag_list: Organizations
     create_auth_code: BinaryFlag
     auth_code_info: MailAuthCode
 
@@ -70,8 +70,8 @@ class DeleteAuthCodeBody(TypedDict, total=False):
         auth_code_id: 客户端专用密码ID，必填。
     """
 
-    id: Required[int]
-    auth_code_id: Required[int]
+    id: Required[UInt32]
+    auth_code_id: Required[UInt32]
 
 
 class DeleteBody(TypedDict, total=False):
@@ -81,7 +81,7 @@ class DeleteBody(TypedDict, total=False):
         id: 公共邮箱ID，必填。
     """
 
-    id: Required[int]
+    id: Required[UInt32]
 
 
 class GetAuthCodeListBody(TypedDict, total=False):
@@ -91,7 +91,7 @@ class GetAuthCodeListBody(TypedDict, total=False):
         id: 公共邮箱ID，必填。
     """
 
-    id: Required[int]
+    id: Required[UInt32]
 
 
 class GetAuthCodeListResponse(StatusResponse):
@@ -148,13 +148,13 @@ class UpdateBody(TypedDict, total=False):
         auth_code_info: 公共邮箱授权码配置。
     """
 
-    id: Required[int]
+    id: Required[UInt32]
     name: str
-    user_id_list: Annotated[AddressList, Field(alias="userid_list")]
-    department_list: OrganizationList
-    tag_list: OrganizationList
-    alias_list: AddressList
-    create_auth_code: int
+    user_id_list: Annotated[Addresses, Field(alias="userid_list")]
+    department_list: Organizations
+    tag_list: Organizations
+    alias_list: Addresses
+    create_auth_code: UInt32
     auth_code_info: MailAuthCode
 
 
@@ -174,3 +174,31 @@ class UpdateResponse(StatusResponse):
         None,
         description="客户端专用密码, 仅当设置创建客户端专用密码的时候返回，该客户端专用密码仅会返回一次，请妥善存储",
     )
+
+
+def _check_create(body: Mapping[str, Any]) -> None:
+    """检查初始成员范围.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    members = ("userid_list", "department_list", "tag_list")
+    if not has_recipients(body, members):
+        raise ValueError("At least one recipient is required")
+
+
+def _check_update(body: Mapping[str, Any]) -> None:
+    """防止同时清空公共邮箱的全部使用者.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    members = ("userid_list", "department_list", "tag_list")
+    if all(key in body for key in members) and not has_recipients(body, members):
+        raise ValueError("At least one recipient is required")

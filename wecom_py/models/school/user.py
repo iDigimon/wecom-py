@@ -5,7 +5,7 @@ from typing import Annotated
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, RequestFields
+from ...core.models import JSONValue, RequestFields, max_utf8_bytes
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -106,7 +106,9 @@ class BatchDeleteParentBody(TypedDict, total=False):
         user_id_list: 家长的userid列表，每次最多100个，协议字段 useridlist，必填。
     """
 
-    user_id_list: Required[Annotated[list[str], Field(alias="useridlist")]]
+    user_id_list: Required[
+        Annotated[list[str], Field(alias="useridlist", max_length=100)]
+    ]
 
 
 class BatchDeleteParentResponse(StatusResponse):
@@ -126,7 +128,9 @@ class BatchDeleteStudentBody(TypedDict, total=False):
         user_id_list: 学生的userid列表，每次最多100个，协议字段 useridlist，必填。
     """
 
-    user_id_list: Required[Annotated[list[str], Field(alias="useridlist")]]
+    user_id_list: Required[
+        Annotated[list[str], Field(alias="useridlist", max_length=100)]
+    ]
 
 
 class BatchDeleteStudentResponse(StatusResponse):
@@ -143,10 +147,10 @@ class BatchUpdateParentBody(TypedDict, total=False):
     """批量更新家长的 JSON 业务字段.
 
     Attributes:
-        parents: 家长列表，每次最多100个，必填。
+        parents: 家长列表，每次最多100个。
     """
 
-    parents: Required[list[Parent]]
+    parents: Annotated[list[Parent], Field(max_length=100)]
 
 
 class BatchUpdateParentResponse(StatusResponse):
@@ -163,10 +167,10 @@ class BatchUpdateStudentBody(TypedDict, total=False):
     """批量更新学生的 JSON 业务字段.
 
     Attributes:
-        students: 学生列表，每次最多100个，必填。
+        students: 学生列表，每次最多100个。
     """
 
-    students: Required[list[Student]]
+    students: Annotated[list[Student], Field(max_length=100)]
 
 
 class BatchUpdateStudentResponse(StatusResponse):
@@ -189,7 +193,9 @@ class CreateParentBody(TypedDict, total=False):
         children: 家长的孩子列表，最多10，必填。
     """
 
-    parent_user_id: Required[Annotated[str, Field(alias="parent_userid")]]
+    parent_user_id: Required[
+        Annotated[str, Field(alias="parent_userid"), max_utf8_bytes(64)]
+    ]
     mobile: Required[str]
     to_invite: bool
     children: Required[list[Child]]
@@ -206,11 +212,13 @@ class CreateStudentBody(TypedDict, total=False):
         department: 学生所在的班级id列表,不超过20个，必填。
     """
 
-    student_user_id: Required[Annotated[str, Field(alias="student_userid")]]
+    student_user_id: Required[
+        Annotated[str, Field(alias="student_userid"), max_utf8_bytes(64)]
+    ]
     mobile: str
     to_invite: bool
-    name: Required[str]
-    department: Required[list[int]]
+    name: Required[Annotated[str, Field(max_length=32)]]
+    department: Required[Annotated[list[int], Field(max_length=20)]]
 
 
 class GetHealthQrCodeBody(TypedDict, total=False):
@@ -260,7 +268,7 @@ class GetTeacherCustomizeHealthInfoBody(TypedDict, total=False):
 
     date: Required[str]
     next_key: str
-    limit: int
+    limit: Annotated[int, Field(le=100)]
 
 
 class GetTeacherCustomizeHealthInfoResponse(StatusResponse):
@@ -316,7 +324,9 @@ class UpdateParentBody(TypedDict, total=False):
         children: 家长的孩子列表，该字段是全量更新，如果孩子列表为空则忽略该字段，最多10个。
     """
 
-    parent_user_id: Required[Annotated[str, Field(alias="parent_userid")]]
+    parent_user_id: Required[
+        Annotated[str, Field(alias="parent_userid"), max_utf8_bytes(64)]
+    ]
     new_parent_user_id: Annotated[str, Field(alias="new_parent_userid")]
     mobile: str
     children: list[Child]
@@ -333,8 +343,10 @@ class UpdateStudentBody(TypedDict, total=False):
         department: 学生所在的班级id列表,不超过20个。
     """
 
-    student_user_id: Required[Annotated[str, Field(alias="student_userid")]]
+    student_user_id: Required[
+        Annotated[str, Field(alias="student_userid"), max_utf8_bytes(64)]
+    ]
     mobile: str
     new_student_user_id: Annotated[str, Field(alias="new_student_userid")]
-    name: str
-    department: list[int]
+    name: Annotated[str, Field(max_length=32)]
+    department: Annotated[list[int], Field(max_length=20)]

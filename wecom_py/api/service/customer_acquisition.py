@@ -18,6 +18,8 @@ class CustomerAcquisitionAPI(WorkAPI):
 
         该接口用于获取代支付流水。
 
+        查询跨度不能超过31天。
+
         https://developer.work.weixin.qq.com/document/path/99602
 
         Args:
@@ -38,7 +40,11 @@ class CustomerAcquisitionAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/service/customer_acquisition/get_bill_list",
-            json=self._checked_body(GetBillListBody, fields),
+            json=self._checked_body(
+                GetBillListBody,
+                fields,
+                max_days=31,
+            ),
             credential="suite",
             result_processor=response_parser(GetBillListResponse),
         )

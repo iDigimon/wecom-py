@@ -16,6 +16,8 @@ class AdminOperLogAPI(WorkAPI):
 
         该接口用于获取管理端操作日志。
 
+        结束时间须晚于开始时间，查询跨度不能超过7天。
+
         https://developer.work.weixin.qq.com/document/path/100179
 
         Args:
@@ -24,7 +26,7 @@ class AdminOperLogAPI(WorkAPI):
                 end_time: 必填。结束时间取值范围：大于start_time，小于当前时间。开始时间和结束时间之间的跨度不能超过7天。
                 oper_type: 要查询的操作类型。
                 user_id: 成员标识，协议字段 userid。
-                cursor: 分页游标。
+                cursor: 分页游标，协议字段 cusor。
                 limit: 最大记录数。
                     不填默认最多获取400个记录取值范围：1 ~ 400`注意：不保证每次返回的数据刚好为指定limit` ，
                     必须用返回的 `has_more` 判断是否继续请求。
@@ -39,6 +41,11 @@ class AdminOperLogAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/security/admin_oper_log/list",
-            json=self._checked_body(ListBody, fields),
+            json=self._checked_body(
+                ListBody,
+                fields,
+                max_days=7,
+                strict_time=True,
+            ),
             result_processor=response_parser(ListResponse),
         )

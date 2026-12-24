@@ -22,6 +22,7 @@ from ....models.oa.meeting_room.meeting_room import (
     GetBookingInfoResponse,
     ListBody,
     ListResponse,
+    _check_location,
 )
 from ... import WorkAPI
 
@@ -33,6 +34,8 @@ class MeetingRoomAPI(WorkAPI):
         """接口英文名：add.
 
         该接口用于添加会议室。
+
+        city、building 和 floor 须全部提供或全部省略。
 
         https://developer.work.weixin.qq.com/document/path/93619
 
@@ -57,7 +60,12 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/add",
-            json=self._checked_body(AddBody, fields),
+            json=self._checked_body(
+                AddBody,
+                fields,
+                together=("city", "building", "floor"),
+            ),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(AddResponse),
         )
 
@@ -88,6 +96,7 @@ class MeetingRoomAPI(WorkAPI):
             "POST",
             "/cgi-bin/oa/meetingroom/book",
             json=self._checked_body(BookBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(BookResponse),
         )
 
@@ -117,6 +126,7 @@ class MeetingRoomAPI(WorkAPI):
             "POST",
             "/cgi-bin/oa/meetingroom/book_by_meeting",
             json=self._checked_body(BookByMeetingBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(BookByMeetingResponse),
         )
 
@@ -146,6 +156,7 @@ class MeetingRoomAPI(WorkAPI):
             "POST",
             "/cgi-bin/oa/meetingroom/book_by_schedule",
             json=self._checked_body(BookByScheduleBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(BookByScheduleResponse),
         )
 
@@ -173,6 +184,7 @@ class MeetingRoomAPI(WorkAPI):
             "POST",
             "/cgi-bin/oa/meetingroom/cancel_book",
             json=self._checked_body(CancelBookBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -198,6 +210,7 @@ class MeetingRoomAPI(WorkAPI):
             "POST",
             "/cgi-bin/oa/meetingroom/del",
             json=self._checked_body(DelBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -231,6 +244,7 @@ class MeetingRoomAPI(WorkAPI):
             "POST",
             "/cgi-bin/oa/meetingroom/edit",
             json=self._checked_body(EditBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -240,6 +254,8 @@ class MeetingRoomAPI(WorkAPI):
         """接口英文名：get_booking_info.
 
         该接口用于查询会议室的预定信息。
+
+        按楼层筛选时须提供楼宇，按楼宇筛选时须提供城市。
 
         https://developer.work.weixin.qq.com/document/path/93620
 
@@ -262,7 +278,12 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/get_booking_info",
-            json=wire_body(GetBookingInfoBody, fields),
+            json=wire_body(
+                GetBookingInfoBody,
+                fields,
+                check=_check_location,
+            ),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(GetBookingInfoResponse),
         )
 
@@ -270,6 +291,8 @@ class MeetingRoomAPI(WorkAPI):
         """接口英文名：list.
 
         该接口用于查询会议室。
+
+        按楼层筛选时须提供楼宇，按楼宇筛选时须提供城市。
 
         https://developer.work.weixin.qq.com/document/path/93619
 
@@ -290,6 +313,11 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/list",
-            json=wire_body(ListBody, fields),
+            json=wire_body(
+                ListBody,
+                fields,
+                check=_check_location,
+            ),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(ListResponse),
         )

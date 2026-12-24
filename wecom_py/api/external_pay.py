@@ -26,6 +26,8 @@ class ExternalPayAPI(WorkAPI):
 
         该接口用于获取对外收款记录。
 
+        查询跨度不能超过一个月（按 31 天上限校验）。
+
         https://developer.work.weixin.qq.com/document/path/93667
 
         Args:
@@ -46,7 +48,11 @@ class ExternalPayAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/externalpay/get_bill_list",
-            json=self._checked_body(GetBillListBody, fields),
+            json=self._checked_body(
+                GetBillListBody,
+                fields,
+                max_days=31,
+            ),
             result_processor=response_parser(GetBillListResponse),
         )
 
@@ -56,6 +62,8 @@ class ExternalPayAPI(WorkAPI):
         该接口用于获取资金流水。
 
         代开发应用、第三方应用暂不支持此接口。
+
+        查询跨度不能超过31天。
 
         https://developer.work.weixin.qq.com/document/path/98100
 
@@ -77,7 +85,11 @@ class ExternalPayAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/externalpay/get_fund_flow",
-            json=self._checked_body(GetFundFlowBody, fields),
+            json=self._checked_body(
+                GetFundFlowBody,
+                fields,
+                max_days=31,
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetFundFlowResponse),
         )

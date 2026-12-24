@@ -16,6 +16,7 @@ from ....models.meeting.webinar.webinar import (
     UpdateBody,
     UpdateGuestListBody,
     UpdateWarmUpBody,
+    _check_webinar,
 )
 from ... import WorkAPI
 
@@ -58,6 +59,8 @@ class WebinarAPI(WorkAPI):
 
         仅已配置在会议可调用列表中的自建应用可调用。
 
+        admission_type 为 2 时须提供 4 至 6 位数字密码，允许回放时须启用云录制。
+
         https://developer.work.weixin.qq.com/document/path/98842
 
         Args:
@@ -67,6 +70,8 @@ class WebinarAPI(WorkAPI):
                 start_time: 必填。会议开始时间戳（单位秒），不能少于当前时间戳半小时以上。
                 end_time: 必填。会议结束时间戳（单位秒）。
                 admission_type: 必填。观众观看条件，0 公开，1 须报名，2 须输入密码。
+                playback_for_audience: 必填。是否允许观众观看回放，必填。
+                    开启时须将 auto_record_type 设为 "cloud"。
                 sponsor: 主办方名称（1~40位字符长度）。
                 hosts: 主持人的成员 ID，默认为网络研讨会管理员admin_userid。 注意：修改时传入，则会覆盖原有设置。每项须含 userid。
                 password: 观众观看密码（4~6位数字），当 admission_type = 2 时必传，
@@ -83,8 +88,6 @@ class WebinarAPI(WorkAPI):
                 activity_page: 是否开启活动页，默认 True。
                 display_number_of_attendees: 启用 activity_page 后，传 1 显示已报名或已预约人数（默认），
                     传 0 隐藏。
-                playback_for_audience: 是否允许观众观看回放，默认 False。
-                    开启时须将 auto_record_type 设为 "cloud"。
                 preparation_mode: 是否开启准备模式。
 
         Returns:
@@ -97,7 +100,11 @@ class WebinarAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/meeting/webinar/create",
-            json=self._checked_body(CreateBody, fields),
+            json=self._checked_body(
+                CreateBody,
+                fields,
+                check=_check_webinar,
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(CreateResponse),
         )
@@ -175,6 +182,8 @@ class WebinarAPI(WorkAPI):
 
         仅已配置在会议可调用列表中的自建应用可调用。
 
+        admission_type 为 2 时须提供 4 至 6 位数字密码，允许回放时须启用云录制。
+
         https://developer.work.weixin.qq.com/document/path/98843
 
         Args:
@@ -184,6 +193,8 @@ class WebinarAPI(WorkAPI):
                 start_time: 必填。会议开始时间戳（单位秒），不能少于当前时间戳半小时以上。
                 end_time: 必填。会议结束时间戳（单位秒）。
                 admission_type: 必填。观众观看条件，0 公开，1 须报名，2 须输入密码。
+                playback_for_audience: 必填。是否允许观众观看回放，必填。
+                    开启时须将 auto_record_type 设为 "cloud"。
                 sponsor: 主办方名称（1~40位字符长度）。
                 hosts: 主持人的成员 ID，默认为网络研讨会管理员admin_userid。 注意：修改时传入，则会覆盖原有设置。每项须含 userid。
                 password: 观众观看密码（4~6位数字），当 admission_type = 2 时必传，
@@ -191,8 +202,8 @@ class WebinarAPI(WorkAPI):
                 cover_url: 网络研讨会封面地址。
                 description: 网络研讨会描述详情，仅支持纯文本，1~5000位字符长度。该参数需要开启活动页配置（activity_page）。
                 enable_guest_invite_link: 是否允许通过邀请链接自动成为嘉宾，默认 False。
-                media_setting: 媒体参数配置。
-                    可传 enable_enter_mute、allow_unmute_self、allow_enter_before_host 等。
+                media_setting: 媒体参数配置列表。
+                    每项可传 enable_enter_mute、allow_unmute_self、allow_enter_before_host 等。
                 enable_qa: 是否开启问答，默认 True。
                 sensitive_words: 聊天敏感词，包含敏感词的观众公共聊天将不会出现在您的会议中，最多可添加50个敏感词，
                     单个敏感词限制10个中文字符长度。
@@ -200,8 +211,6 @@ class WebinarAPI(WorkAPI):
                 activity_page: 是否开启活动页，默认 True。
                 display_number_of_attendees: 启用 activity_page 后，传 1 显示已报名或已预约人数（默认），
                     传 0 隐藏。
-                playback_for_audience: 是否允许观众观看回放，默认 False。
-                    开启时须将 auto_record_type 设为 "cloud"。
                 preparation_mode: 是否开启准备模式。
 
         Returns:
@@ -214,7 +223,11 @@ class WebinarAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/meeting/webinar/update",
-            json=self._checked_body(UpdateBody, fields),
+            json=self._checked_body(
+                UpdateBody,
+                fields,
+                check=_check_webinar,
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
         )

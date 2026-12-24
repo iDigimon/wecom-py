@@ -176,7 +176,7 @@ class ApplyMchBody(TypedDict, total=False):
         user_id: 成员标识，协议字段 userid，必填。
     """
 
-    out_request_no: Required[str]
+    out_request_no: Required[Annotated[str, Field(max_length=32)]]
     organization_type: Required[int]
     business_license_info: Required[BusinessLicense]
     finance_institution_info: FinanceInstitution
@@ -211,8 +211,8 @@ class CloseOrderBody(TypedDict, total=False):
         out_trade_no: 商户系统内的订单号，必填。
     """
 
-    mch_id: Required[Annotated[str, Field(alias="mchid")]]
-    out_trade_no: Required[str]
+    mch_id: Required[Annotated[str, Field(alias="mchid", max_length=32)]]
+    out_trade_no: Required[Annotated[str, Field(max_length=32)]]
 
 
 class OrderAmount(RequestFields):
@@ -327,16 +327,16 @@ class CreateOrderBody(TypedDict, total=False):
         detail: 订单优惠明细。
     """
 
-    app_id: Required[Annotated[str, Field(alias="appid")]]
-    mch_id: Required[Annotated[str, Field(alias="mchid")]]
-    out_trade_no: Required[str]
-    description: Required[str]
-    scene_key: Annotated[str, Field(alias="scenekey")]
+    app_id: Required[Annotated[str, Field(alias="appid", max_length=32)]]
+    mch_id: Required[Annotated[str, Field(alias="mchid", max_length=32)]]
+    out_trade_no: Required[Annotated[str, Field(max_length=32)]]
+    description: Required[Annotated[str, Field(max_length=127)]]
+    scene_key: Annotated[str, Field(alias="scenekey", max_length=256)]
     amount: Required[OrderAmount]
     payer: Required[OrderPayer]
-    time_expire: str
-    attach: str
-    goods_tag: str
+    time_expire: Annotated[str, Field(max_length=64)]
+    attach: Annotated[str, Field(max_length=128)]
+    goods_tag: Annotated[str, Field(max_length=32)]
     scene_info: SceneInfo
     detail: OrderDetail
 
@@ -358,7 +358,7 @@ class GetApplymentStatusBody(TypedDict, total=False):
         out_request_no: 业务申请编号，长度限制为1~32个字符，在中提交，必填。
     """
 
-    out_request_no: Required[str]
+    out_request_no: Required[Annotated[str, Field(max_length=32)]]
 
 
 class GetApplymentStatusResponse(StatusResponse):
@@ -394,7 +394,7 @@ class GetBillBody(TypedDict, total=False):
     """
 
     bill_date: Required[ISODateString]
-    mch_id: Required[Annotated[str, Field(alias="mchid")]]
+    mch_id: Required[Annotated[str, Field(alias="mchid", max_length=32)]]
     bill_type: Literal["ALL", "SUCCESS", "REFUND"]
     tar_type: Literal["GZIP"]
 
@@ -429,8 +429,8 @@ class GetOrderBody(TypedDict, total=False):
         out_trade_no: 商户系统内的订单号，必填。
     """
 
-    mch_id: Required[Annotated[str, Field(alias="mchid")]]
-    out_trade_no: Required[str]
+    mch_id: Required[Annotated[str, Field(alias="mchid", max_length=32)]]
+    out_trade_no: Required[Annotated[str, Field(max_length=32)]]
 
 
 class GetOrderResponse(StatusResponse):
@@ -468,7 +468,7 @@ class GetRefundDetailBody(TypedDict, total=False):
         out_refund_no: 商户系统内的退款单号，最短长度 1，必填。
     """
 
-    mch_id: Required[Annotated[str, Field(alias="mchid")]]
+    mch_id: Required[Annotated[str, Field(alias="mchid", max_length=32)]]
     out_refund_no: Required[Annotated[str, Field(min_length=1, max_length=64)]]
 
 
@@ -517,7 +517,7 @@ class GetSignBody(TypedDict, total=False):
         timestamp: 支付请求时间戳，必填。
     """
 
-    app_id: Required[Annotated[str, Field(alias="appid")]]
+    app_id: Required[Annotated[str, Field(alias="appid", max_length=32)]]
     prepay_id: Required[Annotated[str, Field(min_length=1, max_length=128)]]
     sign_type: Literal["RSA"]
     nonce: Required[Annotated[str, Field(pattern="^[0-9A-Za-z]{1,32}$")]]
@@ -550,11 +550,11 @@ class RefundBody(TypedDict, total=False):
         amount: 交易金额信息，必填。
     """
 
-    mch_id: Required[Annotated[str, Field(alias="mchid")]]
-    app_id: Required[Annotated[str, Field(alias="appid")]]
-    out_trade_no: Required[str]
+    mch_id: Required[Annotated[str, Field(alias="mchid", max_length=32)]]
+    app_id: Required[Annotated[str, Field(alias="appid", max_length=32)]]
+    out_trade_no: Required[Annotated[str, Field(max_length=32)]]
     out_refund_no: Required[Annotated[str, Field(min_length=1, max_length=64)]]
-    reason: str
+    reason: Annotated[str, Field(max_length=80)]
     funds_account: Literal["AVAILABLE"]
     amount: Required[RefundAmount]
 

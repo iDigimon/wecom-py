@@ -18,6 +18,7 @@ from ..models.pay_tool import (
     OpenOrderBody,
     OpenOrderResponse,
     OrderIdBody,
+    _check_order,
 )
 from . import WorkAPI
 
@@ -212,21 +213,21 @@ class PayToolAPI(WorkAPI):
 
         该接口用于创建收款订单。
 
-        须为服务商客户端配置 pay_key，签名由客户端计算。
+        须为服务商客户端配置 pay_key，签名由客户端计算。商品明细须匹配业务类型，代开发订单须提供客户企业，服务商代付须提供收款凭证。
 
         https://developer.work.weixin.qq.com/document/path/98045
 
         Args:
             **fields: OpenOrderBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                business_type: 必填。订单业务类型。
+                pay_type: 必填。支付方式取值范围：0-客户支付；1-服务商代支付；2-免支付。
+                product_list: 必填。具体购买商品。可传 third_app、customized_app、promotion_case。
                 nonce_str: 订单签名随机串。
                 ts: 订单签名时间戳。
-                business_type: 订单业务类型。
-                custom_corp_id: 客户企业corpid。可以不指定不多于64字节，协议字段 custom_corpid。
-                pay_type: 支付方式取值范围：0-客户支付；1-服务商代支付；2-免支付。
+                custom_corp_id: 客户企业 ID，代开发应用必填，最多 64 字节，协议字段 custom_corpid。
                 bank_receipt_media_id: 银行回单的素材标识。
                 creator: 订单创建人的userid，设置的创建人需要有收银台收款的权限设置后，如果有「企业取消应用订单」、
                     「应用订单确认失败提醒」的消息会推送给创建人，如果没有设置，则消息默认推送给服务商所有超管。
-                product_list: 具体购买商品。可传 third_app、customized_app、promotion_case。
 
         Returns:
             OpenOrderResponse 对象，保留微信返回的业务字段。
@@ -239,7 +240,13 @@ class PayToolAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/paytool/open_order",
-            json=client._sign_order(wire_body(OpenOrderBody, fields)),
+            json=client._sign_order(
+                wire_body(
+                    OpenOrderBody,
+                    fields,
+                    check=_check_order,
+                )
+            ),
             credential="provider",
             result_processor=response_parser(OpenOrderResponse),
         )

@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import AfterValidator, Field
 from typing_extensions import Required, TypedDict
 
 from ..core.models import BinaryFlag, IntOption, JSONValue, RequestFields
@@ -51,8 +51,8 @@ class AccountCount(RequestFields, total=False):
         external_contact_count: 互通账号数。
     """
 
-    base_count: int
-    external_contact_count: int
+    base_count: Annotated[int, Field(ge=0, le=1000000)]
+    external_contact_count: Annotated[int, Field(ge=0, le=1000000)]
 
 
 class AccountDuration(RequestFields, total=False):
@@ -67,6 +67,42 @@ class AccountDuration(RequestFields, total=False):
     days: int
 
 
+def _check_account_counts(counts: AccountCount) -> AccountCount:
+    """检查每家企业是否至少购买一个账号.
+
+    Args:
+        counts: 新购基础账号和互通账号的数量。
+
+    Returns:
+        通过校验的账号数量。
+
+    Raises:
+        ValueError: 两类账号的数量均为零或未指定。
+    """
+    if not counts.get("base_count") and not counts.get("external_contact_count"):
+        raise ValueError("At least one account is required per enterprise")
+    return counts
+
+
+def _check_purchase_duration(duration: AccountDuration) -> AccountDuration:
+    """按每月 31 天检查新购许可时长.
+
+    Args:
+        duration: 以月和天指定的购买时长。
+
+    Returns:
+        通过校验的原始时长。
+
+    Raises:
+        ValueError: 购买时长超出 31 至 1860 天。
+    """
+    months = duration.get("months", 0)
+    days = duration.get("days", 0)
+    if min(months, days) < 0 or not 31 <= months * 31 + days <= 1860:
+        raise ValueError("License duration must be between 31 and 1860 days")
+    return duration
+
+
 class LicensePurchase(RequestFields, total=False):
     """按企业批量下单的购买项.
 
@@ -77,9 +113,13 @@ class LicensePurchase(RequestFields, total=False):
         auto_active_status: 自动激活设置。
     """
 
-    corpid: str
-    account_count: AccountCount
-    account_duration: AccountDuration
+    corpid: Required[str]
+    account_count: Required[
+        Annotated[AccountCount, AfterValidator(_check_account_counts)]
+    ]
+    account_duration: Required[
+        Annotated[AccountDuration, AfterValidator(_check_purchase_duration)]
+    ]
     auto_active_status: int
 
 
@@ -154,7 +194,7 @@ class BatchGetActiveInfoByCodeBody(TypedDict, total=False):
     """
 
     corp_id: Required[Annotated[str, Field(alias="corpid")]]
-    active_code_list: Required[list[str]]
+    active_code_list: Required[Annotated[list[str], Field(max_length=1000)]]
 
 
 class BatchGetActiveInfoByCodeResponse(StatusResponse):
@@ -241,8 +281,12 @@ class CreateNewOrderBody(TypedDict, total=False):
 
     corp_id: Required[Annotated[str, Field(alias="corpid")]]
     buyer_user_id: Required[Annotated[str, Field(alias="buyer_userid")]]
-    account_count: Required[AccountCount]
-    account_duration: Required[AccountDuration]
+    account_count: Required[
+        Annotated[AccountCount, AfterValidator(_check_account_counts)]
+    ]
+    account_duration: Required[
+        Annotated[AccountDuration, AfterValidator(_check_purchase_duration)]
+    ]
 
 
 class CreateNewOrderJobBody(TypedDict, total=False):
@@ -253,7 +297,9 @@ class CreateNewOrderJobBody(TypedDict, total=False):
         job_id: 多企业新购任务id：不传：默认创建一个新任务。有传：必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid。
     """
 
-    buy_list: Required[list[LicensePurchase]]
+    buy_list: Required[
+        Annotated[list[LicensePurchase], Field(min_length=1, max_length=10)]
+    ]
     job_id: Annotated[str, Field(alias="jobid")]
 
 
@@ -441,7 +487,7 @@ class GetUnionOrderBody(TypedDict, total=False):
     """
 
     order_id: Required[str]
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
     cursor: str
 
 
@@ -475,7 +521,7 @@ class ListActivedAccountBody(TypedDict, total=False):
     """
 
     corp_id: Required[Annotated[str, Field(alias="corpid")]]
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
     cursor: str
 
 
@@ -508,7 +554,7 @@ class ListOrderAccountBody(TypedDict, total=False):
     """
 
     order_id: Required[str]
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
     cursor: str
 
 
@@ -543,7 +589,7 @@ class ListOrderBody(TypedDict, total=False):
     start_time: int
     end_time: int
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
 
 
 class ListOrderResponse(StatusResponse):

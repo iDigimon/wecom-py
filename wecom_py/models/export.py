@@ -17,7 +17,7 @@ class DepartmentBody(TypedDict, total=False):
     """
 
     encoding_aes_key: Required[Annotated[str, Field(alias="encoding_aeskey")]]
-    block_size: int
+    block_size: Annotated[int, Field(ge=10000, le=1000000)]
 
 
 class DepartmentResponse(StatusResponse):
@@ -55,7 +55,7 @@ class SimpleUserBody(TypedDict, total=False):
     """
 
     encoding_aes_key: Required[Annotated[str, Field(alias="encoding_aeskey")]]
-    block_size: int
+    block_size: Annotated[int, Field(ge=10000, le=1000000)]
 
 
 class SimpleUserResponse(StatusResponse):
@@ -81,7 +81,7 @@ class TagUserBody(TypedDict, total=False):
 
     tag_id: Required[Annotated[int, Field(alias="tagid")]]
     encoding_aes_key: Required[Annotated[str, Field(alias="encoding_aeskey")]]
-    block_size: int
+    block_size: Annotated[int, Field(ge=10000, le=1000000)]
 
 
 class TagUserResponse(StatusResponse):
@@ -105,7 +105,7 @@ class UserBody(TypedDict, total=False):
     """
 
     encoding_aes_key: Required[Annotated[str, Field(alias="encoding_aeskey")]]
-    block_size: int
+    block_size: Annotated[int, Field(ge=10000, le=1000000)]
 
 
 class UserResponse(StatusResponse):

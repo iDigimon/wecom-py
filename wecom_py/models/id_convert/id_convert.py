@@ -26,7 +26,7 @@ class ChatIdBody(TypedDict, total=False):
         chat_id_list: 需要转换的群ID列表，最多输入100个，必填。
     """
 
-    chat_id_list: Required[list[str]]
+    chat_id_list: Required[Annotated[list[str], Field(max_length=100)]]
 
 
 class ChatIdResponse(StatusResponse):
@@ -56,7 +56,7 @@ class ConvertTmpExternalUserIdBody(TypedDict, total=False):
     business_type: Required[IntOption[Literal[1, 2, 3]]]
     user_type: Required[IntOption[Literal[1, 2, 3, 4]]]
     tmp_external_user_id_list: Required[
-        Annotated[list[str], Field(alias="tmp_external_userid_list")]
+        Annotated[list[str], Field(alias="tmp_external_userid_list", max_length=100)]
     ]
 
 
@@ -84,7 +84,7 @@ class ExternalTagIdBody(TypedDict, total=False):
     """
 
     external_tag_id_list: Required[
-        Annotated[list[str], Field(alias="external_tagid_list")]
+        Annotated[list[str], Field(alias="external_tagid_list", max_length=1000)]
     ]
 
 
@@ -94,6 +94,8 @@ class ExternalTagIdResponse(StatusResponse):
     Attributes:
         external_tag_id: 企业侧客户标签标识，协议字段 external_tagid。
         open_external_tag_id: 开放标识体系下的客户标签标识，协议字段 open_external_tagid。
+        items: 客户标签及标签组的转换结果。
+        invalid_external_tag_id_list: 无法转换的标签标识列表，协议字段 invalid_external_tagid_list。
     """
 
     external_tag_id: JSONValue = Field(
@@ -101,6 +103,12 @@ class ExternalTagIdResponse(StatusResponse):
     )
     open_external_tag_id: JSONValue = Field(
         None, alias="open_external_tagid", description="open_external_tagid"
+    )
+    items: Optional[list[JSONObject]] = Field(
+        None, description="客户标签及标签组的转换结果"
+    )
+    invalid_external_tag_id_list: Optional[list[str]] = Field(
+        None, alias="invalid_external_tagid_list", description="无法转换的标签标识列表"
     )
 
 
@@ -111,7 +119,9 @@ class OpenKfIdBody(TypedDict, total=False):
         open_kf_id_list: 微信客服ID列表，最多不超过1000个，协议字段 open_kfid_list，必填。
     """
 
-    open_kf_id_list: Required[Annotated[list[str], Field(alias="open_kfid_list")]]
+    open_kf_id_list: Required[
+        Annotated[list[str], Field(alias="open_kfid_list", max_length=1000)]
+    ]
 
 
 class OpenKfIdResponse(StatusResponse):
@@ -120,11 +130,19 @@ class OpenKfIdResponse(StatusResponse):
     Attributes:
         open_kf_id: 客服账号标识，协议字段 open_kfid。
         new_open_kf_id: 转换后的客服账号标识，协议字段 new_open_kfid。
+        items: 客服账号标识的转换结果。
+        invalid_open_kf_id_list: 无法转换的客服账号列表，协议字段 invalid_open_kfid_list。
     """
 
     open_kf_id: JSONValue = Field(None, alias="open_kfid", description="open_kfid")
     new_open_kf_id: JSONValue = Field(
         None, alias="new_open_kfid", description="new_open_kfid"
+    )
+    items: Optional[list[JSONObject]] = Field(
+        None, description="客服账号标识的转换结果"
+    )
+    invalid_open_kf_id_list: Optional[list[str]] = Field(
+        None, alias="invalid_open_kfid_list", description="无法转换的客服账号列表"
     )
 
 
@@ -142,3 +160,17 @@ class UnionIdToExternalUserIdBody(TypedDict, total=False):
     open_id: Required[Annotated[str, Field(alias="openid")]]
     subject_type: BinaryFlag
     mass_call_ticket: str
+
+
+class UnionIdToExternalUserIdResponse(StatusResponse):
+    """unionid转换为第三方external_userid的返回字段.
+
+    Attributes:
+        external_user_id: 客户标识，协议字段 external_userid。
+        pending_id: 待转换的客户标识。
+    """
+
+    external_user_id: Optional[str] = Field(
+        None, alias="external_userid", description="客户标识"
+    )
+    pending_id: Optional[str] = Field(None, description="待转换的客户标识")

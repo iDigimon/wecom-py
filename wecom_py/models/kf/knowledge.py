@@ -1,6 +1,6 @@
 """企业微信 kf.knowledge 数据模型."""
 
-from typing import Optional
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
@@ -83,6 +83,16 @@ class AddGroupBody(TypedDict, total=False):
     name: Required[str]
 
 
+class AddGroupResponse(StatusResponse):
+    """添加分组的返回字段.
+
+    Attributes:
+        group_id: 知识库分组标识。
+    """
+
+    group_id: Optional[str] = Field(None, description="知识库分组标识")
+
+
 class AddIntentBody(TypedDict, total=False):
     """添加问答的 JSON 业务字段.
 
@@ -139,7 +149,7 @@ class ListGroupBody(TypedDict, total=False):
     """
 
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=1000)]
     group_id: str
 
 
@@ -149,12 +159,16 @@ class ListGroupResponse(StatusResponse):
     Attributes:
         next_cursor: 分页游标，再下次请求时填写以获取之后分页的记录。
         group_list: 分组列表。
+        has_more: 是否还有下一页，1 表示有，0 表示无。
     """
 
     next_cursor: Optional[str] = Field(
         None, description="分页游标，再下次请求时填写以获取之后分页的记录"
     )
     group_list: Optional[list[JSONObject]] = Field(None, description="分组列表")
+    has_more: Optional[int] = Field(
+        None, description="是否还有下一页，1 表示有，0 表示无"
+    )
 
 
 class ListIntentBody(TypedDict, total=False):
@@ -168,7 +182,7 @@ class ListIntentBody(TypedDict, total=False):
     """
 
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=1000)]
     group_id: str
     intent_id: str
 
@@ -201,6 +215,16 @@ class ModGroupBody(TypedDict, total=False):
     name: Required[str]
 
 
+class ModGroupResponse(StatusResponse):
+    """修改分组的返回字段.
+
+    Attributes:
+        group_id: 知识库分组标识。
+    """
+
+    group_id: Optional[str] = Field(None, description="知识库分组标识")
+
+
 class ModIntentBody(TypedDict, total=False):
     """修改问答的 JSON 业务字段.
 
@@ -215,3 +239,13 @@ class ModIntentBody(TypedDict, total=False):
     question: Question
     similar_questions: QuestionList
     answers: list[Answer]
+
+
+class ModIntentResponse(StatusResponse):
+    """修改问答的返回字段.
+
+    Attributes:
+        intent_id: 知识库问答标识。
+    """
+
+    intent_id: Optional[str] = Field(None, description="知识库问答标识")

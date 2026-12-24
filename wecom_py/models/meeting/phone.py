@@ -61,7 +61,7 @@ class GetCallOutStatusBody(TypedDict, total=False):
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=100)]
 
 
 class GetCallOutStatusResponse(StatusResponse):

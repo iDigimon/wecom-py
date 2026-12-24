@@ -1,11 +1,19 @@
 """企业微信 meeting.meeting 数据模型."""
 
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Literal, Optional, Union
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, IntOption, JSONObject, JSONValue, RequestFields
+from ...core.models import (
+    BinaryFlag,
+    IntOption,
+    JSONObject,
+    JSONValue,
+    RequestFields,
+    UInt32,
+    max_utf8_bytes,
+)
 from ...core.models import StatusResponse as StatusResponse
 from .participants import MeetingUser
 
@@ -163,12 +171,12 @@ class CreateBody(TypedDict, total=False):
     """
 
     admin_user_id: Required[Annotated[str, Field(alias="admin_userid")]]
-    title: Required[str]
-    meeting_start: int
-    meeting_duration: int
-    description: str
-    location: str
-    agent_id: Annotated[int, Field(alias="agentid")]
+    title: Required[Annotated[str, max_utf8_bytes(40)]]
+    meeting_start: UInt32
+    meeting_duration: Annotated[int, Field(ge=300, le=86399)]
+    description: Annotated[str, max_utf8_bytes(500)]
+    location: Annotated[str, Field(max_length=128)]
+    agent_id: Annotated[UInt32, Field(alias="agentid")]
     invitees: MeetingMembers
     settings: MeetingSettings
     cal_id: str
@@ -185,7 +193,7 @@ class CreateCustomerShortUrlBody(TypedDict, total=False):
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    customer_data: Required[str]
+    customer_data: Required[Annotated[str, max_utf8_bytes(256)]]
 
 
 class CreateCustomerShortUrlResponse(StatusResponse):
@@ -237,10 +245,10 @@ class GetAttendeeListBody(TypedDict, total=False):
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     sub_meeting_id: Annotated[str, Field(alias="sub_meetingid")]
-    start_time: int
-    end_time: int
+    start_time: UInt32
+    end_time: UInt32
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=100)]
 
 
 class GetAttendeeListResponse(StatusResponse):
@@ -342,6 +350,14 @@ class GetInfoResponse(StatusResponse):
         reminders: 重复会议相关配置，详见Reminders。
         meeting_code: 会议号。
         meeting_link: 入会链接。
+        meeting_type: 会议类型，1 表示周期性会议。
+        guests: 会议嘉宾信息。
+        has_vote: 会议是否有投票。
+        sub_meetings: 周期性会议的子会议信息。
+        has_more_sub_meeting: 是否还有更多子会议特例，1 表示有。
+        remain_sub_meetings: 剩余子会议场数。
+        current_sub_meeting_id: 当前或即将开始的子会议标识，协议字段 current_sub_meetingid。
+        sub_repeat_list: 周期性会议分段信息。
     """
 
     admin_user_id: JSONValue = Field(
@@ -364,6 +380,24 @@ class GetInfoResponse(StatusResponse):
     reminders: JSONValue = Field(None, description="重复会议相关配置，详见Reminders")
     meeting_code: JSONValue = Field(None, description="会议号")
     meeting_link: JSONValue = Field(None, description="入会链接")
+    meeting_type: Optional[int] = Field(None, description="会议类型，1 表示周期性会议")
+    guests: Optional[Union[JSONObject, list[JSONObject]]] = Field(
+        None, description="会议嘉宾信息"
+    )
+    has_vote: Optional[bool] = Field(None, description="会议是否有投票")
+    sub_meetings: Optional[Union[JSONObject, list[JSONObject]]] = Field(
+        None, description="周期性会议的子会议信息"
+    )
+    has_more_sub_meeting: Optional[int] = Field(
+        None, description="是否还有更多子会议特例，1 表示有"
+    )
+    remain_sub_meetings: Optional[int] = Field(None, description="剩余子会议场数")
+    current_sub_meeting_id: Optional[str] = Field(
+        None, alias="current_sub_meetingid", description="当前或即将开始的子会议标识"
+    )
+    sub_repeat_list: Optional[list[JSONObject]] = Field(
+        None, description="周期性会议分段信息"
+    )
 
 
 class GetInviteesBody(TypedDict, total=False):
@@ -411,7 +445,7 @@ class GetQualityBody(TypedDict, total=False):
     sub_meeting_id: Annotated[str, Field(alias="sub_meetingid")]
     start_time: Required[int]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=50)]
 
 
 class GetQualityResponse(StatusResponse):
@@ -458,7 +492,7 @@ class GetRealTimeAttendeeListBody(TypedDict, total=False):
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     sub_meeting_id: Annotated[str, Field(alias="sub_meetingid")]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=50)]
 
 
 class GetRealTimeAttendeeListResponse(StatusResponse):
@@ -494,9 +528,9 @@ class GetUserMeetingIdBody(TypedDict, total=False):
 
     user_id: Required[Annotated[str, Field(alias="userid")]]
     cursor: str
-    begin_time: int
-    end_time: int
-    limit: int
+    begin_time: UInt32
+    end_time: UInt32
+    limit: Annotated[int, Field(ge=0, le=100)]
 
 
 class GetUserMeetingIdResponse(StatusResponse):
@@ -554,18 +588,22 @@ class UpdateBody(TypedDict, total=False):
         settings: 会议配置。
         cal_id: 关联的日历标识。
         reminders: 重复会议相关配置。
+        remind_time: 相对于会议开始时间的提醒提前量，单位为秒。
+        agent_id: 旧第三方多应用套件的应用 ID，协议字段 agentid。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    title: str
-    meeting_start: int
-    meeting_duration: int
-    description: str
-    location: str
+    title: Annotated[str, max_utf8_bytes(40)]
+    meeting_start: UInt32
+    meeting_duration: Annotated[int, Field(ge=300, le=86399)]
+    description: Annotated[str, max_utf8_bytes(500)]
+    location: Annotated[str, Field(max_length=128)]
     invitees: MeetingMembers
     settings: MeetingSettings
     cal_id: str
     reminders: MeetingReminders
+    remind_time: Annotated[int, Field(ge=0)]
+    agent_id: Annotated[int, Field(alias="agentid")]
 
 
 class UpdateResponse(StatusResponse):

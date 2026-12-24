@@ -154,6 +154,7 @@ def callback_index() -> list[str]:
         r["reply"] for r in inputs.values()
     } != {"none", *(r["reply"] for r in outputs.values())}:
         raise ValueError("Check callback contracts, samples and replies")
+    documented = {k: v for k, v in inputs.items() if not v.get("compatibility_only")}
     roles = {**ROLES, "hardware": "型号"}
     groups = {"message": "普通回复", "none": "—", "card": "卡片更新"}
     lines = [
@@ -162,7 +163,7 @@ def callback_index() -> list[str]:
         "",
         "### callback",
         "",
-        f"以下 {len(inputs)} 个接收分支按协议标识列出，包含同一事件的不同子类型和文档中出现的不同拼写。回调不计入出站接口数。",
+        f"以下 {len(documented)} 个接收分支按协议标识和子类型列出。兼容拼写合并到同一模型。回调不计入出站接口数。",
         "",
         "从 `wecom_py.callback.models` 导入接收模型，使用 `callback.on(模型类)` 注册处理函数。应用消息按 `MsgType`、事件按 `Event`、套件指令按 `InfoType` 区分，末尾的子类型对应 `ChangeType`。未识别的应用事件使用 `UnknownEvent`。",
         "",
@@ -171,7 +172,7 @@ def callback_index() -> list[str]:
         "| 分支 | 接收模型 | 适用身份 | 允许的被动回复 | 官方文档 |",
         "| --- | --- | --- | --- | --- |",
     ]
-    for key, row in inputs.items():
+    for key, row in documented.items():
         labels = "、".join(roles[r] for r in row["roles"])
         lines.append(
             f"| `{key}` | `{row['model']}` | {labels} | {groups[row['reply']]} | {links(row)} |"

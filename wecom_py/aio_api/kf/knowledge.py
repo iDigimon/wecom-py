@@ -8,6 +8,7 @@ from ...core.models import StatusResponse
 from ...core.responses import response_parser
 from ...models.kf.knowledge import (
     AddGroupBody,
+    AddGroupResponse,
     AddIntentBody,
     AddIntentResponse,
     DelGroupBody,
@@ -17,7 +18,9 @@ from ...models.kf.knowledge import (
     ListIntentBody,
     ListIntentResponse,
     ModGroupBody,
+    ModGroupResponse,
     ModIntentBody,
+    ModIntentResponse,
 )
 from .. import WorkAPI
 
@@ -25,7 +28,7 @@ from .. import WorkAPI
 class KnowledgeAPI(WorkAPI):
     """企业微信 kf.knowledge 资源."""
 
-    async def add_group(self, **fields: Unpack[AddGroupBody]) -> StatusResponse:
+    async def add_group(self, **fields: Unpack[AddGroupBody]) -> AddGroupResponse:
         """接口英文名：add_group.
 
         该接口用于添加分组。
@@ -37,7 +40,7 @@ class KnowledgeAPI(WorkAPI):
                 name: 必填。分组名。不超过12个字。
 
         Returns:
-            StatusResponse 对象，保留微信返回的业务字段。
+            AddGroupResponse 对象，保留微信返回的业务字段。
 
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
@@ -47,7 +50,8 @@ class KnowledgeAPI(WorkAPI):
             "POST",
             "/cgi-bin/kf/knowledge/add_group",
             json=self._checked_body(AddGroupBody, fields),
-            result_processor=response_parser(StatusResponse),
+            unsupported=("customized", "third-party"),
+            result_processor=response_parser(AddGroupResponse),
         )
 
     async def add_intent(self, **fields: Unpack[AddIntentBody]) -> AddIntentResponse:
@@ -75,6 +79,7 @@ class KnowledgeAPI(WorkAPI):
             "POST",
             "/cgi-bin/kf/knowledge/add_intent",
             json=self._checked_body(AddIntentBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(AddIntentResponse),
         )
 
@@ -100,6 +105,7 @@ class KnowledgeAPI(WorkAPI):
             "POST",
             "/cgi-bin/kf/knowledge/del_group",
             json=self._checked_body(DelGroupBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -125,6 +131,7 @@ class KnowledgeAPI(WorkAPI):
             "POST",
             "/cgi-bin/kf/knowledge/del_intent",
             json=self._checked_body(DelIntentBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -152,6 +159,7 @@ class KnowledgeAPI(WorkAPI):
             "POST",
             "/cgi-bin/kf/knowledge/list_group",
             json=wire_body(ListGroupBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(ListGroupResponse),
         )
 
@@ -180,10 +188,11 @@ class KnowledgeAPI(WorkAPI):
             "POST",
             "/cgi-bin/kf/knowledge/list_intent",
             json=wire_body(ListIntentBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(ListIntentResponse),
         )
 
-    async def mod_group(self, **fields: Unpack[ModGroupBody]) -> StatusResponse:
+    async def mod_group(self, **fields: Unpack[ModGroupBody]) -> ModGroupResponse:
         """接口英文名：mod_group.
 
         该接口用于修改分组。
@@ -196,7 +205,7 @@ class KnowledgeAPI(WorkAPI):
                 name: 必填。分组名。不超过12个字。
 
         Returns:
-            StatusResponse 对象，保留微信返回的业务字段。
+            ModGroupResponse 对象，保留微信返回的业务字段。
 
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
@@ -206,10 +215,11 @@ class KnowledgeAPI(WorkAPI):
             "POST",
             "/cgi-bin/kf/knowledge/mod_group",
             json=self._checked_body(ModGroupBody, fields),
-            result_processor=response_parser(StatusResponse),
+            unsupported=("customized", "third-party"),
+            result_processor=response_parser(ModGroupResponse),
         )
 
-    async def mod_intent(self, **fields: Unpack[ModIntentBody]) -> StatusResponse:
+    async def mod_intent(self, **fields: Unpack[ModIntentBody]) -> ModIntentResponse:
         """接口英文名：mod_intent.
 
         该接口用于修改问答。
@@ -224,7 +234,7 @@ class KnowledgeAPI(WorkAPI):
                 answers: 回答列表。目前仅支持1个。每项可传 text、attachments。
 
         Returns:
-            StatusResponse 对象，保留微信返回的业务字段。
+            ModIntentResponse 对象，保留微信返回的业务字段。
 
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
@@ -234,5 +244,6 @@ class KnowledgeAPI(WorkAPI):
             "POST",
             "/cgi-bin/kf/knowledge/mod_intent",
             json=self._checked_body(ModIntentBody, fields),
-            result_processor=response_parser(StatusResponse),
+            unsupported=("customized", "third-party"),
+            result_processor=response_parser(ModIntentResponse),
         )

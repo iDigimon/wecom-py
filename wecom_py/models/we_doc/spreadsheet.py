@@ -1,6 +1,6 @@
 """企业微信 we_doc.spreadsheet 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Any, Mapping
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
@@ -41,7 +41,7 @@ class GridData(RequestFields, total=False):
 
     start_row: int
     start_column: int
-    rows: list[GridRow]
+    rows: Annotated[list[GridRow], Field(max_length=1000)]
 
 
 class AddSheet(RequestFields, total=False):
@@ -54,8 +54,8 @@ class AddSheet(RequestFields, total=False):
     """
 
     title: str
-    row_count: int
-    column_count: int
+    row_count: Annotated[int, Field(ge=0, le=10000)]
+    column_count: Annotated[int, Field(ge=0, le=200)]
 
 
 class DeleteSheet(RequestFields, total=False):
@@ -176,3 +176,24 @@ class GetSheetRangeDataResponse(StatusResponse):
     """
 
     data: JSONValue = Field(None, description="data")
+
+
+def _check_edits(body: Mapping[str, Any]) -> None:
+    """检查每项工作表操作的类型与单元格范围.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    for edit in body["requests"]:
+        if sum(key.endswith("_request") for key in edit) != 1:
+            raise ValueError("Specify one spreadsheet operation per request")
+        sheet = edit.get("add_sheet_request", {})
+        if sheet.get("row_count", 0) * sheet.get("column_count", 0) > 10000:
+            raise ValueError("A sheet may contain at most 10000 initial cells")
+        rows = edit.get("update_range_request", {}).get("grid_data", {}).get("rows", ())
+        width = max((len(row.get("values", ())) for row in rows), default=0)
+        if width > 200 or width * len(rows) > 10000:
+            raise ValueError("Range exceeds 200 columns or 10000 cells")

@@ -27,6 +27,8 @@ class TagAPI(WorkAPI):
 
         该接口用于增加标签成员。
 
+        user_list 和 party_list 至少提供一个非空列表。
+
         https://developer.work.weixin.qq.com/document/path/90214
 
         Args:
@@ -47,7 +49,11 @@ class TagAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/tag/addtagusers",
-            json=self._checked_body(AddTagUsersBody, fields),
+            json=self._checked_body(
+                AddTagUsersBody,
+                fields,
+                any_of=("user_list", "party_list"),
+            ),
             result_processor=response_parser(TagUsersResponse),
         )
 
@@ -108,6 +114,8 @@ class TagAPI(WorkAPI):
 
         该接口用于删除标签成员。
 
+        user_list 和 party_list 至少提供一个非空列表。
+
         https://developer.work.weixin.qq.com/document/path/90215
 
         Args:
@@ -128,7 +136,11 @@ class TagAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/tag/deltagusers",
-            json=self._checked_body(DelTagUsersBody, fields),
+            json=self._checked_body(
+                DelTagUsersBody,
+                fields,
+                any_of=("user_list", "party_list"),
+            ),
             result_processor=response_parser(TagUsersResponse),
         )
 

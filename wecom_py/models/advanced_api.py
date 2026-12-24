@@ -1,6 +1,6 @@
 """企业微信 advanced_api 数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, Mapping, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
@@ -99,6 +99,7 @@ class GetCorpBuyInfoResponse(StatusResponse):
     Attributes:
         chat_archive_api_buy_info: “会话内容数据接口”的购买信息, advanced_api_type为1时返回。
         doc_acthive_api_buy_info: 企业文档相关高级接口的购买情况。
+        doc_archive_api_buy_info: 文件内容存档接口的购买信息。
     """
 
     chat_archive_api_buy_info: JSONValue = Field(
@@ -106,6 +107,9 @@ class GetCorpBuyInfoResponse(StatusResponse):
     )
     doc_acthive_api_buy_info: JSONValue = Field(
         None, description="doc_acthive_api_buy_info"
+    )
+    doc_archive_api_buy_info: Optional[JSONObject] = Field(
+        None, description="文件内容存档接口的购买信息"
     )
 
 
@@ -146,7 +150,7 @@ class ListOrderBody(TypedDict, total=False):
     end_time: int
     advanced_api_type: Required[IntOption[Literal[1, 2]]]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
 
 
 class ListOrderResponse(StatusResponse):
@@ -175,3 +179,19 @@ class SubmitPayBody(TypedDict, total=False):
 
     payer_user_id: Required[Annotated[str, Field(alias="payer_userid")]]
     order_id: Required[str]
+
+
+def _check_archive_order(body: Mapping[str, Any]) -> None:
+    """按存档接口类型检查订单明细.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    kind = body.get("advanced_api_type")
+    if kind == 1 and not body.get("chat_archive_api"):
+        raise ValueError("chat_archive_api is required for archive type 1")
+    if kind == 2 and not body.get("doc_archive_api"):
+        raise ValueError("doc_archive_api is required for archive type 2")

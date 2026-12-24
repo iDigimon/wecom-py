@@ -58,16 +58,33 @@ def test_provider_order_and_invoices():
         api.mark_invoice_status(
             order_id="id", oper_user_id="op", invoice_status=1, invoice_note="ok"
         )
+        order = {
+            "business_type": 1,
+            "pay_type": 0,
+            "product_list": {
+                "third_app": {
+                    "order_type": 0,
+                    "buy_info_list": [
+                        {
+                            "suiteid": "suite",
+                            "edition_id": "edition",
+                            "duration_days": 30,
+                            "user_count": 1,
+                        }
+                    ],
+                }
+            },
+        }
         with pytest.raises(ValueError, match="pay_key"):
-            api.open_order(custom_corp_id="a")
+            api.open_order(custom_corp_id="a", **order)
         provider.pay_key = "test"
         with pytest.raises(ValueError, match="signature"):
-            api.open_order(sig="not allowed")
+            api.open_order(sig="not allowed", **order)
         api.open_order(
             custom_corp_id="a",
             ts=10,
             nonce_str="n",
-            product_list={"nested": {"appid": 5}},
+            **order,
         )
     assert len(calls) == 3
     assert calls[0] == {"start_time": 0, "end_time": 30}
@@ -78,7 +95,10 @@ def test_provider_order_and_invoices():
         "invoice_note": "ok",
     }
     signed = hmac.digest(
-        b"test", b"appid=5&custom_corpid=a&nonce_str=n&ts=10", "sha256"
+        b"test",
+        b"business_type=1&custom_corpid=a&duration_days=30&edition_id=edition&"
+        b"nonce_str=n&order_type=0&pay_type=0&suiteid=suite&ts=10&user_count=1",
+        "sha256",
     )
     assert calls[2]["sig"] == base64.b64encode(signed).decode()
 

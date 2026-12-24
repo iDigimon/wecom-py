@@ -190,7 +190,7 @@ class ListBody(TypedDict, total=False):
     end_time: Required[int]
     user_id: Annotated[str, Field(alias="userid")]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=20, ge=1)]
 
 
 class ListResponse(StatusResponse):
@@ -198,9 +198,15 @@ class ListResponse(StatusResponse):
 
     Attributes:
         record_meetings: 包含录制内容的会议列表。
+        has_more: 是否还有下一页。
+        next_cursor: 后续查询使用的游标。
+        record_list: 会议录制列表。
     """
 
     record_meetings: JSONValue = Field(None, description="record_meetings")
+    has_more: Optional[bool] = Field(None, description="是否还有下一页")
+    next_cursor: Optional[str] = Field(None, description="后续查询使用的游标")
+    record_list: Optional[list[JSONObject]] = Field(None, description="会议录制列表")
 
 
 class UpdateSharingConfigBody(TypedDict, total=False):

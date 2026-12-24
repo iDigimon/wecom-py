@@ -39,7 +39,7 @@ class CreateBody(TypedDict, total=False):
         department_admins: 部门管理员列表。
     """
 
-    name: str
+    name: Annotated[str, Field(max_length=32)]
     parent_id: Required[Annotated[int, Field(alias="parentid")]]
     id: int
     type: Required[IntOption[Literal[1, 2, 3, 4]]]
@@ -83,7 +83,7 @@ class UpdateBody(TypedDict, total=False):
         department_admins: 部门管理员列表。
     """
 
-    name: str
+    name: Annotated[str, Field(max_length=32)]
     parent_id: Annotated[int, Field(alias="parentid")]
     id: Required[int]
     register_year: int

@@ -46,6 +46,7 @@ class TrustDeviceAPI(WorkAPI):
             "POST",
             "/cgi-bin/security/trustdevice/approve",
             json=self._checked_body(ApproveBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(ApproveResponse),
         )
 
@@ -72,6 +73,7 @@ class TrustDeviceAPI(WorkAPI):
             "POST",
             "/cgi-bin/security/trustdevice/delete",
             json=self._checked_body(DeleteBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -98,6 +100,7 @@ class TrustDeviceAPI(WorkAPI):
             "POST",
             "/cgi-bin/security/trustdevice/get_by_user",
             json=self._checked_body(GetByUserBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(GetByUserResponse),
         )
 
@@ -123,6 +126,7 @@ class TrustDeviceAPI(WorkAPI):
             "POST",
             "/cgi-bin/security/trustdevice/import",
             json=self._checked_body(ImportBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(ImportResponse),
         )
 
@@ -150,6 +154,7 @@ class TrustDeviceAPI(WorkAPI):
             "POST",
             "/cgi-bin/security/trustdevice/list",
             json=self._checked_body(ListBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(ListResponse),
         )
 
@@ -175,5 +180,6 @@ class TrustDeviceAPI(WorkAPI):
             "POST",
             "/cgi-bin/security/trustdevice/reject",
             json=self._checked_body(RejectBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(RejectResponse),
         )

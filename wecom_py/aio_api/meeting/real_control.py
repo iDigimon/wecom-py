@@ -36,7 +36,7 @@ class RealControlAPI(WorkAPI):
         Args:
             **fields: CloseScreenShareBody 定义的关键字参数。
                 meeting_id: 必填。会议ID，协议字段 meetingid。
-                operated_user: 必填。被操作对象。须含 tmp_openid、instance_id。
+                operated_user: 必填。被操作对象列表。每项须含 tmp_openid、instance_id。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -161,7 +161,7 @@ class RealControlAPI(WorkAPI):
             **fields: MuteUserBody 定义的关键字参数。
                 meeting_id: 必填。会议ID，协议字段 meetingid。
                 option: 必填。传 True 静音，传 False 解除静音。
-                operated_user: 必填。被操作对象列表。须含 tmp_openid、instance_id。
+                operated_user: 必填。被操作对象列表。每项须含 tmp_openid、instance_id。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -184,6 +184,8 @@ class RealControlAPI(WorkAPI):
         该接口用于管理会中设置。
 
         仅已配置在会议可调用列表中的自建应用可调用。
+
+        指定 allow_unmute_self 时须提供 mute_all。
 
         https://developer.work.weixin.qq.com/document/path/98175
 
@@ -211,7 +213,11 @@ class RealControlAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/meeting/realcontrol/set",
-            json=self._checked_body(SetBody, fields),
+            json=self._checked_body(
+                SetBody,
+                fields,
+                required=("mute_all",) if "allow_unmute_self" in fields else (),
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
         )
@@ -256,9 +262,10 @@ class RealControlAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/98188
 
         Args:
-            **fields: SetNicknamesBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+            **fields: SetNicknamesBody 定义的关键字参数。
                 meeting_id: 必填。会议ID，协议字段 meetingid。
-                operated_users: 批量修改昵称的目标成员列表。每项须含 tmp_openid、instance_id。
+                operated_users: 必填。批量修改昵称的目标成员列表，协议字段 opereated_users。
+                    每项须含 tmp_openid、instance_id。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。

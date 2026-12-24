@@ -21,6 +21,8 @@ class DialAPI(WorkAPI):
 
         代开发应用、第三方应用暂不支持此接口。
 
+        查询跨度不能超过30天。
+
         https://developer.work.weixin.qq.com/document/path/93662
 
         Args:
@@ -40,7 +42,11 @@ class DialAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/dial/get_dial_record",
-            json=wire_body(GetDialRecordBody, fields),
+            json=wire_body(
+                GetDialRecordBody,
+                fields,
+                max_days=30,
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetDialRecordResponse),
         )

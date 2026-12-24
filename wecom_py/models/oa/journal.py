@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, StatusResponse
+from ...core.models import JSONObject, StatusResponse, UInt32, UInt64
 from .content import RecordFilter
 
 
@@ -66,10 +66,10 @@ class GetRecordListBody(TypedDict, total=False):
         filters: 过滤条件。
     """
 
-    start_time: Required[Annotated[int, Field(alias="starttime")]]
-    end_time: Required[Annotated[int, Field(alias="endtime")]]
-    cursor: Required[int]
-    limit: Required[int]
+    start_time: Required[Annotated[UInt32, Field(alias="starttime")]]
+    end_time: Required[Annotated[UInt32, Field(alias="endtime")]]
+    cursor: Required[UInt32]
+    limit: Required[UInt32]
     filters: list[RecordFilter]
 
 
@@ -101,8 +101,8 @@ class GetStatListBody(TypedDict, total=False):
     """
 
     template_id: Required[str]
-    start_time: Required[Annotated[int, Field(alias="starttime")]]
-    end_time: Required[Annotated[int, Field(alias="endtime")]]
+    start_time: Required[Annotated[UInt64, Field(alias="starttime")]]
+    end_time: Required[Annotated[UInt64, Field(alias="endtime")]]
 
 
 class GetStatListResponse(StatusResponse):

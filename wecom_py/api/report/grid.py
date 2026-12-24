@@ -65,6 +65,8 @@ class GridAPI(WorkAPI):
 
         第三方应用暂不支持此接口。
 
+        level 为 2 时须提供 parent_category_id。
+
         https://developer.work.weixin.qq.com/document/path/94536
 
         Args:
@@ -83,7 +85,11 @@ class GridAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/report/grid/add_cata",
-            json=self._checked_body(AddCataBody, fields),
+            json=self._checked_body(
+                AddCataBody,
+                fields,
+                any_of=("parent_category_id",) if fields.get("level") == 2 else (),
+            ),
             unsupported=("third-party",),
             result_processor=response_parser(AddCataResponse),
         )
@@ -268,6 +274,8 @@ class GridAPI(WorkAPI):
 
         第三方应用暂不支持此接口。
 
+        level 为 2 时须提供 parent_category_id。
+
         https://developer.work.weixin.qq.com/document/path/94537
 
         Args:
@@ -287,7 +295,11 @@ class GridAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/report/grid/update_cata",
-            json=self._checked_body(UpdateCataBody, fields),
+            json=self._checked_body(
+                UpdateCataBody,
+                fields,
+                any_of=("parent_category_id",) if fields.get("level") == 2 else (),
+            ),
             unsupported=("third-party",),
             result_processor=response_parser(StatusResponse),
         )

@@ -55,9 +55,9 @@ class InviteBody(TypedDict, total=False):
         tag: 标签ID列表，最多支持100个。
     """
 
-    user: list[str]
-    party: list[int]
-    tag: list[int]
+    user: Annotated[list[str], Field(max_length=1000)]
+    party: Annotated[list[int], Field(max_length=100)]
+    tag: Annotated[list[int], Field(max_length=100)]
 
 
 class InviteResponse(StatusResponse):
@@ -86,7 +86,9 @@ class OpenUserIdToUserIdBody(TypedDict, total=False):
         source_agent_id: 企业授权的代开发自建应用或第三方应用的agentid，协议字段 source_agentid。
     """
 
-    open_user_id_list: Required[Annotated[list[str], Field(alias="open_userid_list")]]
+    open_user_id_list: Required[
+        Annotated[list[str], Field(alias="open_userid_list", max_length=1000)]
+    ]
     source_agent_id: Annotated[int, Field(alias="source_agentid")]
 
 
@@ -187,7 +189,9 @@ class UserIdToOpenUserIdBody(TypedDict, total=False):
         user_id_list: 获取到的成员ID列表，最多不超过1000个，协议字段 userid_list，必填。
     """
 
-    user_id_list: Required[Annotated[list[str], Field(alias="userid_list")]]
+    user_id_list: Required[
+        Annotated[list[str], Field(alias="userid_list", max_length=1000)]
+    ]
 
 
 class UserIdToOpenUserIdResponse(StatusResponse):

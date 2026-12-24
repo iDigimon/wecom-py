@@ -90,9 +90,9 @@ class UpdateTemplateCardBody(TypedDict, total=False):
         enable_id_trans: 表示是否开启id转译，0表示否，1表示是，默认0。
     """
 
-    user_ids: Annotated[list[str], Field(alias="userids")]
-    party_ids: Annotated[list[int], Field(alias="partyids")]
-    tag_ids: Annotated[list[int], Field(alias="tagids")]
+    user_ids: Annotated[list[str], Field(alias="userids", max_length=1000)]
+    party_ids: Annotated[list[int], Field(alias="partyids", max_length=100)]
+    tag_ids: Annotated[list[int], Field(alias="tagids", max_length=100)]
     at_all: Annotated[int, Field(alias="atall")]
     agent_id: Required[Annotated[int, Field(alias="agentid")]]
     response_code: Required[str]

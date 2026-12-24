@@ -186,6 +186,7 @@ class UpdateStaffInfoResponse(StatusResponse):
         update_results: 更新字段的结果。
         remove_results: 删除字段组的结果。
         insert_result: 新增字段组的处理结果。
+        insert_results: 增加字段组的处理结果。
     """
 
     update_results: Optional[list[JSONObject]] = Field(
@@ -195,3 +196,6 @@ class UpdateStaffInfoResponse(StatusResponse):
         None, description="删除字段组的结果"
     )
     insert_result: Optional[list[JSONObject]] = Field(None, description="insert_result")
+    insert_results: Optional[list[JSONObject]] = Field(
+        None, description="增加字段组的处理结果"
+    )

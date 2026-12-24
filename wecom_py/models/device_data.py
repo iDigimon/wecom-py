@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import IntOption, JSONValue, RequestFields
+from ..core.models import IntOption, JSONValue, RequestFields, UInt32
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -91,14 +91,16 @@ class GetAccessControlDataBody(TypedDict, total=False):
     """
 
     user_type: Required[IntOption[Literal[0, 2]]]
-    begin_time: Required[int]
-    end_time: Required[int]
+    begin_time: Required[UInt32]
+    end_time: Required[UInt32]
     data_filter_type: Required[IntOption[Literal[1, 2]]]
-    device_sn_list: list[str]
-    open_user_id_list: Annotated[list[str], Field(alias="open_userid_list")]
+    device_sn_list: Annotated[list[str], Field(max_length=100)]
+    open_user_id_list: Annotated[
+        list[str], Field(alias="open_userid_list", max_length=100)
+    ]
     cursor: str
-    limit: int
-    agent_id: Annotated[int, Field(alias="agentid")]
+    limit: Annotated[int, Field(ge=0, le=500)]
+    agent_id: Annotated[UInt32, Field(alias="agentid")]
 
 
 class GetAccessControlDataResponse(StatusResponse):
@@ -149,7 +151,7 @@ class GetAuthInfoBody(TypedDict, total=False):
         agent_id: 企业应用标识，协议字段 agentid。
     """
 
-    agent_id: Annotated[int, Field(alias="agentid")]
+    agent_id: Annotated[UInt32, Field(alias="agentid")]
 
 
 class GetAuthInfoResponse(StatusResponse):
@@ -174,16 +176,20 @@ class GetCheckInDataBody(TypedDict, total=False):
         cursor: 分页查询游标，上一次调用时返回的next_cursor，初次调用可以不填。调用方需保证cursor的正确性。
         limit: 分页查询限制，最多可返回limit条数据，不填默认200，最多500。
         agent_id: 企业应用标识，协议字段 agentid。
+        open_user_id_list: 按成员筛选时必填，最多 100 个成员，协议字段 open_userid_list。
     """
 
     user_type: Required[IntOption[Literal[0, 2]]]
-    begin_time: Required[int]
-    end_time: Required[int]
+    begin_time: Required[UInt32]
+    end_time: Required[UInt32]
     data_filter_type: Required[IntOption[Literal[1, 2]]]
-    device_sn_list: list[str]
+    device_sn_list: Annotated[list[str], Field(max_length=100)]
     cursor: str
-    limit: int
-    agent_id: Annotated[int, Field(alias="agentid")]
+    limit: Annotated[int, Field(ge=0, le=500)]
+    agent_id: Annotated[UInt32, Field(alias="agentid")]
+    open_user_id_list: Annotated[
+        list[str], Field(alias="open_userid_list", max_length=100)
+    ]
 
 
 class GetCheckInDataResponse(StatusResponse):
@@ -217,14 +223,16 @@ class GetTemperatureDataBody(TypedDict, total=False):
     """
 
     user_type: Required[IntOption[Literal[0, 2]]]
-    begin_time: Required[int]
-    end_time: Required[int]
+    begin_time: Required[UInt32]
+    end_time: Required[UInt32]
     data_filter_type: Required[IntOption[Literal[1, 2]]]
-    device_sn_list: list[str]
-    open_user_id_list: Annotated[list[str], Field(alias="open_userid_list")]
+    device_sn_list: Annotated[list[str], Field(max_length=100)]
+    open_user_id_list: Annotated[
+        list[str], Field(alias="open_userid_list", max_length=100)
+    ]
     cursor: str
-    limit: int
-    agent_id: Annotated[int, Field(alias="agentid")]
+    limit: Annotated[int, Field(ge=0, le=500)]
+    agent_id: Annotated[UInt32, Field(alias="agentid")]
 
 
 class GetTemperatureDataResponse(StatusResponse):

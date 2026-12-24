@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, StatusResponse
+from ...core.models import JSONObject, StatusResponse, UInt32, UInt64
 
 
 class ListBody(TypedDict, total=False):
@@ -20,12 +20,12 @@ class ListBody(TypedDict, total=False):
         limit: 最大记录数。不填默认最多获取400个记录取值范围：1 ~ 400`注意：不保证每次返回的数据刚好为指定limit`，必须用返回的 `has_more` 判断是否继续请求。
     """
 
-    start_time: Required[int]
-    end_time: Required[int]
-    oper_type: int
+    start_time: Required[UInt64]
+    end_time: Required[UInt64]
+    oper_type: UInt32
     user_id: Annotated[str, Field(alias="userid")]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=400)]
 
 
 class ListResponse(StatusResponse):

@@ -38,6 +38,7 @@ class MenuAPI(WorkAPI):
             "/cgi-bin/menu/create",
             params=AgentIdParams(agent_id=agent_id).to_payload(),
             json=self._checked_body(CreateBody, fields),
+            unsupported=("third-party",),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -64,6 +65,7 @@ class MenuAPI(WorkAPI):
             "/cgi-bin/menu/delete",
             params=AgentIdParams(agent_id=agent_id).to_payload(),
             allow_retry=False,
+            unsupported=("third-party",),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -89,5 +91,6 @@ class MenuAPI(WorkAPI):
             "GET",
             "/cgi-bin/menu/get",
             params=AgentIdParams(agent_id=agent_id).to_payload(),
+            unsupported=("third-party",),
             result_processor=response_parser(StatusResponse),
         )

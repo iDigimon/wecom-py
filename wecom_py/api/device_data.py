@@ -93,6 +93,8 @@ class DeviceDataAPI(WorkAPI):
 
         该接口用于获取门禁通行原始数据。
 
+        查询跨度不能超过一个月（按 31 天上限校验）。data_filter_type 为 1 时须提供 device_sn_list，为 2 时须提供 open_user_id_list。
+
         https://developer.work.weixin.qq.com/document/path/96029
 
         Args:
@@ -119,7 +121,14 @@ class DeviceDataAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/devicedata/get_accesscontrol_data",
-            json=self._checked_body(GetAccessControlDataBody, fields),
+            json=self._checked_body(
+                GetAccessControlDataBody,
+                fields,
+                max_days=31,
+                any_of=("device_sn_list",)
+                if fields.get("data_filter_type") == 1
+                else ("open_user_id_list",),
+            ),
             result_processor=response_parser(GetAccessControlDataResponse),
         )
 
@@ -182,6 +191,8 @@ class DeviceDataAPI(WorkAPI):
 
         该接口用于获取考勤打卡原始数据。
 
+        查询跨度不能超过一个月（按 31 天上限校验）。data_filter_type 为 1 时须提供 device_sn_list，为 2 时须提供 open_user_id_list。
+
         https://developer.work.weixin.qq.com/document/path/96027
 
         Args:
@@ -194,6 +205,7 @@ class DeviceDataAPI(WorkAPI):
                 cursor: 分页查询游标，上一次调用时返回的next_cursor，初次调用可以不填。调用方需保证cursor的正确性。
                 limit: 分页查询限制，最多可返回limit条数据，不填默认200，最多500。
                 agent_id: 企业应用标识，协议字段 agentid。
+                open_user_id_list: 按成员筛选时必填，最多 100 个成员，协议字段 open_userid_list。
 
         Returns:
             GetCheckInDataResponse 对象，保留微信返回的业务字段。
@@ -205,7 +217,14 @@ class DeviceDataAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/devicedata/get_checkin_data",
-            json=self._checked_body(GetCheckInDataBody, fields),
+            json=self._checked_body(
+                GetCheckInDataBody,
+                fields,
+                max_days=31,
+                any_of=("device_sn_list",)
+                if fields.get("data_filter_type") == 1
+                else ("open_user_id_list",),
+            ),
             result_processor=response_parser(GetCheckInDataResponse),
         )
 
@@ -215,6 +234,8 @@ class DeviceDataAPI(WorkAPI):
         """接口英文名：get_temperature_data.
 
         该接口用于获取温度检测原始数据。
+
+        查询跨度不能超过一个月（按 31 天上限校验）。data_filter_type 为 1 时须提供 device_sn_list，为 2 时须提供 open_user_id_list。
 
         https://developer.work.weixin.qq.com/document/path/96028
 
@@ -242,7 +263,14 @@ class DeviceDataAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/devicedata/get_temperature_data",
-            json=self._checked_body(GetTemperatureDataBody, fields),
+            json=self._checked_body(
+                GetTemperatureDataBody,
+                fields,
+                max_days=31,
+                any_of=("device_sn_list",)
+                if fields.get("data_filter_type") == 1
+                else ("open_user_id_list",),
+            ),
             result_processor=response_parser(GetTemperatureDataResponse),
         )
 

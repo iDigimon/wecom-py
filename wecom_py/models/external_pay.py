@@ -1,11 +1,11 @@
 """企业微信 external_pay 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue, RequestFields
+from ..core.models import JSONValue, RequestFields, max_utf8_bytes
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -38,7 +38,7 @@ class GetBillListBody(TypedDict, total=False):
     end_time: Required[int]
     payee_user_id: Annotated[str, Field(alias="payee_userid")]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
 
 
 class GetBillListResponse(StatusResponse):
@@ -71,7 +71,7 @@ class GetFundFlowBody(TypedDict, total=False):
     end_time: Required[int]
     mch_id: str
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=200)]
 
 
 class GetFundFlowResponse(StatusResponse):
@@ -104,9 +104,13 @@ class GetPaymentInfoResponse(StatusResponse):
 
     Attributes:
         bill_list: 收款账单列表。
+        out_trade_no_list: 本次支付对应的收款单号列表。
     """
 
     bill_list: JSONValue = Field(None, description="bill_list")
+    out_trade_no_list: Optional[list[str]] = Field(
+        None, description="本次支付对应的收款单号列表"
+    )
 
 
 class GetMerchantBody(TypedDict, total=False):
@@ -116,7 +120,7 @@ class GetMerchantBody(TypedDict, total=False):
         mch_id: 微信支付商户号,不超过32字节，必填。
     """
 
-    mch_id: Required[str]
+    mch_id: Required[Annotated[str, max_utf8_bytes(32)]]
 
 
 class GetMerchantResponse(StatusResponse):
@@ -147,5 +151,5 @@ class SetMchUseScopeBody(TypedDict, total=False):
         allow_use_scope: 该商户号使用范围，仅当商户号已绑定时才返回，必填。
     """
 
-    mch_id: Required[str]
+    mch_id: Required[Annotated[str, max_utf8_bytes(32)]]
     allow_use_scope: Required[MerchantScope]

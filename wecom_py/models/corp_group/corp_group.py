@@ -1,11 +1,11 @@
 """企业微信 corp_group.corp_group 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, RequestFields, StatusResponse
+from ...core.models import JSONObject, JSONValue, RequestFields, StatusResponse
 
 
 class ChainMember(RequestFields, total=False):
@@ -121,11 +121,15 @@ class UnionIdToExternalUserIdResponse(StatusResponse):
     Attributes:
         corp_id: 需要换取的企业corpid，不填则拉取所有企业，协议字段 corpid。
         external_user_id: 外部联系人标识，协议字段 external_userid。
+        external_user_id_info: 按企业返回的客户标识列表，协议字段 external_userid_info。
     """
 
     corp_id: JSONValue = Field(None, alias="corpid", description="corpid")
     external_user_id: JSONValue = Field(
         None, alias="external_userid", description="external_userid"
+    )
+    external_user_id_info: Optional[list[JSONObject]] = Field(
+        None, alias="external_userid_info", description="按企业返回的客户标识列表"
     )
 
 

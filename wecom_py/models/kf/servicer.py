@@ -18,7 +18,7 @@ class AddBody(TypedDict, total=False):
     """
 
     open_kf_id: Required[Annotated[str, Field(alias="open_kfid")]]
-    user_id_list: Annotated[list[str], Field(alias="userid_list")]
+    user_id_list: Annotated[list[str], Field(alias="userid_list", max_length=100)]
     department_id_list: list[int]
 
 
@@ -42,7 +42,7 @@ class DelBody(TypedDict, total=False):
     """
 
     open_kf_id: Required[Annotated[str, Field(alias="open_kfid")]]
-    user_id_list: Annotated[list[str], Field(alias="userid_list")]
+    user_id_list: Annotated[list[str], Field(alias="userid_list", max_length=100)]
     department_id_list: list[int]
 
 

@@ -1,5 +1,7 @@
 """企业微信 contact_rule 数据模型."""
 
+from typing import Annotated
+
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
@@ -66,7 +68,7 @@ class DeleteBody(TypedDict, total=False):
         rule_ids: 要删除的规则 ID 列表，最多支持 100 个，必填。
     """
 
-    rule_ids: Required[list[int]]
+    rule_ids: Required[Annotated[list[int], Field(max_length=100)]]
 
 
 class ListResponse(StatusResponse):

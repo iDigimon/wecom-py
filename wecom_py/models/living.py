@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import IntOption, JSONValue, RequestFields
+from ..core.models import IntOption, JSONValue, RequestFields, max_utf8_bytes
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -174,7 +174,7 @@ class GetUserAllLivingIdBody(TypedDict, total=False):
 
     user_id: Required[Annotated[str, Field(alias="userid")]]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=100)]
 
 
 class GetUserAllLivingIdResponse(StatusResponse):
@@ -209,7 +209,7 @@ class GetUserLivingIdBody(TypedDict, total=False):
     begin_time: Required[int]
     end_time: Required[int]
     next_key: str
-    limit: int
+    limit: Annotated[int, Field(le=100)]
 
 
 class GetUserLivingIdResponse(StatusResponse):
@@ -274,9 +274,9 @@ class ModifyBody(TypedDict, total=False):
     """
 
     living_id: Required[Annotated[str, Field(alias="livingid")]]
-    theme: str
+    theme: Annotated[str, max_utf8_bytes(60)]
     living_start: int
     living_duration: int
-    description: str
+    description: Annotated[str, max_utf8_bytes(300)]
     type: IntOption[Literal[0, 1, 2, 3, 4]]
     remind_time: int

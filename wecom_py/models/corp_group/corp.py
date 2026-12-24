@@ -152,7 +152,7 @@ class ListAppShareInfoBody(TypedDict, total=False):
     agent_id: Required[Annotated[int, Field(alias="agentid")]]
     business_type: BinaryFlag
     corp_id: Annotated[str, Field(alias="corpid")]
-    limit: int
+    limit: Annotated[int, Field(le=100)]
     cursor: str
 
 

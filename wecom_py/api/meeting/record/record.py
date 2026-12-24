@@ -154,6 +154,8 @@ class RecordAPI(WorkAPI):
 
         仅已配置在会议可调用列表中的自建应用可调用。
 
+        查询跨度不能超过31天。
+
         https://developer.work.weixin.qq.com/document/path/98209
 
         Args:
@@ -173,7 +175,11 @@ class RecordAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/meeting/record/get_statistics",
-            json=self._checked_body(GetStatisticsBody, fields),
+            json=self._checked_body(
+                GetStatisticsBody,
+                fields,
+                max_days=31,
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetStatisticsResponse),
         )
@@ -184,6 +190,8 @@ class RecordAPI(WorkAPI):
         该接口用于获取会议录制列表。
 
         仅已配置在会议可调用列表中的自建应用可调用。
+
+        查询跨度不能超过31天。meeting_id、meeting_code 和 user_id 至少提供一项。
 
         https://developer.work.weixin.qq.com/document/path/98192
 
@@ -207,7 +215,12 @@ class RecordAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/meeting/record/list",
-            json=self._checked_body(ListBody, fields),
+            json=self._checked_body(
+                ListBody,
+                fields,
+                max_days=31,
+                any_of=("meeting_id", "meeting_code", "user_id"),
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(ListResponse),
         )

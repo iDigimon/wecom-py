@@ -47,6 +47,8 @@ class ServiceStateAPI(WorkAPI):
 
         该接口用于变更会话状态。
 
+        service_state 为 3 时须提供 servicer_user_id。
+
         https://developer.work.weixin.qq.com/document/path/94669
 
         Args:
@@ -67,6 +69,12 @@ class ServiceStateAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/kf/service_state/trans",
-            json=self._checked_body(TransBody, fields),
+            json=self._checked_body(
+                TransBody,
+                fields,
+                any_of=("servicer_user_id",)
+                if fields.get("service_state") == 3
+                else (),
+            ),
             result_processor=response_parser(TransResponse),
         )

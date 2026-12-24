@@ -2,7 +2,7 @@
 """企业微信 service.school 接口."""
 
 from ...core.responses import response_parser
-from ...models.query import CodeParams
+from ...models.query import BoundedCodeParams
 from ...models.service.school import GetUserInfo3rdResponse
 from .. import WorkAPI
 
@@ -30,7 +30,7 @@ class SchoolAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/service/school/getuserinfo3rd",
-            params=CodeParams(code=code).to_payload(),
+            params=BoundedCodeParams(code=code).to_payload(),
             credential="suite",
             allow_retry=False,
             result_processor=response_parser(GetUserInfo3rdResponse),

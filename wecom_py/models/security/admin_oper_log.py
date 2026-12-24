@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, StatusResponse
+from ...core.models import JSONObject, StatusResponse, UInt32, UInt64
 
 
 class ListBody(TypedDict, total=False):
@@ -16,16 +16,16 @@ class ListBody(TypedDict, total=False):
         end_time: 结束时间取值范围：大于start_time，小于当前时间。开始时间和结束时间之间的跨度不能超过7天，必填。
         oper_type: 要查询的操作类型。
         user_id: 成员标识，协议字段 userid。
-        cursor: 分页游标。
+        cursor: 分页游标，协议字段 cusor。
         limit: 最大记录数。不填默认最多获取400个记录取值范围：1 ~ 400`注意：不保证每次返回的数据刚好为指定limit` ，必须用返回的 `has_more` 判断是否继续请求。
     """
 
-    start_time: Required[int]
-    end_time: Required[int]
-    oper_type: int
+    start_time: Required[UInt64]
+    end_time: Required[UInt64]
+    oper_type: UInt32
     user_id: Annotated[str, Field(alias="userid")]
-    cursor: str
-    limit: int
+    cursor: Annotated[str, Field(alias="cusor")]
+    limit: Annotated[int, Field(ge=0, le=400)]
 
 
 class ListResponse(StatusResponse):

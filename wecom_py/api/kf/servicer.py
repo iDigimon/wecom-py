@@ -23,6 +23,8 @@ class ServicerAPI(WorkAPI):
 
         该接口用于添加接待人员。
 
+        user_id_list 和 department_id_list 至少提供一个非空列表。
+
         https://developer.work.weixin.qq.com/document/path/94646
 
         Args:
@@ -42,7 +44,11 @@ class ServicerAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/kf/servicer/add",
-            json=self._checked_body(AddBody, fields),
+            json=self._checked_body(
+                AddBody,
+                fields,
+                any_of=("user_id_list", "department_id_list"),
+            ),
             result_processor=response_parser(AddResponse),
         )
 
@@ -50,6 +56,8 @@ class ServicerAPI(WorkAPI):
         """接口英文名：del.
 
         该接口用于删除接待人员。
+
+        user_id_list 和 department_id_list 至少提供一个非空列表。
 
         https://developer.work.weixin.qq.com/document/path/94647
 
@@ -70,7 +78,11 @@ class ServicerAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/kf/servicer/del",
-            json=self._checked_body(DelBody, fields),
+            json=self._checked_body(
+                DelBody,
+                fields,
+                any_of=("user_id_list", "department_id_list"),
+            ),
             result_processor=response_parser(DelResponse),
         )
 

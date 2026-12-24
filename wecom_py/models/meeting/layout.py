@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, RequestFields
+from ...core.models import JSONObject, RequestFields, UInt32
 from ...core.models import StatusResponse as StatusResponse
 from .seating import LayoutPage, ScreenLayout
 
@@ -33,7 +33,7 @@ class AddBackgroundBody(TypedDict, total=False):
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     image_list: Required[list[LayoutImage]]
-    default_image_order: int
+    default_image_order: UInt32
 
 
 class AddBackgroundResponse(StatusResponse):
@@ -61,7 +61,7 @@ class AddBody(TypedDict, total=False):
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     layout_list: Required[list[ScreenLayout]]
-    default_layout_order: int
+    default_layout_order: UInt32
 
 
 class AddResponse(StatusResponse):

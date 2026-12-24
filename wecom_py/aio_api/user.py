@@ -9,7 +9,12 @@ from .._field_names import wire_body
 from ..core.models import JSONValue, StatusResponse
 from ..core.request import renamed_keywords
 from ..core.responses import response_parser
-from ..models.query import CodeParams, MemberDepartmentParams, UserIdParams
+from ..models.query import (
+    BoundedUserIdParams,
+    CodeParams,
+    MemberDepartmentParams,
+    UserIdParams,
+)
 from ..models.user import (
     BatchDeleteRequestBody,
     CheckMemberAuthBody,
@@ -79,6 +84,8 @@ class UserAPI(WorkAPI):
 
         该接口用于批量删除成员。
 
+        仅通讯录同步助手或第三方通讯录应用可调用。
+
         https://developer.work.weixin.qq.com/document/path/90199
 
         Args:
@@ -98,6 +105,7 @@ class UserAPI(WorkAPI):
             json=self._checked_body(
                 BatchDeleteRequestBody, {"user_id_list": user_id_list, **fields}
             ),
+            unsupported=("customized",),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -198,7 +206,7 @@ class UserAPI(WorkAPI):
 
         该接口用于创建成员。
 
-        mobile 和 email 至少提供一项。
+        仅通讯录同步助手或第三方通讯录应用可调用。mobile 和 email 至少提供一项。
 
         https://developer.work.weixin.qq.com/document/path/90195
 
@@ -247,6 +255,7 @@ class UserAPI(WorkAPI):
                 {"user_id": user_id, "name": name, **fields},
                 any_of=("mobile", "email"),
             ),
+            unsupported=("customized",),
             result_processor=response_parser(CreateResponse),
         )
 
@@ -255,6 +264,8 @@ class UserAPI(WorkAPI):
         """接口英文名：delete.
 
         该接口用于删除成员。
+
+        仅通讯录同步助手或第三方通讯录应用可调用。
 
         https://developer.work.weixin.qq.com/document/path/90198
 
@@ -273,6 +284,7 @@ class UserAPI(WorkAPI):
             "/cgi-bin/user/delete",
             params=UserIdParams(user_id=user_id).to_payload(),
             allow_retry=False,
+            unsupported=("customized",),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -297,7 +309,7 @@ class UserAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/user/get",
-            params=UserIdParams(user_id=user_id).to_payload(),
+            params=BoundedUserIdParams(user_id=user_id).to_payload(),
             result_processor=response_parser(GetResponse),
         )
 
@@ -481,6 +493,7 @@ class UserAPI(WorkAPI):
             "POST",
             "/cgi-bin/user/list_selected_ticket_user",
             json=self._checked_body(ListSelectedTicketUserBody, fields),
+            unsupported=("self-built", "customized"),
             result_processor=response_parser(ListSelectedTicketUserResponse),
         )
 
@@ -531,6 +544,7 @@ class UserAPI(WorkAPI):
             "POST",
             "/cgi-bin/user/tfa_succ",
             json=self._checked_body(TfaSuccBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -541,6 +555,8 @@ class UserAPI(WorkAPI):
         """接口英文名：update.
 
         该接口用于更新成员。
+
+        仅通讯录同步助手或第三方通讯录应用可调用。
 
         https://developer.work.weixin.qq.com/document/path/90197
 
@@ -586,5 +602,6 @@ class UserAPI(WorkAPI):
             "POST",
             "/cgi-bin/user/update",
             json=self._checked_body(UpdateRequestBody, {"user_id": user_id, **fields}),
+            unsupported=("customized",),
             result_processor=response_parser(StatusResponse),
         )

@@ -35,7 +35,9 @@ class UserIdToOpenUserIdBody(TypedDict, total=False):
         source_bot_id: 企业智能机器人ID，协议字段 source_botid，必填。
     """
 
-    open_user_id_list: Required[Annotated[list[str], Field(alias="open_userid_list")]]
+    open_user_id_list: Required[
+        Annotated[list[str], Field(alias="open_userid_list", max_length=1000)]
+    ]
     source_bot_id: Required[Annotated[str, Field(alias="source_botid")]]
 
 

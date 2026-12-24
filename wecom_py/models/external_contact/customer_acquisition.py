@@ -33,7 +33,7 @@ class CreateLinkBody(TypedDict, total=False):
         mark_source: 是否标记客户添加来源为该应用创建的获客链接, 默认值为true; 仅对「营销获客」应用生效。
     """
 
-    link_name: Required[str]
+    link_name: Required[Annotated[str, Field(max_length=30)]]
     range: MemberScope
     skip_verify: bool
     priority_option: PriorityOption
@@ -82,7 +82,7 @@ class CustomerBody(TypedDict, total=False):
     """
 
     link_id: Required[str]
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
     cursor: str
 
 
@@ -191,7 +191,7 @@ class ListLinkBody(TypedDict, total=False):
         cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
     """
 
-    limit: int
+    limit: Annotated[int, Field(le=100)]
     cursor: str
 
 
@@ -248,7 +248,7 @@ class UpdateLinkBody(TypedDict, total=False):
     """
 
     link_id: Required[str]
-    link_name: str
+    link_name: Annotated[str, Field(max_length=30)]
     range: MemberScope
     skip_verify: bool
     priority_option: PriorityOption

@@ -4,7 +4,7 @@ from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 
-from ..core.models import BaseRequest
+from ..core.models import BaseRequest, max_utf8_bytes
 
 
 class AccessTokenParams(BaseRequest):
@@ -51,6 +51,18 @@ class CodeParams(BaseRequest):
     """
 
     code: str = Field(min_length=1, description="用户完成网页授权后取得的临时授权码。")
+
+
+class BoundedCodeParams(CodeParams):
+    """最多 512 字节的网页授权码查询参数.
+
+    Attributes:
+        code: 用户完成网页授权后取得的临时授权码，非空，最多 512 字节。
+    """
+
+    code: Annotated[str, max_utf8_bytes(512)] = Field(
+        min_length=1, description="用户完成网页授权后取得的临时授权码。"
+    )
 
 
 class CorpTokenParams(BaseRequest):
@@ -127,6 +139,20 @@ class JobIdParams(BaseRequest):
 
     job_id: Annotated[
         str,
+        Field(alias="jobid", min_length=1, description="提交任务时接口返回的任务 ID。"),
+    ]
+
+
+class BoundedJobIdParams(JobIdParams):
+    """任务 ID 不超过 64 字节的查询参数.
+
+    Attributes:
+        job_id: 提交任务时接口返回的任务 ID，协议字段 jobid，非空，最多 64 字节。
+    """
+
+    job_id: Annotated[
+        str,
+        max_utf8_bytes(64),
         Field(alias="jobid", min_length=1, description="提交任务时接口返回的任务 ID。"),
     ]
 
@@ -370,6 +396,20 @@ class UserIdParams(BaseRequest):
 
     user_id: Annotated[
         str,
+        Field(alias="userid", min_length=1, description="企业通讯录中的成员 UserID。"),
+    ]
+
+
+class BoundedUserIdParams(UserIdParams):
+    """成员 ID 不超过 64 字节的查询参数.
+
+    Attributes:
+        user_id: 成员标识，协议字段 userid，非空，最多 64 字节。
+    """
+
+    user_id: Annotated[
+        str,
+        max_utf8_bytes(64),
         Field(alias="userid", min_length=1, description="企业通讯录中的成员 UserID。"),
     ]
 

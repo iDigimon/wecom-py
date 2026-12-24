@@ -90,6 +90,7 @@ class GetUserInfoResponse(StatusResponse):
         user_doc_ticket: 文档检索票据，可在数据专区用于召回文档片段，有效期30天。
         open_id: 非企业成员在本企业的标识，协议字段 openid。
         external_user_id: 外部联系人 ID，协议字段 external_userid。
+        parent_user_id: 家校通讯录中的家长标识，协议字段 parent_userid。
     """
 
     user_id: JSONValue = Field(None, alias="userid", description="成员UserID")
@@ -104,4 +105,7 @@ class GetUserInfoResponse(StatusResponse):
     )
     external_user_id: Optional[str] = Field(
         None, alias="external_userid", description="外部联系人 ID"
+    )
+    parent_user_id: Optional[str] = Field(
+        None, alias="parent_userid", description="家校通讯录中的家长标识"
     )

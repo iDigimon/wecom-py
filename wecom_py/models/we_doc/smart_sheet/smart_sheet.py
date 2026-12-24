@@ -1,11 +1,11 @@
 """企业微信 we_doc.smart_sheet.smart_sheet 数据模型."""
 
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Any, Literal, Mapping, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ....core.models import JSONObject, JSONValue, RequestFields
+from ....core.models import JSONObject, JSONValue, RequestFields, UInt32
 from ....core.models import StatusResponse as StatusResponse
 
 
@@ -397,8 +397,8 @@ class GetFieldGroupsBody(TypedDict, total=False):
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
     sheet_id: Required[str]
-    offset: int
-    limit: int
+    offset: UInt32
+    limit: UInt32
 
 
 class GetFieldGroupsResponse(StatusResponse):
@@ -433,7 +433,7 @@ class GetFieldsBody(TypedDict, total=False):
     doc_id: Required[Annotated[str, Field(alias="docid")]]
     sheet_id: Required[str]
     offset: int
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
     view_id: str
     field_ids: list[str]
     field_titles: list[str]
@@ -478,9 +478,9 @@ class GetRecordsBody(TypedDict, total=False):
     field_titles: list[str]
     field_ids: list[str]
     sort: list[RecordSort]
-    offset: int
-    limit: int
-    ver: int
+    offset: UInt32
+    limit: Annotated[int, Field(ge=0, le=1000)]
+    ver: UInt32
     filter_spec: FilterSpec
     need_formula_result: bool
 
@@ -490,9 +490,17 @@ class GetRecordsResponse(StatusResponse):
 
     Attributes:
         ver: 版本号。
+        total: 符合筛选条件的记录总数。
+        has_more: 是否还有下一页。
+        next: 下一次查询的偏移量。
+        records: 本页记录列表。
     """
 
     ver: Optional[int] = Field(None, description="版本号")
+    total: Optional[int] = Field(None, description="符合筛选条件的记录总数")
+    has_more: Optional[bool] = Field(None, description="是否还有下一页")
+    next: Optional[int] = Field(None, description="下一次查询的偏移量")
+    records: Optional[list[JSONObject]] = Field(None, description="本页记录列表")
 
 
 class GetSheetBody(TypedDict, total=False):
@@ -533,8 +541,8 @@ class GetViewsBody(TypedDict, total=False):
     doc_id: Required[Annotated[str, Field(alias="docid")]]
     sheet_id: Required[str]
     view_ids: list[str]
-    offset: int
-    limit: int
+    offset: UInt32
+    limit: Annotated[int, Field(ge=0, le=1000)]
 
 
 class GetViewsResponse(StatusResponse):
@@ -717,3 +725,31 @@ class WebhookBody(TypedDict, total=False):
 
     add_records: list[WebhookAddRecord]
     update_records: list[WebhookUpdateRecord]
+
+
+def _check_view_properties(body: Mapping[str, Any]) -> None:
+    """检查甘特图或日历视图的特有配置.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    if body["view_type"] == "VIEW_TYPE_GANTT" and not body.get("property_gantt"):
+        raise ValueError("Gantt views require property_gantt")
+    if body["view_type"] == "VIEW_TYPE_CALENDAR" and not body.get("property_calendar"):
+        raise ValueError("Calendar views require property_calendar")
+
+
+def _check_record_filter(body: Mapping[str, Any]) -> None:
+    """检查排序和筛选参数是否互斥.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    if "sort" in body and "filter_spec" in body:
+        raise ValueError("sort and filter_spec are mutually exclusive")

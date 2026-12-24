@@ -1,11 +1,11 @@
 """企业微信 meeting.webinar.webinar 数据模型."""
 
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Any, Literal, Mapping, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ....core.models import IntOption, JSONObject, JSONValue, RequestFields
+from ....core.models import IntOption, JSONObject, JSONValue, RequestFields, UInt32
 from ....core.models import StatusResponse as StatusResponse
 from ..participants import MeetingUser
 
@@ -87,18 +87,18 @@ class CreateBody(TypedDict, total=False):
         enable_manual_check: 是否开启人工审核，默认 False。
         activity_page: 是否开启活动页，默认 True。
         display_number_of_attendees: 启用 activity_page 后，传 1 显示已报名或已预约人数（默认），传 0 隐藏。
-        playback_for_audience: 是否允许观众观看回放，默认 False。开启时须将 auto_record_type 设为 "cloud"。
+        playback_for_audience: 是否允许观众观看回放，必填。开启时须将 auto_record_type 设为 "cloud"。
         preparation_mode: 是否开启准备模式。
     """
 
     admin_user_id: Required[Annotated[str, Field(alias="admin_userid")]]
     title: Required[str]
     sponsor: str
-    start_time: Required[str]
-    end_time: Required[str]
+    start_time: Required[Annotated[str, Field(pattern=r"^[0-9]+$")]]
+    end_time: Required[Annotated[str, Field(pattern=r"^[0-9]+$")]]
     admission_type: Required[IntOption[Literal[0, 1, 2]]]
     hosts: list[MeetingUser]
-    password: str
+    password: Annotated[str, Field(pattern=r"^[0-9]{4,6}$")]
     cover_url: str
     description: str
     enable_guest_invite_link: bool
@@ -107,8 +107,8 @@ class CreateBody(TypedDict, total=False):
     sensitive_words: list[str]
     enable_manual_check: bool
     activity_page: bool
-    display_number_of_attendees: int
-    playback_for_audience: bool
+    display_number_of_attendees: UInt32
+    playback_for_audience: Required[bool]
     preparation_mode: bool
 
 
@@ -185,6 +185,9 @@ class GetResponse(StatusResponse):
         warm_up_picture: 暖场图片地址。
         warm_up_video: 暖场视频地址。
         allow_attendees_invite_others: 允许参会者在暖场中邀请成员。
+        subject: 网络研讨会主题。
+        meeting_code: 网络研讨会会议号。
+        status: 当前会议状态。
     """
 
     meeting_id: Optional[str] = Field(
@@ -227,6 +230,9 @@ class GetResponse(StatusResponse):
     allow_attendees_invite_others: Optional[bool] = Field(
         None, description="允许参会者在暖场中邀请成员"
     )
+    subject: Optional[str] = Field(None, description="网络研讨会主题")
+    meeting_code: Optional[str] = Field(None, description="网络研讨会会议号")
+    status: Optional[str] = Field(None, description="当前会议状态")
 
 
 class ListGuestBody(TypedDict, total=False):
@@ -266,34 +272,34 @@ class UpdateBody(TypedDict, total=False):
         cover_url: 网络研讨会封面地址。
         description: 网络研讨会描述详情，仅支持纯文本，1~5000位字符长度。该参数需要开启活动页配置（activity_page）。
         enable_guest_invite_link: 是否允许通过邀请链接自动成为嘉宾，默认 False。
-        media_setting: 媒体参数配置。
+        media_setting: 媒体参数配置列表。
         enable_qa: 是否开启问答，默认 True。
         sensitive_words: 聊天敏感词，包含敏感词的观众公共聊天将不会出现在您的会议中，最多可添加50个敏感词，单个敏感词限制10个中文字符长度。
         enable_manual_check: 是否开启人工审核，默认 False。
         activity_page: 是否开启活动页，默认 True。
         display_number_of_attendees: 启用 activity_page 后，传 1 显示已报名或已预约人数（默认），传 0 隐藏。
-        playback_for_audience: 是否允许观众观看回放，默认 False。开启时须将 auto_record_type 设为 "cloud"。
+        playback_for_audience: 是否允许观众观看回放，必填。开启时须将 auto_record_type 设为 "cloud"。
         preparation_mode: 是否开启准备模式。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     title: Required[str]
     sponsor: str
-    start_time: Required[str]
-    end_time: Required[str]
+    start_time: Required[Annotated[str, Field(pattern=r"^[0-9]+$")]]
+    end_time: Required[Annotated[str, Field(pattern=r"^[0-9]+$")]]
     admission_type: Required[IntOption[Literal[0, 1, 2]]]
     hosts: list[MeetingUser]
-    password: str
+    password: Annotated[str, Field(pattern=r"^[0-9]{4,6}$")]
     cover_url: str
     description: str
     enable_guest_invite_link: bool
-    media_setting: WebinarMedia
+    media_setting: list[WebinarMedia]
     enable_qa: bool
     sensitive_words: list[str]
     enable_manual_check: bool
     activity_page: bool
-    display_number_of_attendees: int
-    playback_for_audience: bool
+    display_number_of_attendees: UInt32
+    playback_for_audience: Required[bool]
     preparation_mode: bool
 
 
@@ -323,3 +329,24 @@ class UpdateWarmUpBody(TypedDict, total=False):
     warm_up_picture: str
     warm_up_video: str
     allow_attendees_invite_others: bool
+
+
+def _check_webinar(body: Mapping[str, Any]) -> None:
+    """检查网络研讨会的观看密码和云录制设置.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    if int(body["end_time"]) <= int(body["start_time"]):
+        raise ValueError("end_time must be later than start_time")
+    if body["admission_type"] == 2 and not body.get("password"):
+        raise ValueError("Password required for admission type 2")
+    if body["playback_for_audience"]:
+        settings = body.get("media_setting", [])
+        if isinstance(settings, dict):
+            settings = [settings]
+        if not any(item.get("auto_record_type") == "cloud" for item in settings):
+            raise ValueError("Audience playback requires cloud recording")

@@ -47,12 +47,16 @@ class UserOptionAPI(WorkAPI):
 
         该接口用于更改用户功能属性。
 
+        须同时指定 type 和 value，或单独使用 option 批量更新。
+
         https://developer.work.weixin.qq.com/document/path/98008
 
         Args:
             **fields: UpdateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
                 user_id: 必填。成员标识，协议字段 userid。
-                option: 用户的邮箱设置。可传 list。
+                option: 批量更新时使用的设置列表。须含 list。
+                type: 要更新的功能属性类型，1 到 4。
+                value: 设置值，1 启用，0 关闭。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -64,6 +68,11 @@ class UserOptionAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/exmail/useroption/update",
-            json=self._checked_body(UpdateBody, fields),
+            json=self._checked_body(
+                UpdateBody,
+                fields,
+                one_of=("type", "option"),
+                together=("type", "value"),
+            ),
             result_processor=response_parser(StatusResponse),
         )

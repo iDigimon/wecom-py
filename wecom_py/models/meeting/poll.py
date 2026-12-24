@@ -39,8 +39,8 @@ class CreateThemeBody(TypedDict, total=False):
     operator_user_id: Required[Annotated[str, Field(alias="operator_userid")]]
     instance_id: Required[int]
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    poll_topic: Required[str]
-    poll_desc: Required[str]
+    poll_topic: Required[Annotated[str, Field(max_length=50)]]
+    poll_desc: Required[Annotated[str, Field(max_length=100)]]
     is_anony: BinaryFlag
     poll_questions: Required[list[PollQuestion]]
 
@@ -237,7 +237,7 @@ class UpdateThemeBody(TypedDict, total=False):
     instance_id: Required[int]
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     poll_theme_id: Required[str]
-    poll_topic: Required[str]
-    poll_desc: Required[str]
+    poll_topic: Required[Annotated[str, Field(max_length=50)]]
+    poll_desc: Required[Annotated[str, Field(max_length=100)]]
     is_anony: BinaryFlag
     poll_questions: Required[list[PollQuestion]]

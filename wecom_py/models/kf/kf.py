@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, JSONObject, JSONValue, RequestFields
+from ...core.models import BinaryFlag, JSONObject, JSONValue, RequestFields, UInt32
 from ...core.models import StatusResponse as StatusResponse
 from ..message_content import MediaMessage
 
@@ -175,8 +175,8 @@ class GetCorpStatisticBody(TypedDict, total=False):
     """
 
     open_kf_id: Required[Annotated[str, Field(alias="open_kfid")]]
-    start_time: Required[int]
-    end_time: Required[int]
+    start_time: Required[UInt32]
+    end_time: Required[UInt32]
 
 
 class GetCorpStatisticResponse(StatusResponse):
@@ -201,8 +201,8 @@ class GetServicerStatisticBody(TypedDict, total=False):
 
     open_kf_id: Required[Annotated[str, Field(alias="open_kfid")]]
     servicer_user_id: Annotated[str, Field(alias="servicer_userid")]
-    start_time: Required[int]
-    end_time: Required[int]
+    start_time: Required[UInt32]
+    end_time: Required[UInt32]
 
 
 class GetServicerStatisticResponse(StatusResponse):
@@ -223,8 +223,8 @@ class GetStatisticBody(TypedDict, total=False):
         end_time: 结束日期的时间戳，填这一天的0时0分0秒（否则系统自动处理为当天的0分0秒）。取值范围：昨天至前180天，必填。
     """
 
-    start_time: Required[int]
-    end_time: Required[int]
+    start_time: Required[UInt32]
+    end_time: Required[UInt32]
 
 
 class GetStatisticResponse(StatusResponse):
@@ -300,7 +300,7 @@ class SyncMsgBody(TypedDict, total=False):
 
     cursor: str
     token: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=1000)]
     voice_format: BinaryFlag
     open_kf_id: Annotated[str, Field(alias="open_kfid")]
 

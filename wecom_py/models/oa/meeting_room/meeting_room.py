@@ -1,6 +1,6 @@
 """企业微信 oa.meeting_room.meeting_room 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Any, Mapping
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
@@ -47,7 +47,7 @@ class AddBody(TypedDict, total=False):
         range: 业务规则适用的成员或部门范围。
     """
 
-    name: Required[str]
+    name: Required[Annotated[str, Field(max_length=30)]]
     capacity: Required[int]
     city: str
     building: str
@@ -197,7 +197,7 @@ class EditBody(TypedDict, total=False):
     """
 
     meeting_room_id: Required[Annotated[int, Field(alias="meetingroom_id")]]
-    name: str
+    name: Annotated[str, Field(max_length=30)]
     capacity: int
     city: str
     building: str
@@ -263,3 +263,18 @@ class ListResponse(StatusResponse):
     meeting_room_list: JSONValue = Field(
         None, alias="meetingroom_list", description="满足条件的会议室列表"
     )
+
+
+def _check_location(body: Mapping[str, Any]) -> None:
+    """按城市、楼宇和楼层的层级关系检查筛选条件.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    if "floor" in body and not body.get("building"):
+        raise ValueError("floor requires building")
+    if "building" in body and not body.get("city"):
+        raise ValueError("building requires city")

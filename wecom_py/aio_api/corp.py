@@ -105,6 +105,8 @@ class CorpAPI(WorkAPI):
 
         该接口用于获取审批数据（旧）。
 
+        结束时间须晚于开始时间，查询跨度不能超过30天。
+
         https://developer.work.weixin.qq.com/document/path/91530
 
         Args:
@@ -123,7 +125,12 @@ class CorpAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/corp/getapprovaldata",
-            json=self._checked_body(GetApprovalDataBody, fields),
+            json=self._checked_body(
+                GetApprovalDataBody,
+                fields,
+                max_days=30,
+                strict_time=True,
+            ),
             result_processor=response_parser(GetApprovalDataResponse),
         )
 

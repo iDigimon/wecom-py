@@ -1,7 +1,16 @@
 """Serialization of top-level WeCom TypedDict fields with explicit protocol aliases."""
 
 from functools import lru_cache
-from typing import Annotated, Mapping, get_args, get_origin, get_type_hints
+from typing import (
+    Annotated,
+    Any,
+    Callable,
+    Mapping,
+    Optional,
+    get_args,
+    get_origin,
+    get_type_hints,
+)
 
 from pydantic import ConfigDict, TypeAdapter, ValidationError, with_config
 from pydantic.fields import FieldInfo
@@ -65,6 +74,10 @@ def wire_body(
     required=(),
     any_of=(),
     one_of=(),
+    together: tuple[str, ...] = (),
+    max_days: int = 0,
+    strict_time: bool = False,
+    check: Optional[Callable[[Mapping[str, Any]], None]] = None,
     content_key: str = "",
 ) -> JSONObject:
     """Translate declared top-level keys and keep extra fields and nested data intact.
@@ -75,6 +88,10 @@ def wire_body(
         required: 当前分支额外要求的字段。
         any_of: 必须至少提供一个值的候选字段。
         one_of: 必须且只能提供一项的互斥字段。
+        together: 需要全部提供或全部省略的字段。
+        max_days: 起止时间允许相差的最大天数，0 表示不检查。
+        strict_time: 是否要求结束时间严格大于开始时间。
+        check: 类型校验后对协议字段执行的业务校验。
         content_key: 值为内容对象协议名的字段，例如 msg_type。
 
     Returns:
@@ -82,7 +99,7 @@ def wire_body(
 
     Raises:
         ValidationError: 缺少必填项、类型错误或不满足字段组合限制。
-        ValueError: 同时提供了值不同的 Python 字段和协议别名。
+        ValueError: 别名冲突、时间范围错误或业务字段不符合要求。
     """
     body = {}
     aliases = _wire_names(schema)
@@ -111,9 +128,18 @@ def wire_body(
                     "input": None,
                 }
             )
+    if together and any(wire_key(schema, key) in body for key in together):
+        for key in together:
+            if body.get(wire_key(schema, key)) in (None, ""):
+                errors.append({"type": "missing", "loc": (key,), "input": None})
     if one_of:
         provided = [key for key in one_of if wire_key(schema, key) in body]
-        if len(provided) != 1 or body[wire_key(schema, provided[0])] in (None, ""):
+        if len(provided) != 1 or body[wire_key(schema, provided[0])] in (
+            None,
+            "",
+            [],
+            {},
+        ):
             errors.append(
                 {
                     "type": PydanticCustomError(
@@ -125,7 +151,9 @@ def wire_body(
                     "input": None,
                 }
             )
-    if any_of and all(body.get(wire_key(schema, key)) in (None, "") for key in any_of):
+    if any_of and all(
+        body.get(wire_key(schema, key)) in (None, "", [], {}) for key in any_of
+    ):
         errors.append(
             {
                 "type": PydanticCustomError(
@@ -145,4 +173,19 @@ def wire_body(
     _body_adapter(schema).validate_python(
         body, strict=True, by_alias=True, by_name=False
     )
+    if max_days:
+        start_key = (
+            "begin_time" if "begin_time" in schema.__annotations__ else "start_time"
+        )
+        start = body.get(wire_key(schema, start_key))
+        end = body.get(wire_key(schema, "end_time"))
+        if start is not None and end is not None:
+            try:
+                span = int(end) - int(start)
+            except (ValueError, TypeError):
+                raise ValueError("Expected integer timestamps") from None
+            if span < 0 or (strict_time and span == 0) or span > max_days * 86400:
+                raise ValueError(f"Invalid time range (maximum {max_days} days)")
+    if check:
+        check(body)
     return validate_json_object(body)

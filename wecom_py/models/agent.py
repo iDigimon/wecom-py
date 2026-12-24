@@ -140,7 +140,9 @@ class BatchSetWorkbenchDataBody(TypedDict, total=False):
     """
 
     agent_id: Required[Annotated[int, Field(alias="agentid")]]
-    user_id_list: Required[Annotated[list[str], Field(alias="userid_list")]]
+    user_id_list: Required[
+        Annotated[list[str], Field(alias="userid_list", max_length=1000)]
+    ]
     data: Required[Annotated[Workbench, AfterValidator(_check_workbench)]]
 
 
@@ -231,11 +233,11 @@ class GetWorkbenchDataBody(TypedDict, total=False):
 
     Attributes:
         agent_id: 企业应用标识，协议字段 agentid，必填。
-        user_id: 成员标识，协议字段 userid，必填。
+        user_id: 成员标识，协议字段 useridt，必填。
     """
 
     agent_id: Required[Annotated[int, Field(alias="agentid")]]
-    user_id: Required[Annotated[str, Field(alias="userid")]]
+    user_id: Required[Annotated[str, Field(alias="useridt")]]
 
 
 class GetWorkbenchTemplateBody(TypedDict, total=False):

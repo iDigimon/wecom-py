@@ -1,6 +1,6 @@
 """企业微信 service.contact 数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, Mapping
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
@@ -81,7 +81,7 @@ class IdTranslateBody(TypedDict, total=False):
     """
 
     auth_corp_id: Required[Annotated[str, Field(alias="auth_corpid")]]
-    media_id_list: Required[list[str]]
+    media_id_list: Required[Annotated[list[str], Field(max_length=20)]]
     output_file_name: str
     output_file_format: str
 
@@ -117,7 +117,7 @@ class SearchBody(TypedDict, total=False):
     query_type: IntOption[Literal[0, 1, 2]]
     query_range: BinaryFlag
     agent_id: Annotated[int, Field(alias="agentid")]
-    limit: int
+    limit: Annotated[int, Field(le=200)]
     full_match_field: IntOption[Literal[1, 2]]
     cursor: str
 
@@ -152,7 +152,9 @@ class SortBody(TypedDict, total=False):
     """
 
     auth_corp_id: Required[Annotated[str, Field(alias="auth_corpid")]]
-    user_id_list: Required[Annotated[list[str], Field(alias="useridlist")]]
+    user_id_list: Required[
+        Annotated[list[str], Field(alias="useridlist", max_length=1000)]
+    ]
     sort_options: list[ContactSort]
 
 
@@ -166,3 +168,16 @@ class SortResponse(StatusResponse):
     user_id_list: JSONValue = Field(
         None, alias="useridlist", description="排序后的userid列表"
     )
+
+
+def _check_output_file(body: Mapping[str, Any]) -> None:
+    """检查多文件转译请求的输出文件名.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    if len(body["media_id_list"]) > 1 and not body.get("output_file_name"):
+        raise ValueError("Multiple files require output_file_name")

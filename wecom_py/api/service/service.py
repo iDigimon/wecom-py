@@ -12,13 +12,14 @@ from ...models.credentials import (
     ProviderTokenResponse,
     SuiteTokenResponse,
 )
-from ...models.query import CodeParams
+from ...models.query import BoundedCodeParams
 from ...models.service.service import (
     AddDeviceBody,
     AddDeviceResponse,
     BatchAuthBody,
     BatchAuthResponse,
     CorpIdToOpenCorpIdBody,
+    CorpIdToOpenCorpIdResponse,
     DelDeviceBody,
     FetchDeviceLogBody,
     FinishOpenIdMigrationBody,
@@ -115,7 +116,7 @@ class ServiceAPI(WorkAPI):
 
     def corp_id_to_open_corp_id(
         self, **fields: Unpack[CorpIdToOpenCorpIdBody]
-    ) -> StatusResponse:
+    ) -> CorpIdToOpenCorpIdResponse:
         """接口英文名：corpid_to_opencorpid.
 
         该接口用于corpid转换。
@@ -127,7 +128,7 @@ class ServiceAPI(WorkAPI):
                 corp_id: 必填。待获取的企业ID，协议字段 corpid。
 
         Returns:
-            StatusResponse 对象，保留微信返回的业务字段。
+            CorpIdToOpenCorpIdResponse 对象，保留微信返回的业务字段。
 
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
@@ -138,7 +139,7 @@ class ServiceAPI(WorkAPI):
             "/cgi-bin/service/corpid_to_opencorpid",
             json=self._checked_body(CorpIdToOpenCorpIdBody, fields),
             credential="provider",
-            result_processor=response_parser(StatusResponse),
+            result_processor=response_parser(CorpIdToOpenCorpIdResponse),
         )
 
     def del_contact_auth(self) -> StatusResponse:
@@ -708,7 +709,7 @@ class ServiceAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/service/getuserinfo3rd",
-            params=CodeParams(code=code).to_payload(),
+            params=BoundedCodeParams(code=code).to_payload(),
             credential="suite",
             allow_retry=False,
             result_processor=response_parser(GetUserInfo3rdResponse),

@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, JSONValue, RequestFields
+from ...core.models import BinaryFlag, JSONValue, RequestFields, UInt32
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -100,7 +100,7 @@ class AddBody(TypedDict, total=False):
     """
 
     schedule: Required[Schedule]
-    agent_id: Annotated[int, Field(alias="agentid")]
+    agent_id: Annotated[UInt32, Field(alias="agentid")]
 
 
 class AddResponse(StatusResponse):
@@ -135,8 +135,8 @@ class DelBody(TypedDict, total=False):
     """
 
     schedule_id: Required[str]
-    op_mode: int
-    op_start_time: int
+    op_mode: UInt32
+    op_start_time: UInt32
 
 
 class GetBody(TypedDict, total=False):
@@ -160,7 +160,7 @@ class GetByCalendarBody(TypedDict, total=False):
 
     cal_id: Required[str]
     offset: int
-    limit: int
+    limit: Annotated[int, Field(le=1000, ge=1)]
 
 
 class GetByCalendarResponse(StatusResponse):
@@ -194,9 +194,9 @@ class UpdateBody(TypedDict, total=False):
     """
 
     schedule: Required[Schedule]
-    op_mode: int
-    op_start_time: int
-    skip_attendees: int
+    op_mode: UInt32
+    op_start_time: UInt32
+    skip_attendees: UInt32
 
 
 class UpdateResponse(StatusResponse):

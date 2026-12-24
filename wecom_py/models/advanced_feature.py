@@ -1,6 +1,6 @@
 """企业微信 advanced_feature 数据模型."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
@@ -45,12 +45,14 @@ class GetApplyIdListBody(TypedDict, total=False):
         limit: 分页查询的数据上限。默认100，最大200注意：不保证每次返回的数据刚好为指定limit，须用返回的has_more判断是否继续请求。
         cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
         req_type: 0-所有 1-仅api单 2-非api 申请单， 默认为0。
+        user_id: 提出申请的成员 ID，协议字段 userid，必填。
     """
 
     business_type: Required[IntOption[Literal[1, 2, 3, 4]]]
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=200)]
     cursor: str
     req_type: IntOption[Literal[0, 1, 2]]
+    user_id: Required[Annotated[str, Field(alias="userid", min_length=1)]]
 
 
 class GetApplyIdListResponse(StatusResponse):

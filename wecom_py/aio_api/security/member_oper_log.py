@@ -19,6 +19,8 @@ class MemberOperLogAPI(WorkAPI):
 
         该接口用于获取成员操作记录。
 
+        结束时间须晚于开始时间，查询跨度不能超过7天。
+
         https://developer.work.weixin.qq.com/document/path/100178
 
         Args:
@@ -42,6 +44,11 @@ class MemberOperLogAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/security/member_oper_log/list",
-            json=self._checked_body(ListBody, fields),
+            json=self._checked_body(
+                ListBody,
+                fields,
+                max_days=7,
+                strict_time=True,
+            ),
             result_processor=response_parser(ListResponse),
         )

@@ -18,7 +18,7 @@ from wecom_py.exceptions import (
 from ._base import AppMessage, Incoming, ModelTicket, UnknownEvent
 from ._codec import Body, Fields, as_bytes, parse, xml_bytes
 from ._crypto import CipherBox
-from .models import _ROUTES, SuiteTicket
+from .models import _ALIASES, _FIELD_ALIASES, _ROUTES, SuiteTicket
 from .replies import Reply, render_reply
 from .tickets import TicketRecord, TicketStore, Update, save_ticket
 
@@ -27,7 +27,9 @@ SuiteRole = Literal["third-party", "customized"]
 Result = Optional[Reply]
 T = TypeVar("T", bound=Incoming)
 Handler = Callable[[T], Union[Result, Awaitable[Result]]]
-_GROUPS = {name.rsplit(".", 1)[0] for name in _ROUTES if name.count(".") == 2}
+_GROUPS = {
+    name.rsplit(".", 1)[0] for name in (*_ROUTES, *_ALIASES) if name.count(".") == 2
+}
 
 
 @dataclass(frozen=True)
@@ -131,7 +133,7 @@ def _route(fields: Fields, endpoint: str, receiver: str) -> str:
         and not (fields.get("UserID") or fields.get("OpenUserID"))
     ):
         raise CallbackFormatError("Missing member identity")
-    return key
+    return _ALIASES.get(key, key)
 
 
 class Callback:
@@ -438,6 +440,11 @@ class Callback:
         """
         fields = parse(raw, json_body=self._endpoint == "model")
         key = _route(fields, self._endpoint, self._receiver)
+        for alternate, canonical in _FIELD_ALIASES.get(key, {}).items():
+            if alternate in fields:
+                if canonical in fields and fields[canonical] != fields[alternate]:
+                    raise CallbackFormatError("Conflicting callback fields")
+                fields[canonical] = fields.pop(alternate)
         route = _ROUTES.get(key)
         if route is None:
             model, permission = UnknownEvent, "none"

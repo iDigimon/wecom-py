@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONObject, RequestFields
+from ...core.models import IntOption, JSONObject, RequestFields, UInt32
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -210,7 +210,7 @@ class ListBody(TypedDict, total=False):
 
     meeting_room_name: str
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=50)]
 
 
 class ListControllersBody(TypedDict, total=False):
@@ -224,7 +224,7 @@ class ListControllersBody(TypedDict, total=False):
 
     controller_name: str
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=50)]
 
 
 class ListControllersResponse(StatusResponse):
@@ -257,7 +257,7 @@ class ListDevicesBody(TypedDict, total=False):
 
     meeting_room_name: str
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=50)]
 
 
 class ListDevicesResponse(StatusResponse):
@@ -293,10 +293,10 @@ class ListMeetingsBody(TypedDict, total=False):
 
     meeting_room_id: str
     rooms_id: str
-    start_time: int
-    end_time: int
+    start_time: UInt32
+    end_time: UInt32
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=20)]
 
 
 class ListMeetingsResponse(StatusResponse):

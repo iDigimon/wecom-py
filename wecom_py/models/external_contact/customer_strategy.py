@@ -1,5 +1,7 @@
 """企业微信 external_contact.customer_strategy 数据模型."""
 
+from typing import Annotated
+
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
@@ -137,7 +139,7 @@ class GetRangeBody(TypedDict, total=False):
 
     strategy_id: Required[int]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
 
 
 class GetRangeResponse(StatusResponse):
@@ -173,7 +175,7 @@ class ListBody(TypedDict, total=False):
     """
 
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
 
 
 class ListResponse(StatusResponse):

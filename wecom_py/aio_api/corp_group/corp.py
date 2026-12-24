@@ -34,6 +34,8 @@ class CorpAPI(WorkAPI):
 
         该接口用于获取企业上下游通讯录下的企业信息。
 
+        corp_id 和 pending_corp_id 至少提供一项。
+
         https://developer.work.weixin.qq.com/document/path/95820
 
         Args:
@@ -53,7 +55,11 @@ class CorpAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/corpgroup/corp/get_chain_corpinfo",
-            json=self._checked_body(GetChainCorpInfoBody, fields),
+            json=self._checked_body(
+                GetChainCorpInfoBody,
+                fields,
+                any_of=("corp_id", "pending_corp_id"),
+            ),
             result_processor=response_parser(GetChainCorpInfoResponse),
         )
 
@@ -245,6 +251,8 @@ class CorpAPI(WorkAPI):
 
         该接口用于移除企业。
 
+        corp_id 和 pending_corp_id 至少提供一项。
+
         https://developer.work.weixin.qq.com/document/path/95822
 
         Args:
@@ -264,6 +272,10 @@ class CorpAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/corpgroup/corp/remove_corp",
-            json=self._checked_body(RemoveCorpBody, fields),
+            json=self._checked_body(
+                RemoveCorpBody,
+                fields,
+                any_of=("corp_id", "pending_corp_id"),
+            ),
             result_processor=response_parser(StatusResponse),
         )

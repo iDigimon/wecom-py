@@ -24,7 +24,7 @@ class AppAPI(WorkAPI):
 
         该接口用于发送普通邮件。
 
-        to 中的 emails 和 userids 至少提供一项。
+        to 中的 emails 和 userids 至少提供一项。提供 meeting 时须同时提供 schedule。
 
         https://developer.work.weixin.qq.com/document/path/97445
 
@@ -51,7 +51,11 @@ class AppAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/exmail/app/compose_send",
-            json=self._checked_body(ComposeSendBody, fields),
+            json=self._checked_body(
+                ComposeSendBody,
+                fields,
+                required=("schedule",) if "meeting" in fields else (),
+            ),
             result_processor=response_parser(StatusResponse),
         )
 

@@ -1,11 +1,11 @@
 """企业微信 exmail.user_option 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, RequestFields
+from ...core.models import IntOption, JSONValue, RequestFields
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -17,8 +17,8 @@ class MailOptionItem(RequestFields, total=False):
         value: 选项值。
     """
 
-    type: int
-    value: str
+    type: Required[IntOption[Literal[1, 2, 3, 4]]]
+    value: Required[Literal["0", "1"]]
 
 
 class MailOptions(RequestFields, total=False):
@@ -28,7 +28,7 @@ class MailOptions(RequestFields, total=False):
         list: 要修改的设置项。
     """
 
-    list: list[MailOptionItem]
+    list: Required[Annotated[list[MailOptionItem], Field(min_length=1)]]
 
 
 class GetBody(TypedDict, total=False):
@@ -40,16 +40,20 @@ class GetBody(TypedDict, total=False):
     """
 
     user_id: Required[Annotated[str, Field(alias="userid")]]
-    type: Required[list[int]]
+    type: Required[IntOption[Literal[1, 2, 3, 4]]]
 
 
 class GetResponse(StatusResponse):
     """获取用户功能属性的返回字段.
 
     Attributes:
+        type: 功能设置属性类型，1 至 4。
+        value: 设置值，1 启用，0 关闭。
         option: 用户的邮箱设置。
     """
 
+    type: Optional[int] = Field(None, description="功能设置属性类型")
+    value: Optional[str] = Field(None, description="功能设置属性值")
     option: JSONValue = Field(None, description="option")
 
 
@@ -58,8 +62,12 @@ class UpdateBody(TypedDict, total=False):
 
     Attributes:
         user_id: 成员标识，协议字段 userid，必填。
-        option: 用户的邮箱设置。
+        option: 批量更新时使用的设置列表。
+        type: 要更新的功能属性类型，1 到 4。
+        value: 设置值，1 启用，0 关闭。
     """
 
     user_id: Required[Annotated[str, Field(alias="userid")]]
     option: MailOptions
+    type: IntOption[Literal[1, 2, 3, 4]]
+    value: Literal["0", "1"]

@@ -5,7 +5,14 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import IntOption, JSONObject, JSONValue, RequestFields
+from ..core.models import (
+    IntOption,
+    JSONObject,
+    JSONValue,
+    RequestFields,
+    UInt32,
+    max_utf8_bytes,
+)
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -248,8 +255,8 @@ class GetCheckInDayDataBody(TypedDict, total=False):
         user_id_list: 获取日报的userid列表。单个userid不少于1字节，不多于64字节可填充个数：1 ~ 100，协议字段 useridlist，必填。
     """
 
-    start_time: Required[Annotated[int, Field(alias="starttime")]]
-    end_time: Required[Annotated[int, Field(alias="endtime")]]
+    start_time: Required[Annotated[UInt32, Field(alias="starttime")]]
+    end_time: Required[Annotated[UInt32, Field(alias="endtime")]]
     user_id_list: Required[Annotated[list[str], Field(alias="useridlist")]]
 
 
@@ -272,8 +279,8 @@ class GetCheckInMonthDataBody(TypedDict, total=False):
         user_id_list: -不少于1字节不多于64字节可填充个数：1 ~ 100，协议字段 useridlist，必填。
     """
 
-    start_time: Required[Annotated[int, Field(alias="starttime")]]
-    end_time: Required[Annotated[int, Field(alias="endtime")]]
+    start_time: Required[Annotated[UInt32, Field(alias="starttime")]]
+    end_time: Required[Annotated[UInt32, Field(alias="endtime")]]
     user_id_list: Required[Annotated[list[str], Field(alias="useridlist")]]
 
 
@@ -348,9 +355,11 @@ class GetCheckInScheduleListBody(TypedDict, total=False):
         user_id_list: 需要获取排班信息的用户列表（不超过100个），协议字段 useridlist，必填。
     """
 
-    start_time: Required[Annotated[int, Field(alias="starttime")]]
-    end_time: Required[Annotated[int, Field(alias="endtime")]]
-    user_id_list: Required[Annotated[list[str], Field(alias="useridlist")]]
+    start_time: Required[Annotated[UInt32, Field(alias="starttime")]]
+    end_time: Required[Annotated[UInt32, Field(alias="endtime")]]
+    user_id_list: Required[
+        Annotated[list[str], Field(alias="useridlist", max_length=100)]
+    ]
 
 
 class GetCheckInScheduleListResponse(StatusResponse):
@@ -385,10 +394,10 @@ class PunchCorrectionBody(TypedDict, total=False):
     """
 
     user_id: Required[Annotated[str, Field(alias="userid")]]
-    schedule_date_time: Required[int]
-    schedule_check_in_time: Annotated[int, Field(alias="schedule_checkin_time")]
-    check_in_time: Required[Annotated[int, Field(alias="checkin_time")]]
-    remark: str
+    schedule_date_time: Required[UInt32]
+    schedule_check_in_time: Annotated[UInt32, Field(alias="schedule_checkin_time")]
+    check_in_time: Required[Annotated[UInt32, Field(alias="checkin_time")]]
+    remark: Annotated[str, max_utf8_bytes(512)]
 
 
 class SetCheckInScheduleListBody(TypedDict, total=False):

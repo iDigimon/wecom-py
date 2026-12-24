@@ -43,6 +43,8 @@ from ....models.we_doc.smart_sheet.smart_sheet import (
     UpdateViewResponse,
     WebhookBody,
     WebhookResponse,
+    _check_record_filter,
+    _check_view_properties,
 )
 from ... import WorkAPI
 
@@ -167,6 +169,8 @@ class SmartSheetAPI(WorkAPI):
 
         该接口用于添加视图。
 
+        创建甘特图或日历视图时须提供对应的 property_gantt 或 property_calendar。
+
         https://developer.work.weixin.qq.com/document/path/99900
 
         Args:
@@ -190,7 +194,11 @@ class SmartSheetAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/wedoc/smartsheet/add_view",
-            json=self._checked_body(AddViewBody, fields),
+            json=self._checked_body(
+                AddViewBody,
+                fields,
+                check=_check_view_properties,
+            ),
             result_processor=response_parser(AddViewResponse),
         )
 
@@ -399,6 +407,8 @@ class SmartSheetAPI(WorkAPI):
 
         该接口用于查询记录。
 
+        sort 与 filter_spec 不可同时提供。
+
         https://developer.work.weixin.qq.com/document/path/101158
 
         Args:
@@ -431,7 +441,11 @@ class SmartSheetAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/wedoc/smartsheet/get_records",
-            json=self._checked_body(GetRecordsBody, fields),
+            json=self._checked_body(
+                GetRecordsBody,
+                fields,
+                check=_check_record_filter,
+            ),
             result_processor=response_parser(GetRecordsResponse),
         )
 

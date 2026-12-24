@@ -10,7 +10,7 @@ from ..models.auth import (
     GetUserDetailResponse,
     GetUserInfoResponse,
 )
-from ..models.query import CodeParams
+from ..models.query import BoundedCodeParams
 from . import WorkAPI
 
 
@@ -93,7 +93,7 @@ class AuthAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/auth/getuserinfo",
-            params=CodeParams(code=code).to_payload(),
+            params=BoundedCodeParams(code=code).to_payload(),
             allow_retry=False,
             result_processor=response_parser(GetUserInfoResponse),
         )

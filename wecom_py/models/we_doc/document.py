@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, RequestFields
+from ...core.models import JSONValue, RequestFields, UInt32
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -107,7 +107,7 @@ class BatchUpdateBody(TypedDict, total=False):
     """
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
-    version: int
+    version: UInt32
     requests: Required[list[DocumentEdit]]
 
 

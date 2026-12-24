@@ -1,6 +1,6 @@
 """企业微信 oa.oa 数据模型."""
 
-from typing import Annotated, Union
+from typing import Annotated, Optional, Union
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
@@ -114,7 +114,7 @@ class ApplyEventBody(TypedDict, total=False):
 
     creator_user_id: Required[Annotated[str, Field(alias="creator_userid")]]
     template_id: Required[str]
-    use_template_approver: BinaryFlag
+    use_template_approver: Required[BinaryFlag]
     choose_department: int
     process: ApprovalFlow
     apply_data: Required[ApprovalData]
@@ -164,8 +164,8 @@ class GetApprovalInfoBody(TypedDict, total=False):
 
     start_time: Required[Annotated[Union[str, int], Field(alias="starttime")]]
     end_time: Required[Annotated[Union[str, int], Field(alias="endtime")]]
-    new_cursor: str
-    size: int
+    new_cursor: Required[str]
+    size: Required[Annotated[int, Field(le=100, ge=1)]]
     filters: list[RecordFilter]
 
 
@@ -174,10 +174,14 @@ class GetApprovalInfoResponse(StatusResponse):
 
     Attributes:
         sp_no_list: 审批单号列表，包含满足条件的审批申请。
+        new_next_cursor: 下一页游标，未返回时表示拉取结束。
     """
 
     sp_no_list: JSONValue = Field(
         None, description="审批单号列表，包含满足条件的审批申请"
+    )
+    new_next_cursor: Optional[str] = Field(
+        None, description="下一页游标，未返回时表示拉取结束"
     )
 
 

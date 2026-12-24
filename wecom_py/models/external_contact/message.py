@@ -80,9 +80,13 @@ class SendBody(TypedDict, total=False):
     """
 
     recv_scope: IntOption[Literal[0, 1, 2]]
-    to_parent_user_id: Annotated[list[str], Field(alias="to_parent_userid")]
-    to_student_user_id: Annotated[list[str], Field(alias="to_student_userid")]
-    to_party: list[int]
+    to_parent_user_id: Annotated[
+        list[str], Field(alias="to_parent_userid", max_length=1000)
+    ]
+    to_student_user_id: Annotated[
+        list[str], Field(alias="to_student_userid", max_length=1000)
+    ]
+    to_party: Annotated[list[int], Field(max_length=100)]
     to_all: Annotated[BinaryFlag, Field(alias="toall")]
     agent_id: Required[Annotated[int, Field(alias="agentid")]]
     msg_type: Required[

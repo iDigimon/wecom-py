@@ -16,6 +16,7 @@ from ...models.id_convert.id_convert import (
     OpenKfIdBody,
     OpenKfIdResponse,
     UnionIdToExternalUserIdBody,
+    UnionIdToExternalUserIdResponse,
 )
 from .. import WorkAPI
 
@@ -172,7 +173,7 @@ class IdConvertAPI(WorkAPI):
 
     async def union_id_to_external_user_id(
         self, **fields: Unpack[UnionIdToExternalUserIdBody]
-    ) -> StatusResponse:
+    ) -> UnionIdToExternalUserIdResponse:
         """接口英文名：unionid_to_external_userid.
 
         该接口用于unionid转换为第三方external_userid。
@@ -189,7 +190,7 @@ class IdConvertAPI(WorkAPI):
                 mass_call_ticket: 批量调用的临时票据。
 
         Returns:
-            StatusResponse 对象，保留微信返回的业务字段。
+            UnionIdToExternalUserIdResponse 对象，保留微信返回的业务字段。
 
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
@@ -200,7 +201,7 @@ class IdConvertAPI(WorkAPI):
             "/cgi-bin/idconvert/unionid_to_external_userid",
             json=self._checked_body(UnionIdToExternalUserIdBody, fields),
             unsupported=("self-built",),
-            result_processor=response_parser(StatusResponse),
+            result_processor=response_parser(UnionIdToExternalUserIdResponse),
         )
 
     async def upgrade_chat_id_for_new_corp(self) -> StatusResponse:

@@ -23,7 +23,7 @@ class GetBillListBody(TypedDict, total=False):
     end_time: Required[int]
     auth_corp_id: Required[Annotated[str, Field(alias="auth_corpid")]]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
 
 
 class GetBillListResponse(StatusResponse):

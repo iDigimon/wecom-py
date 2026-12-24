@@ -5,7 +5,14 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONObject, JSONValue, RequestFields
+from ...core.models import (
+    IntOption,
+    JSONObject,
+    JSONValue,
+    RequestFields,
+    UInt32,
+    UInt64,
+)
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -214,7 +221,7 @@ class FileMoveBody(TypedDict, total=False):
     user_id: Annotated[str, Field(alias="userid")]
     father_id: Required[Annotated[str, Field(alias="fatherid")]]
     replace: bool
-    file_id: Required[Annotated[list[str], Field(alias="fileid")]]
+    file_id: Required[Annotated[str, Field(alias="fileid", min_length=1)]]
 
 
 class FileMoveResponse(StatusResponse):
@@ -358,7 +365,7 @@ class FileUploadInitBody(TypedDict, total=False):
     father_id: Annotated[str, Field(alias="fatherid")]
     selected_ticket: str
     file_name: Required[str]
-    size: Required[int]
+    size: Required[UInt64]
     block_sha: Required[list[str]]
     skip_push_card: bool
 
@@ -531,7 +538,7 @@ class SpaceCreateBody(TypedDict, total=False):
     user_id: Annotated[str, Field(alias="userid")]
     space_name: Required[str]
     auth_info: list[DriveMember]
-    space_sub_type: int
+    space_sub_type: UInt32
 
 
 class SpaceCreateResponse(StatusResponse):
@@ -616,7 +623,7 @@ class SpaceSettingBody(TypedDict, total=False):
     share_url_no_approve: bool
     share_url_no_approve_default_auth: IntOption[Literal[1, 2, 4]]
     ban_share_external: bool
-    default_file_scope: int
+    default_file_scope: UInt32
     enable_confidential_mode: bool
 
 

@@ -16,7 +16,7 @@ from ...models.corp_group.corp_group import (
     UnionIdToPendingIdBody,
     UnionIdToPendingIdResponse,
 )
-from ...models.query import JobIdParams
+from ...models.query import BoundedJobIdParams
 from .. import WorkAPI
 
 
@@ -71,7 +71,7 @@ class CorpGroupAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/corpgroup/getresult",
-            params=JobIdParams(job_id=job_id).to_payload(),
+            params=BoundedJobIdParams(job_id=job_id).to_payload(),
             result_processor=response_parser(GetResultResponse),
         )
 
@@ -159,5 +159,6 @@ class CorpGroupAPI(WorkAPI):
             "POST",
             "/cgi-bin/corpgroup/unionid_to_pending_id",
             json=self._checked_body(UnionIdToPendingIdBody, fields),
+            unsupported=("third-party",),
             result_processor=response_parser(UnionIdToPendingIdResponse),
         )

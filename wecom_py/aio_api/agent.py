@@ -189,6 +189,7 @@ class AgentAPI(WorkAPI):
             result_processor=response_parser(GetPermissionsResponse),
         )
 
+    @renamed_keywords(userid="user_id")
     async def get_workbench_data(
         self, **fields: Unpack[GetWorkbenchDataBody]
     ) -> GetWorkbenchDataResponse:
@@ -201,7 +202,7 @@ class AgentAPI(WorkAPI):
         Args:
             **fields: GetWorkbenchDataBody 定义的关键字参数。
                 agent_id: 必填。企业应用标识，协议字段 agentid。
-                user_id: 必填。成员标识，协议字段 userid。
+                user_id: 必填。成员标识，协议字段 useridt。
 
         Returns:
             GetWorkbenchDataResponse 对象，保留微信返回的业务字段。

@@ -28,11 +28,11 @@ class CloseScreenShareBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        operated_user: 被操作对象，必填。
+        operated_user: 被操作对象列表，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    operated_user: Required[OperatedUser]
+    operated_user: Required[Annotated[list[OperatedUser], Field(min_length=1)]]
 
 
 class DismissBody(TypedDict, total=False):
@@ -90,7 +90,7 @@ class MuteUserBody(TypedDict, total=False):
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     option: Required[Literal["true", "false"]]
-    operated_user: Required[OperatedUser]
+    operated_user: Required[Annotated[list[OperatedUser], Field(min_length=1)]]
 
 
 class SetBody(TypedDict, total=False):
@@ -142,11 +142,13 @@ class SetNicknamesBody(TypedDict, total=False):
 
     Attributes:
         meeting_id: 会议ID，协议字段 meetingid，必填。
-        operated_users: 批量修改昵称的目标成员列表。
+        operated_users: 批量修改昵称的目标成员列表，协议字段 opereated_users，必填。
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    operated_users: list[OperatedUser]
+    operated_users: Required[
+        Annotated[list[OperatedUser], Field(alias="opereated_users", min_length=1)]
+    ]
 
 
 class SwitchUserVideoBody(TypedDict, total=False):

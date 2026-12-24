@@ -25,6 +25,8 @@ class SecurityAPI(WorkAPI):
 
         代开发应用、第三方应用暂不支持此接口。
 
+        查询跨度不能超过14天。
+
         https://developer.work.weixin.qq.com/document/path/98079
 
         Args:
@@ -46,7 +48,11 @@ class SecurityAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/security/get_file_oper_record",
-            json=self._checked_body(GetFileOperRecordBody, fields),
+            json=self._checked_body(
+                GetFileOperRecordBody,
+                fields,
+                max_days=14,
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetFileOperRecordResponse),
         )
@@ -59,6 +65,8 @@ class SecurityAPI(WorkAPI):
         该接口用于查询成员的截屏及录屏操作记录。
 
         代开发应用、第三方应用暂不支持此接口。
+
+        查询跨度不能超过14天。
 
         https://developer.work.weixin.qq.com/document/path/100128
 
@@ -84,7 +92,11 @@ class SecurityAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/security/get_screen_oper_record",
-            json=self._checked_body(GetScreenOperRecordBody, fields),
+            json=self._checked_body(
+                GetScreenOperRecordBody,
+                fields,
+                max_days=14,
+            ),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetScreenOperRecordResponse),
         )
@@ -105,5 +117,6 @@ class SecurityAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/security/get_server_domain_ip",
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(GetServerDomainIpResponse),
         )

@@ -1,11 +1,17 @@
 """企业微信 ai_bot.topic 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Any, Mapping, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, JSONObject, JSONValue, RequestFields
+from ...core.models import (
+    BinaryFlag,
+    JSONObject,
+    JSONValue,
+    RequestFields,
+    max_utf8_bytes,
+)
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -80,9 +86,9 @@ class EditBody(TypedDict, total=False):
         image_list: 图片列表，不超过8个。
     """
 
-    topic_id: Required[str]
-    post_id: Required[str]
-    reply_id: str
+    topic_id: Required[Annotated[str, max_utf8_bytes(128)]]
+    post_id: Required[Annotated[str, max_utf8_bytes(128)]]
+    reply_id: Annotated[str, max_utf8_bytes(128)]
     content: Required[str]
     inline_file_list: list[InlineFile]
     inline_mention_list: list[InlineMention]
@@ -98,9 +104,9 @@ class GetChatRecordBody(TypedDict, total=False):
         post_id: 聊天记录所在的帖子ID，长度不超过 128 字节，必填。
     """
 
-    chat_record_id: Required[str]
-    topic_id: Required[str]
-    post_id: Required[str]
+    chat_record_id: Required[Annotated[str, max_utf8_bytes(256)]]
+    topic_id: Required[Annotated[str, max_utf8_bytes(128)]]
+    post_id: Required[Annotated[str, max_utf8_bytes(128)]]
 
 
 class GetChatRecordResponse(StatusResponse):
@@ -133,10 +139,10 @@ class GetPostListBody(TypedDict, total=False):
         type: 话题内容筛选类型。
     """
 
-    topic_id: Required[str]
+    topic_id: Required[Annotated[str, max_utf8_bytes(128)]]
     post_id_list: list[str]
     begin_time: int
-    cursor: str
+    cursor: Annotated[str, max_utf8_bytes(256)]
     end_time: int
     limit: Annotated[int, Field(le=50)]
     sort_type: int
@@ -172,11 +178,11 @@ class GetReplyListBody(TypedDict, total=False):
         type: 话题内容筛选类型。
     """
 
-    topic_id: Required[str]
-    post_id: Required[str]
+    topic_id: Required[Annotated[str, max_utf8_bytes(128)]]
+    post_id: Required[Annotated[str, max_utf8_bytes(128)]]
     reply_id_list: list[str]
     begin_time: int
-    cursor: str
+    cursor: Annotated[str, max_utf8_bytes(256)]
     end_time: int
     limit: Annotated[int, Field(le=50)]
     sort_type: int
@@ -207,10 +213,10 @@ class GetSearchResultBody(TypedDict, total=False):
         limit: 分页大小，默认 20，最大 50。
     """
 
-    job_id: Required[Annotated[str, Field(alias="jobid")]]
-    topic_id: Required[str]
-    cursor: str
-    limit: int
+    job_id: Required[Annotated[str, Field(alias="jobid"), max_utf8_bytes(256)]]
+    topic_id: Required[Annotated[str, max_utf8_bytes(128)]]
+    cursor: Annotated[str, max_utf8_bytes(256)]
+    limit: Annotated[int, Field(le=20)]
 
 
 class GetSearchResultResponse(StatusResponse):
@@ -240,9 +246,9 @@ class GetTopicListBody(TypedDict, total=False):
 
     type: BinaryFlag
     topic_id_list: list[str]
-    member_list: list[TopicMember]
-    cursor: str
-    limit: int
+    member_list: Annotated[list[TopicMember], Field(max_length=8)]
+    cursor: Annotated[str, max_utf8_bytes(256)]
+    limit: Annotated[int, Field(le=100)]
 
 
 class GetTopicListResponse(StatusResponse):
@@ -272,9 +278,9 @@ class GetTopicMemberListBody(TypedDict, total=False):
         limit: 分页大小，默认20，最大100，`type`为 1 时有效。
     """
 
-    topic_id: Required[str]
-    cursor: str
-    limit: int
+    topic_id: Required[Annotated[str, max_utf8_bytes(128)]]
+    cursor: Annotated[str, max_utf8_bytes(256)]
+    limit: Annotated[int, Field(le=200)]
 
 
 class GetTopicMemberListResponse(StatusResponse):
@@ -302,9 +308,9 @@ class PostEmojiBody(TypedDict, total=False):
         action: 操作类型：0-取消贴表情 1-贴表情，必填。
     """
 
-    topic_id: Required[str]
-    post_id: Required[str]
-    reply_id: str
+    topic_id: Required[Annotated[str, max_utf8_bytes(128)]]
+    post_id: Required[Annotated[str, max_utf8_bytes(128)]]
+    reply_id: Annotated[str, max_utf8_bytes(128)]
     emoji_type: Required[int]
     action: Required[BinaryFlag]
 
@@ -318,9 +324,9 @@ class RecallBody(TypedDict, total=False):
         reply_id: 回复/评论ID。
     """
 
-    topic_id: Required[str]
-    post_id: Required[str]
-    reply_id: str
+    topic_id: Required[Annotated[str, max_utf8_bytes(128)]]
+    post_id: Required[Annotated[str, max_utf8_bytes(128)]]
+    reply_id: Annotated[str, max_utf8_bytes(128)]
 
 
 class SearchBody(TypedDict, total=False):
@@ -344,13 +350,13 @@ class SearchBody(TypedDict, total=False):
     topic_id_list: list[str]
     topic_keyword_list: list[str]
     creator_list: list[TopicMember]
-    member_list: list[TopicMember]
+    member_list: Annotated[list[TopicMember], Field(max_length=8)]
     begin_time: int
     end_time: int
     permission: BinaryFlag
     public_range: JSONObject
-    cursor: str
-    limit: int
+    cursor: Annotated[str, max_utf8_bytes(256)]
+    limit: Annotated[int, Field(le=50)]
 
 
 class SearchResponse(StatusResponse):
@@ -383,7 +389,7 @@ class SendPostBody(TypedDict, total=False):
         feedback: 反馈配置。
     """
 
-    topic_id: Required[str]
+    topic_id: Required[Annotated[str, max_utf8_bytes(128)]]
     content: Required[str]
     inline_file_list: list[InlineFile]
     inline_mention_list: list[InlineMention]
@@ -415,9 +421,9 @@ class SendReplyBody(TypedDict, total=False):
         feedback: 反馈配置。
     """
 
-    topic_id: Required[str]
-    post_id: Required[str]
-    parent_reply_id: str
+    topic_id: Required[Annotated[str, max_utf8_bytes(128)]]
+    post_id: Required[Annotated[str, max_utf8_bytes(128)]]
+    parent_reply_id: Annotated[str, max_utf8_bytes(128)]
     content: Required[str]
     inline_file_list: list[InlineFile]
     inline_mention_list: list[InlineMention]
@@ -433,3 +439,19 @@ class SendReplyResponse(StatusResponse):
     """
 
     reply_id: Optional[str] = Field(None, description="回复/评论ID")
+
+
+def _check_topic_members(body: Mapping[str, Any]) -> None:
+    """按成员类型校验用户或机器人标识.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    for member in body.get("member_list", ()):
+        if member.get("type") == 0 and not member.get("userid"):
+            raise ValueError("A user member requires userid")
+        if member.get("type") == 1 and not member.get("aibotid"):
+            raise ValueError("A bot member requires aibotid")

@@ -1,11 +1,11 @@
 """企业微信 id_convert.batch 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, StatusResponse
+from ...core.models import JSONObject, JSONValue, StatusResponse
 
 
 class ExternalUserIdToPendingIdBody(TypedDict, total=False):
@@ -26,6 +26,7 @@ class ExternalUserIdToPendingIdResponse(StatusResponse):
     Attributes:
         external_user_id: 该企业的外部联系人ID，协议字段 external_userid。
         pending_id: 该微信账号还未成为企业客户时，unionid_to_external_userid接口返回的临时外部联系人ID。
+        result: 逐个客户的标识转换结果。
     """
 
     external_user_id: JSONValue = Field(
@@ -34,4 +35,7 @@ class ExternalUserIdToPendingIdResponse(StatusResponse):
     pending_id: JSONValue = Field(
         None,
         description="该微信账号还未成为企业客户时，unionid_to_external_userid接口返回的临时外部联系人ID",
+    )
+    result: Optional[list[JSONObject]] = Field(
+        None, description="逐个客户的标识转换结果"
     )

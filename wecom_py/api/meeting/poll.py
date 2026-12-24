@@ -62,6 +62,8 @@ class PollAPI(WorkAPI):
 
         该接口用于删除会议投票。
 
+        poll_theme_id 和 poll_id 至少提供一项。
+
         https://developer.work.weixin.qq.com/document/path/98839
 
         Args:
@@ -84,7 +86,11 @@ class PollAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/meeting/poll/delete",
-            json=self._checked_body(DeleteBody, fields),
+            json=self._checked_body(
+                DeleteBody,
+                fields,
+                any_of=("poll_theme_id", "poll_id"),
+            ),
             result_processor=response_parser(StatusResponse),
         )
 

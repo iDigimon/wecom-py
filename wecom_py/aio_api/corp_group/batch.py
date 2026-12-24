@@ -40,5 +40,6 @@ class BatchAPI(WorkAPI):
             "POST",
             "/cgi-bin/corpgroup/batch/external_userid_to_pending_id",
             json=self._checked_body(ExternalUserIdToPendingIdBody, fields),
+            unsupported=("third-party",),
             result_processor=response_parser(ExternalUserIdToPendingIdResponse),
         )

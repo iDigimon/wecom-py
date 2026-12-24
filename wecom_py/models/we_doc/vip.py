@@ -15,7 +15,9 @@ class BatchAddBody(TypedDict, total=False):
         user_id_list: 要分配高级功能的企业成员userid列表，单次操作最大限制100个，协议字段 userid_list，必填。
     """
 
-    user_id_list: Required[Annotated[list[str], Field(alias="userid_list")]]
+    user_id_list: Required[
+        Annotated[list[str], Field(alias="userid_list", max_length=100)]
+    ]
 
 
 class BatchAddResponse(StatusResponse):
@@ -43,7 +45,9 @@ class BatchDelBody(TypedDict, total=False):
         user_id_list: 要撤销分配高级功能的企业成员userid列表，单次操作最多限制100个，协议字段 userid_list，必填。
     """
 
-    user_id_list: Required[Annotated[list[str], Field(alias="userid_list")]]
+    user_id_list: Required[
+        Annotated[list[str], Field(alias="userid_list", max_length=100)]
+    ]
 
 
 class BatchDelResponse(StatusResponse):
@@ -71,7 +75,7 @@ class ListBody(TypedDict, total=False):
     """
 
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=200)]
 
 
 class ListResponse(StatusResponse):

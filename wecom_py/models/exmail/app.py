@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import AfterValidator, Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, IntOption, JSONObject, RequestFields
+from ...core.models import BinaryFlag, IntOption, JSONObject, RequestFields, UInt32
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -186,10 +186,10 @@ class GetMailListBody(TypedDict, total=False):
         limit: 期望请求的数据量，默认值为100，最大值为1000。
     """
 
-    begin_time: Required[int]
-    end_time: Required[int]
+    begin_time: Required[UInt32]
+    end_time: Required[UInt32]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(ge=0, le=1000)]
 
 
 class GetMailListResponse(StatusResponse):

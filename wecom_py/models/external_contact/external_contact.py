@@ -1,11 +1,17 @@
 """企业微信 external_contact.external_contact 数据模型."""
 
-from typing import Annotated, Literal, Union
+from typing import Annotated, Any, Literal, Mapping, Optional, Union
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONObject, JSONValue, RequestFields
+from ...core.models import (
+    IntOption,
+    JSONObject,
+    JSONValue,
+    RequestFields,
+    max_utf8_bytes,
+)
 from ...core.models import StatusResponse as StatusResponse
 from .content import (
     CustomerAttachment,
@@ -123,9 +129,9 @@ class AddContactWayBody(TypedDict, total=False):
     type: Required[IntOption[Literal[1, 2]]]
     scene: Required[IntOption[Literal[1, 2]]]
     style: int
-    remark: str
+    remark: Annotated[str, Field(max_length=30)]
     skip_verify: bool
-    state: str
+    state: Annotated[str, Field(max_length=30)]
     user: list[str]
     party: list[int]
     is_temp: bool
@@ -161,7 +167,7 @@ class AddCorpTagBody(TypedDict, total=False):
     """
 
     group_id: str
-    group_name: str
+    group_name: Annotated[str, Field(max_length=30)]
     order: int
     tag: list[CustomerTag]
     agent_id: Annotated[int, Field(alias="agentid")]
@@ -271,7 +277,7 @@ class AddMsgTemplateBody(TypedDict, total=False):
     external_user_id: Annotated[list[str], Field(alias="external_userid")]
     chat_id_list: list[str]
     tag_filter: TagFilter
-    sender: str
+    sender: Annotated[str, Field(min_length=1)]
     allow_select: bool
     text: CustomerText
     attachments: list[CustomerAttachment]
@@ -327,7 +333,7 @@ class AddProductAlbumBody(TypedDict, total=False):
 
     description: Required[str]
     price: Required[int]
-    product_sn: str
+    product_sn: Annotated[str, max_utf8_bytes(128)]
     attachments: Required[list[AlbumAttachment]]
 
 
@@ -354,7 +360,7 @@ class AddStrategyTagBody(TypedDict, total=False):
 
     strategy_id: Required[int]
     group_id: str
-    group_name: str
+    group_name: Annotated[str, Field(max_length=30)]
     order: int
     tag: list[CustomerTag]
 
@@ -376,7 +382,7 @@ class BatchToExternalUserIdBody(TypedDict, total=False):
         mobiles: 家长手机号列表，最多支持100个，必填。
     """
 
-    mobiles: Required[list[str]]
+    mobiles: Required[Annotated[list[str], Field(max_length=100)]]
 
 
 class BatchToExternalUserIdResponse(StatusResponse):
@@ -484,6 +490,18 @@ class ConvertToOpenIdBody(TypedDict, total=False):
     external_user_id: Required[Annotated[str, Field(alias="external_userid")]]
 
 
+class ConvertToOpenIdResponse(StatusResponse):
+    """外部联系人openid转换的返回字段.
+
+    Attributes:
+        open_id: 外部联系人的微信标识，协议字段 openid。
+    """
+
+    open_id: Optional[str] = Field(
+        None, alias="openid", description="外部联系人的微信标识"
+    )
+
+
 class CustomerAcquisitionQuotaResponse(StatusResponse):
     """查询剩余使用量的返回字段.
 
@@ -575,7 +593,7 @@ class EditCorpTagBody(TypedDict, total=False):
     """
 
     id: Required[Union[str, list[str]]]
-    name: str
+    name: Annotated[str, Field(max_length=30)]
     order: int
     agent_id: Annotated[int, Field(alias="agentid")]
 
@@ -604,7 +622,7 @@ class EditStrategyTagBody(TypedDict, total=False):
     """
 
     id: Required[str]
-    name: str
+    name: Annotated[str, Field(max_length=30)]
     order: int
 
 
@@ -620,7 +638,7 @@ class EditSubscriberBody(TypedDict, total=False):
 
     external_user_id: Required[Annotated[str, Field(alias="external_userid")]]
     tag_id: list[str]
-    remark: str
+    remark: Annotated[str, Field(max_length=20)]
     remark_mobiles: list[str]
 
 
@@ -715,7 +733,7 @@ class GetGroupMsgListV2Body(TypedDict, total=False):
         cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。
     """
 
-    chat_type: Literal["single", "group"]
+    chat_type: Required[Literal["single", "group"]]
     start_time: Required[int]
     end_time: Required[int]
     creator: str
@@ -1006,7 +1024,7 @@ class GetNewExternalUserIdBody(TypedDict, total=False):
     """
 
     external_user_id_list: Required[
-        Annotated[list[str], Field(alias="external_userid_list")]
+        Annotated[list[str], Field(alias="external_userid_list", max_length=1000)]
     ]
 
 
@@ -1174,7 +1192,7 @@ class GetUnassignedListBody(TypedDict, total=False):
     """
 
     cursor: str
-    page_size: int
+    page_size: Annotated[int, Field(le=1000)]
     page_id: int
 
 
@@ -1205,8 +1223,8 @@ class GetUserBehaviorDataBody(TypedDict, total=False):
         end_time: 数据结束时间，必填。
     """
 
-    user_id: Annotated[list[str], Field(alias="userid")]
-    party_id: Annotated[list[int], Field(alias="partyid")]
+    user_id: Annotated[list[str], Field(alias="userid", max_length=100)]
+    party_id: Annotated[list[int], Field(alias="partyid", max_length=100)]
     start_time: Required[int]
     end_time: Required[int]
 
@@ -1234,7 +1252,7 @@ class ListContactWayBody(TypedDict, total=False):
     start_time: int
     end_time: int
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
 
 
 class ListContactWayResponse(StatusResponse):
@@ -1354,6 +1372,16 @@ class OpenGidToChatIdBody(TypedDict, total=False):
     open_gid: Required[Annotated[str, Field(alias="opengid")]]
 
 
+class OpenGidToChatIdResponse(StatusResponse):
+    """客户群opengid转换的返回字段.
+
+    Attributes:
+        chat_id: 可用于获取客户群详情的群标识。
+    """
+
+    chat_id: Optional[str] = Field(None, description="可用于获取客户群详情的群标识")
+
+
 class RemarkBody(TypedDict, total=False):
     """修改客户备注信息的 JSON 业务字段.
 
@@ -1369,9 +1397,9 @@ class RemarkBody(TypedDict, total=False):
 
     user_id: Required[Annotated[str, Field(alias="userid")]]
     external_user_id: Required[Annotated[str, Field(alias="external_userid")]]
-    remark: str
-    description: str
-    remark_company: str
+    remark: Annotated[str, Field(max_length=20)]
+    description: Annotated[str, Field(max_length=150)]
+    remark_company: Annotated[str, Field(max_length=20)]
     remark_mobiles: list[str]
     remark_pic_media_id: Annotated[str, Field(alias="remark_pic_mediaid")]
 
@@ -1393,7 +1421,9 @@ class RemoveSubscriberBody(TypedDict, total=False):
         external_user_id: 需要剔除的外部关注者id列表，最多200个，协议字段 external_userid，必填。
     """
 
-    external_user_id: Required[Annotated[list[str], Field(alias="external_userid")]]
+    external_user_id: Required[
+        Annotated[list[str], Field(alias="external_userid", max_length=200)]
+    ]
 
 
 class SendWelcomeMsgBody(TypedDict, total=False):
@@ -1430,6 +1460,18 @@ class ToServiceExternalUserIdBody(TypedDict, total=False):
     external_user_id: Required[Annotated[str, Field(alias="external_userid")]]
 
 
+class ToServiceExternalUserIdResponse(StatusResponse):
+    """代开发应用external_userid转换的返回字段.
+
+    Attributes:
+        external_user_id: 客户标识，协议字段 external_userid。
+    """
+
+    external_user_id: Optional[str] = Field(
+        None, alias="external_userid", description="客户标识"
+    )
+
+
 class TransferBody(TypedDict, total=False):
     """离职成员的外部联系人再分配的 JSON 业务字段.
 
@@ -1457,7 +1499,7 @@ class TransferCustomerBody(TypedDict, total=False):
     handover_user_id: Required[Annotated[str, Field(alias="handover_userid")]]
     takeover_user_id: Required[Annotated[str, Field(alias="takeover_userid")]]
     external_user_id: Required[Annotated[list[str], Field(alias="external_userid")]]
-    transfer_success_msg: str
+    transfer_success_msg: Annotated[str, Field(max_length=200)]
 
 
 class TransferCustomerResponse(StatusResponse):
@@ -1515,7 +1557,7 @@ class UpdateContactWayBody(TypedDict, total=False):
     """
 
     config_id: Required[str]
-    remark: str
+    remark: Annotated[str, Field(max_length=30)]
     skip_verify: bool
     style: int
     state: str
@@ -1580,7 +1622,7 @@ class UpdateProductAlbumBody(TypedDict, total=False):
     product_id: Required[str]
     description: str
     price: int
-    product_sn: str
+    product_sn: Annotated[str, max_utf8_bytes(128)]
     attachments: list[AlbumAttachment]
 
 
@@ -1604,3 +1646,30 @@ class DelPendingSubsciberBody(TypedDict):
     """
 
     pending_info: list[PendingSubscriber]
+
+
+def _check_contact_way(body: Mapping[str, Any]) -> None:
+    """检查单人联系方式的成员数量.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    if body["type"] == 1 and len(body.get("user", ())) != 1:
+        raise ValueError("A single-user contact link requires exactly one user")
+
+
+def _check_intercept_range(body: Mapping[str, Any]) -> None:
+    """检查拦截规则是否包含成员或部门.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    scope = body["applicable_range"]
+    if not scope.get("user_list") and not scope.get("department_list"):
+        raise ValueError("Provide users or departments for applicable_range")

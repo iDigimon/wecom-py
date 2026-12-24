@@ -122,7 +122,7 @@ class ListBody(TypedDict, total=False):
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     status: IntOption[Literal[0, 1, 2, 3]]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=50)]
 
 
 class ListResponse(StatusResponse):
@@ -154,7 +154,9 @@ class QueryByTmpOpenIdBody(TypedDict, total=False):
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
     sorting_rules: IntOption[Literal[1, 2]]
-    tmp_open_id_list: Required[Annotated[list[str], Field(alias="tmp_openid_list")]]
+    tmp_open_id_list: Required[
+        Annotated[list[str], Field(alias="tmp_openid_list", max_length=500)]
+    ]
 
 
 class QueryByTmpOpenIdResponse(StatusResponse):

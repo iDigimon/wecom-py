@@ -916,4 +916,86 @@ def test_reply_inventory():
     assert len({row["id"] for row in rows}) == len(rows) == len(reply_types)
     index = (FIXTURES.parents[1] / "API.md").read_text()
     for row in ROWS + rows:
-        assert f"| `{row['id']}` | `{row['model']}` |" in index
+        entry = f"| `{row['id']}` | `{row['model']}` |"
+        assert (entry in index) == (not row.get("compatibility_only"))
+
+
+@pytest.mark.parametrize(
+    "row", [r for r in ROWS if r.get("timestamp_field")], ids=lambda r: r["id"]
+)
+def test_branch_time_fields(row):
+    """Accept the example spelling locally and reject conflicting timestamps.
+
+    Args:
+        row: Branch with a dedicated timestamp field.
+    """
+    key = row["id"]
+    endpoint = key.split(".")[0]
+    callback, receiver = component(row["roles"][0], endpoint, MemoryTicketStore())
+    fields = dict(BODIES[key])
+    canonical = row["timestamp_field"]
+    alternate = "TimeStamp" if canonical == "CreateTime" else "CreateTime"
+    fields[alternate] = fields.pop(canonical)
+    if key == "event.device_checkin_data_report":
+        fields["CheckInDataList"] = fields.pop("CheckinDataList")
+    seen = []
+    callback.on(getattr(models, row["model"]))(seen.append)
+    body, query = packet(fields, receiver)
+    callback.dispatch(body, **query)
+    asyncio.run(callback.adispatch(body, **query))
+    assert len(seen) == 2
+    for event in seen:
+        assert event.model_dump(by_alias=True)[canonical] == NOW
+        assert event.raw == callback.decrypt(body, **query)
+    fields[canonical] = str(NOW + 1)
+    body, query = packet(fields, receiver)
+    with pytest.raises(CallbackFormatError):
+        callback.dispatch(body, **query)
+    del fields[alternate], fields[canonical]
+    body, query = packet(fields, receiver)
+    with pytest.raises(CallbackFormatError):
+        callback.dispatch(body, **query)
+
+
+@pytest.mark.parametrize(
+    "row", [r for r in ROWS if r.get("aliases")], ids=lambda r: r["id"]
+)
+def test_alternate_event_names(row):
+    """Dispatch variant names to the documented event class and its handlers.
+
+    Args:
+        row: Documented callback with one or more aliases.
+    """
+    key = row["id"]
+    endpoint = key.split(".")[0]
+    callback, receiver = component(row["roles"][0], endpoint, MemoryTicketStore())
+    seen = []
+    model = getattr(models, row["model"])
+    callback.on(model)(seen.append)
+    for alias, old_name in row["aliases"].items():
+        if old_name:
+            assert getattr(models, old_name) is model
+        fields = dict(BODIES[key])
+        _, name, subtype = alias.split(".")
+        fields["InfoType" if endpoint == "suite" else "Event"] = name
+        fields["ChangeType"] = subtype
+        body, query = packet(fields, receiver)
+        callback.dispatch(body, **query)
+        asyncio.run(callback.adispatch(body, **query))
+        assert [type(item) for item in seen] == [model, model]
+        seen.clear()
+
+
+def test_permission_scope_and_unrelated_time_fields():
+    """Keep cancellation component-specific and time aliases branch-specific."""
+    callback, receiver = component("third-party", "suite", MemoryTicketStore())
+    wrong_type = {
+        **BODIES["suite.cancel_data_permission"],
+        "AuthType": "data_zone_chat",
+    }
+    wrong_time = dict(BODIES["suite.auth_data_permission"])
+    wrong_time["CreateTime"] = wrong_time.pop("TimeStamp")
+    for fields in (wrong_type, wrong_time):
+        body, query = packet(fields, receiver)
+        with pytest.raises(CallbackFormatError):
+            callback.dispatch(body, **query)

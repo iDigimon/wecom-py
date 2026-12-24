@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONObject, JSONValue, RequestFields
+from ...core.models import IntOption, JSONObject, JSONValue, RequestFields, UInt64
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -333,7 +333,7 @@ class FileUploadInitBody(TypedDict, total=False):
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
     file_name: Required[str]
-    size: Required[int]
+    size: Required[UInt64]
     block_sha: Required[list[str]]
 
 
@@ -404,7 +404,7 @@ class GetFormAnswerBody(TypedDict, total=False):
     """
 
     repeated_id: Required[str]
-    answer_ids: Required[list[int]]
+    answer_ids: Required[Annotated[list[int], Field(max_length=100)]]
 
 
 class GetFormAnswerResponse(StatusResponse):
@@ -451,10 +451,10 @@ class GetFormStatisticBody(TypedDict, total=False):
 
     repeated_id: Required[str]
     req_type: Required[IntOption[Literal[1, 2, 3]]]
-    start_time: int
-    end_time: int
-    limit: int
-    cursor: int
+    start_time: UInt64
+    end_time: UInt64
+    limit: Annotated[int, Field(ge=0, le=10000)]
+    cursor: UInt64
 
 
 class GetFormStatisticResponse(StatusResponse):

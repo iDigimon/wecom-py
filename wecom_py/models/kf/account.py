@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject
+from ...core.models import JSONObject, UInt32
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -51,8 +51,8 @@ class ListBody(TypedDict, total=False):
         limit: 分页，预期请求的数据量，默认为100，取值范围 1 ~ 100。
     """
 
-    offset: int
-    limit: int
+    offset: UInt32
+    limit: Annotated[int, Field(ge=1, le=100)]
 
 
 class ListResponse(StatusResponse):

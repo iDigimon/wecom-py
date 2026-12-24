@@ -1,6 +1,6 @@
 """企业微信 pay_tool 数据模型."""
 
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Any, Literal, Mapping, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
@@ -10,6 +10,8 @@ from ..core.models import (
     IntOption,
     JSONObject,
     RequestFields,
+    UInt32,
+    UInt64,
     max_utf8_bytes,
 )
 from ..core.models import StatusResponse as StatusResponse
@@ -25,10 +27,10 @@ class Discount(RequestFields, total=False):
         discount_remarks: 优惠说明。
     """
 
-    discount_type: int
-    discount_amount: int
-    discount_ratio: int
-    discount_remarks: str
+    discount_type: Required[IntOption[Literal[1, 2]]]
+    discount_amount: Annotated[int, Field(ge=1, le=10000000)]
+    discount_ratio: Annotated[int, Field(ge=10, le=99)]
+    discount_remarks: Required[Annotated[str, Field(min_length=1), max_utf8_bytes(256)]]
 
 
 class PurchaseItem(RequestFields, total=False):
@@ -45,13 +47,13 @@ class PurchaseItem(RequestFields, total=False):
         discount_info: 优惠配置。
     """
 
-    suiteid: str
-    appid: int
-    edition_id: str
-    duration_days: int
-    take_effect_date: str
-    user_count: int
-    total_price: int
+    suiteid: Required[Annotated[str, Field(min_length=1), max_utf8_bytes(64)]]
+    appid: UInt32
+    edition_id: Annotated[str, max_utf8_bytes(64)]
+    duration_days: Annotated[int, Field(ge=1, le=1825)]
+    take_effect_date: Annotated[str, Field(pattern=r"^[0-9]{8}$")]
+    user_count: Annotated[int, Field(ge=1, le=1000000)]
+    total_price: Annotated[int, Field(ge=1, le=5000000)]
     discount_info: Discount
 
 
@@ -68,13 +70,13 @@ class ApplicationPurchase(RequestFields, total=False):
         take_effect_date: 生效日期。
     """
 
-    order_type: int
-    buy_info_list: list[PurchaseItem]
+    order_type: Required[IntOption[Literal[0, 1, 2]]]
+    buy_info_list: Annotated[list[PurchaseItem], Field(min_length=1, max_length=20)]
     notify_custom_corp: BinaryFlag
     case_id: str
     promotion_edition_name: str
-    duration_days: int
-    take_effect_date: str
+    duration_days: Annotated[int, Field(ge=1, le=1825)]
+    take_effect_date: Annotated[str, Field(pattern=r"^[0-9]{8}$")]
 
 
 class ProductList(RequestFields, total=False):
@@ -141,8 +143,8 @@ class OrderSignatureFields(TypedDict, total=False):
         ts: 订单签名时间戳。
     """
 
-    nonce_str: str
-    ts: int
+    nonce_str: Annotated[str, max_utf8_bytes(32)]
+    ts: UInt64
 
 
 class OpenOrderBody(OrderSignatureFields, total=False):
@@ -150,19 +152,19 @@ class OpenOrderBody(OrderSignatureFields, total=False):
 
     Attributes:
         business_type: 订单业务类型。
-        custom_corp_id: 客户企业corpid。可以不指定不多于64字节，协议字段 custom_corpid。
+        custom_corp_id: 客户企业 ID，代开发应用必填，最多 64 字节，协议字段 custom_corpid。
         pay_type: 支付方式取值范围：0-客户支付；1-服务商代支付；2-免支付。
         bank_receipt_media_id: 银行回单的素材标识。
         creator: 订单创建人的userid，设置的创建人需要有收银台收款的权限设置后，如果有「企业取消应用订单」、「应用订单确认失败提醒」的消息会推送给创建人，如果没有设置，则消息默认推送给服务商所有超管。
         product_list: 具体购买商品。
     """
 
-    business_type: int
-    custom_corp_id: Annotated[str, Field(alias="custom_corpid")]
-    pay_type: IntOption[Literal[0, 1, 2]]
+    business_type: Required[IntOption[Literal[1, 2, 3]]]
+    custom_corp_id: Annotated[str, Field(alias="custom_corpid"), max_utf8_bytes(64)]
+    pay_type: Required[IntOption[Literal[0, 1, 2]]]
     bank_receipt_media_id: str
     creator: str
-    product_list: ProductList
+    product_list: Required[ProductList]
 
 
 class OpenOrderResponse(StatusResponse):
@@ -226,9 +228,9 @@ class GetOrderListBody(OrderSignatureFields, total=False):
         limit: 分页，预期请求的数据量，取值范围 1 ~ 2000，必填。
     """
 
-    business_type: int
-    start_time: int
-    end_time: int
+    business_type: UInt32
+    start_time: UInt32
+    end_time: UInt32
     cursor: str
     limit: Required[Annotated[int, Field(ge=1, le=2000)]]
 
@@ -247,3 +249,52 @@ class MarkInvoiceStatusRequestBody(TypedDict):
     oper_user_id: Annotated[str, Field(alias="oper_userid", min_length=1)]
     invoice_status: Annotated[int, Field(ge=1, le=3)]
     invoice_note: Annotated[str, max_utf8_bytes(200)]
+
+
+def _check_order(body: Mapping[str, Any]) -> None:
+    """校验商品类型、客户企业和代付凭证.
+
+    Args:
+        body: 完成类型检查的请求协议字段。
+
+    Raises:
+        ValueError: 业务字段不符合组合要求。
+    """
+    kind = body["business_type"]
+    if kind == 2 and not body.get("custom_corpid"):
+        raise ValueError("Customized orders require custom_corp_id")
+    if body["pay_type"] == 1 and not body.get("bank_receipt_media_id"):
+        raise ValueError("Provider payments require bank_receipt_media_id")
+    key = {1: "third_app", 2: "customized_app", 3: "promotion_case"}[kind]
+    product = body["product_list"].get(key)
+    if not product:
+        raise ValueError(f"Missing product_list.{key}")
+    needs_duration = product["order_type"] in (0, 2)
+    if kind == 3:
+        if not product.get("case_id") or not product.get("promotion_edition_name"):
+            raise ValueError(
+                "Promotion orders require case_id and promotion_edition_name"
+            )
+        if needs_duration and not product.get("duration_days"):
+            raise ValueError("A purchase or renewal requires duration_days")
+        return
+    if not product.get("buy_info_list"):
+        raise ValueError("Application orders require buy_info_list")
+    for item in product["buy_info_list"]:
+        if kind == 1 and not item.get("edition_id"):
+            raise ValueError("Third-party orders require edition_id")
+        if kind == 1 and "discount_info" in item:
+            discount = item["discount_info"]
+            if discount["discount_type"] == 1:
+                if not discount.get("discount_amount"):
+                    raise ValueError("Fixed discounts require discount_amount")
+                if product["order_type"] != 0 and not body.get("custom_corpid"):
+                    raise ValueError(
+                        "Fixed discounts on existing orders require custom_corp_id"
+                    )
+            elif not discount.get("discount_ratio"):
+                raise ValueError("Percentage discounts require discount_ratio")
+        if kind == 2 and not item.get("total_price"):
+            raise ValueError("Customized orders require total_price")
+        if needs_duration and not item.get("duration_days"):
+            raise ValueError("A purchase or renewal requires duration_days")

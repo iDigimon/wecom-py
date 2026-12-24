@@ -15,6 +15,7 @@ from ..models.advanced_api import (
     ListOrderBody,
     ListOrderResponse,
     SubmitPayBody,
+    _check_archive_order,
 )
 from . import WorkAPI
 
@@ -53,6 +54,8 @@ class AdvancedApiAPI(WorkAPI):
 
         该接口用于为企业下单购买高级接口。
 
+        advanced_api_type 为 1 时须提供 chat_archive_api，为 2 时须提供 doc_archive_api。
+
         https://developer.work.weixin.qq.com/document/path/100297
 
         Args:
@@ -76,7 +79,11 @@ class AdvancedApiAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/advanced_api/create_order",
-            json=self._checked_body(CreateOrderBody, fields),
+            json=self._checked_body(
+                CreateOrderBody,
+                fields,
+                check=_check_archive_order,
+            ),
             credential="provider",
             result_processor=response_parser(CreateOrderResponse),
         )
@@ -141,6 +148,8 @@ class AdvancedApiAPI(WorkAPI):
 
         该接口用于获取订单列表。
 
+        start_time 和 end_time 须同时提供或同时省略。
+
         https://developer.work.weixin.qq.com/document/path/100300
 
         Args:
@@ -163,7 +172,11 @@ class AdvancedApiAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/advanced_api/list_order",
-            json=self._checked_body(ListOrderBody, fields),
+            json=self._checked_body(
+                ListOrderBody,
+                fields,
+                together=("start_time", "end_time"),
+            ),
             credential="provider",
             result_processor=response_parser(ListOrderResponse),
         )

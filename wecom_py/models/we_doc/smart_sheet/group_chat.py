@@ -46,7 +46,7 @@ class ListBody(TypedDict, total=False):
 
     doc_id: Required[Annotated[str, Field(alias="docid")]]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=200)]
 
 
 class ListResponse(StatusResponse):
@@ -77,5 +77,5 @@ class UpdateBody(TypedDict, total=False):
     doc_id: Required[Annotated[str, Field(alias="docid")]]
     chat_id: Required[str]
     owner: str
-    add_user_list: list[str]
-    del_user_list: list[str]
+    add_user_list: Annotated[list[str], Field(max_length=500)]
+    del_user_list: Annotated[list[str], Field(max_length=500)]

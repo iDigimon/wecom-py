@@ -1,11 +1,11 @@
 """企业微信 report.grid 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue
+from ...core.models import JSONObject, JSONValue
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -21,8 +21,8 @@ class AddBody(TypedDict, total=False):
 
     grid_name: Required[str]
     grid_parent_id: Required[str]
-    grid_admin: Required[list[str]]
-    grid_member: list[str]
+    grid_admin: Required[Annotated[list[str], Field(max_length=20)]]
+    grid_member: Annotated[list[str], Field(max_length=100)]
 
 
 class AddCataBody(TypedDict, total=False):
@@ -120,9 +120,11 @@ class ListCataResponse(StatusResponse):
 
     Attributes:
         category_list: 上报分类列表。
+        cata_list: 网格分类列表。
     """
 
     category_list: JSONValue = Field(None, description="category_list")
+    cata_list: Optional[list[JSONObject]] = Field(None, description="网格分类列表")
 
 
 class ListResponse(StatusResponse):
@@ -149,8 +151,8 @@ class UpdateBody(TypedDict, total=False):
     grid_id: Required[str]
     grid_name: Required[str]
     grid_parent_id: Required[str]
-    grid_admin: Required[list[str]]
-    grid_member: list[str]
+    grid_admin: Required[Annotated[list[str], Field(max_length=20)]]
+    grid_member: Annotated[list[str], Field(max_length=100)]
 
 
 class UpdateCataBody(TypedDict, total=False):

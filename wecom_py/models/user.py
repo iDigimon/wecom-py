@@ -5,7 +5,13 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import BinaryFlag, IntOption, JSONValue, RequestFields
+from ..core.models import (
+    BinaryFlag,
+    IntOption,
+    JSONValue,
+    RequestFields,
+    max_utf8_bytes,
+)
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -176,20 +182,20 @@ class CreateBody(TypedDict, total=False):
         external_profile: 对外展示的公司名称、视频号及自定义属性。
     """
 
-    alias: Optional[str]
+    alias: Optional[Annotated[str, Field(max_length=64)]]
     mobile: Optional[str]
-    department: list[int]
+    department: Annotated[list[int], Field(max_length=100)]
     order: list[int]
-    position: Optional[str]
+    position: Optional[Annotated[str, Field(max_length=128)]]
     gender: Optional[Literal["1", "2"]]
-    email: Optional[str]
-    biz_mail: Optional[str]
+    email: Optional[Annotated[str, max_utf8_bytes(64)]]
+    biz_mail: Optional[Annotated[str, max_utf8_bytes(64)]]
     is_leader_in_dept: list[int]
-    direct_leader: list[str]
+    direct_leader: Annotated[list[str], Field(max_length=1)]
     enable: Optional[BinaryFlag]
     avatar_media_id: Annotated[Optional[str], Field(alias="avatar_mediaid")]
     telephone: Optional[str]
-    address: Optional[str]
+    address: Optional[Annotated[str, Field(max_length=128)]]
     main_department: Optional[int]
     ext_attr: Annotated[ExtendedAttributes, Field(alias="extattr")]
     to_invite: Optional[bool]
@@ -319,7 +325,7 @@ class GetUserIdBody(TypedDict, total=False):
         mobile: 用户在企业微信通讯录中的手机号码。长度为5~32个字节，必填。
     """
 
-    mobile: Required[str]
+    mobile: Required[Annotated[str, max_utf8_bytes(32)]]
 
 
 class GetUserIdResponse(StatusResponse):
@@ -351,7 +357,7 @@ class ListIdBody(TypedDict, total=False):
     """
 
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=10000, ge=1)]
 
 
 class ListIdResponse(StatusResponse):
@@ -377,7 +383,7 @@ class ListMemberAuthBody(TypedDict, total=False):
     """
 
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
 
 
 class ListMemberAuthResponse(StatusResponse):
@@ -489,22 +495,22 @@ class UpdateBody(TypedDict, total=False):
         external_profile: 对外展示的公司名称、视频号及自定义属性。
     """
 
-    name: str
-    department: list[int]
+    name: Annotated[str, Field(min_length=1, max_length=64)]
+    department: Annotated[list[int], Field(max_length=100)]
     order: list[int]
-    position: Optional[str]
+    position: Optional[Annotated[str, Field(max_length=128)]]
     mobile: Optional[str]
     gender: Optional[Literal["1", "2"]]
-    email: Optional[str]
-    biz_mail: Optional[str]
+    email: Optional[Annotated[str, max_utf8_bytes(64)]]
+    biz_mail: Optional[Annotated[str, max_utf8_bytes(63)]]
     biz_mail_alias: MailAliases
     is_leader_in_dept: list[int]
-    direct_leader: list[str]
+    direct_leader: Annotated[list[str], Field(max_length=1)]
     enable: Optional[BinaryFlag]
     avatar_media_id: Annotated[Optional[str], Field(alias="avatar_mediaid")]
     telephone: Optional[str]
-    alias: Optional[str]
-    address: Optional[str]
+    alias: Optional[Annotated[str, Field(max_length=64)]]
+    address: Optional[Annotated[str, Field(max_length=128)]]
     main_department: Optional[int]
     ext_attr: Annotated[ExtendedAttributes, Field(alias="extattr")]
     external_position: Optional[str]
@@ -551,8 +557,8 @@ class CreateRequestBody(CreateBody):
         name: 成员名称。长度为1~64个utf8字符，最短长度 1。
     """
 
-    user_id: Annotated[str, Field(alias="userid", min_length=1)]
-    name: Annotated[str, Field(min_length=1)]
+    user_id: Annotated[str, Field(alias="userid", min_length=1), max_utf8_bytes(64)]
+    name: Annotated[str, Field(min_length=1, max_length=64)]
 
 
 class UpdateRequestBody(UpdateBody):
@@ -562,4 +568,4 @@ class UpdateRequestBody(UpdateBody):
         user_id: 成员标识，协议字段 userid，最短长度 1。
     """
 
-    user_id: Annotated[str, Field(alias="userid", min_length=1)]
+    user_id: Annotated[str, Field(alias="userid", min_length=1), max_utf8_bytes(64)]

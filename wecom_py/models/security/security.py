@@ -37,7 +37,7 @@ class GetFileOperRecordBody(TypedDict, total=False):
     user_id_list: Annotated[list[str], Field(alias="userid_list")]
     operation: FileOperation
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
 
 
 class GetFileOperRecordResponse(StatusResponse):
@@ -76,7 +76,7 @@ class GetScreenOperRecordBody(TypedDict, total=False):
     department_id_list: list[int]
     screen_shot_type: IntOption[Literal[1, 2, 3, 4, 5, 6]]
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
 
 
 class GetScreenOperRecordResponse(StatusResponse):

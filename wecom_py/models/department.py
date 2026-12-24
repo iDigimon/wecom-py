@@ -18,7 +18,7 @@ class CreateBody(TypedDict, total=False):
         id: 部门id，32位整型，指定时必须大于1。若不填该参数，将自动生成id。
     """
 
-    name_en: Optional[str]
+    name_en: Annotated[Optional[str], Field(max_length=64)]
     order: Optional[int]
     id: Optional[int]
 
@@ -74,7 +74,7 @@ class UpdateBody(TypedDict, total=False):
     """
 
     name: Optional[str]
-    name_en: Optional[str]
+    name_en: Annotated[Optional[str], Field(max_length=64)]
     parent_id: Annotated[Optional[int], Field(alias="parentid")]
     order: Optional[int]
 

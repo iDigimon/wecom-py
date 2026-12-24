@@ -10,6 +10,7 @@ from ...models.we_doc.spreadsheet import (
     GetSheetPropertiesResponse,
     GetSheetRangeDataBody,
     GetSheetRangeDataResponse,
+    _check_edits,
 )
 from .. import WorkAPI
 
@@ -21,6 +22,8 @@ class SpreadsheetAPI(WorkAPI):
         """接口英文名：batch_update.
 
         该接口用于编辑表格内容。
+
+        每个请求只能指定一种操作，新增或更新区域最多 200 列和 10000 个单元格。
 
         https://developer.work.weixin.qq.com/document/path/101168
 
@@ -40,7 +43,11 @@ class SpreadsheetAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/wedoc/spreadsheet/batch_update",
-            json=self._checked_body(BatchUpdateBody, fields),
+            json=self._checked_body(
+                BatchUpdateBody,
+                fields,
+                check=_check_edits,
+            ),
             result_processor=response_parser(BatchUpdateResponse),
         )
 

@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, RequestFields
+from ...core.models import JSONObject, RequestFields, max_utf8_bytes
 from ...core.models import StatusResponse as StatusResponse
 from ..credentials import (
     BotTokenResponse as BotTokenResponse,
@@ -118,7 +118,7 @@ class UploadMediaInitBody(TypedDict, total=False):
     """
 
     type: Required[Literal["file", "image", "voice", "video"]]
-    file_name: Required[Annotated[str, Field(alias="filename")]]
+    file_name: Required[Annotated[str, Field(alias="filename"), max_utf8_bytes(256)]]
     total_size: Required[int]
     total_chunks: Required[int]
     md5: str

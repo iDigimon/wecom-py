@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject
+from ...core.models import JSONObject, UInt32
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -51,7 +51,7 @@ class SetOneUserQuotaBody(TypedDict, total=False):
     """
 
     user_id: Required[Annotated[str, Field(alias="userid")]]
-    vacation_id: Required[int]
-    left_duration: Required[Annotated[int, Field(alias="leftduration")]]
-    time_attr: Required[int]
-    remarks: str
+    vacation_id: Required[UInt32]
+    left_duration: Required[Annotated[UInt32, Field(alias="leftduration")]]
+    time_attr: Required[UInt32]
+    remarks: Annotated[str, Field(max_length=200)]

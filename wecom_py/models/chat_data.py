@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue, RequestFields
+from ..core.models import JSONValue, RequestFields, UInt32
 from ..core.models import StatusResponse as StatusResponse
 from .multipart import (
     MediaUploadResponse as MediaUploadResponse,
@@ -115,7 +115,7 @@ class GetAuthUserListBody(TypedDict, total=False):
     """
 
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
 
 
 class GetAuthUserListResponse(StatusResponse):
@@ -217,7 +217,7 @@ class SetLogLevelBody(TypedDict, total=False):
     """
 
     program_id: Required[str]
-    log_level: Required[int]
+    log_level: Required[UInt32]
 
 
 class SetPublicKeyBody(TypedDict, total=False):

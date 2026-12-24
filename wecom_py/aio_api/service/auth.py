@@ -4,7 +4,7 @@
 from typing_extensions import Unpack
 
 from ...core.responses import response_parser
-from ...models.query import CodeParams
+from ...models.query import BoundedCodeParams
 from ...models.service.auth import (
     GetUserDetail3rdBody,
     GetUserDetail3rdResponse,
@@ -64,7 +64,7 @@ class AuthAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/service/auth/getuserinfo3rd",
-            params=CodeParams(code=code).to_payload(),
+            params=BoundedCodeParams(code=code).to_payload(),
             credential="suite",
             allow_retry=False,
             result_processor=response_parser(GetUserInfo3rdResponse),

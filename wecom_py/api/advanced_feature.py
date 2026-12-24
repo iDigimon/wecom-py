@@ -31,6 +31,7 @@ class AdvancedFeatureAPI(WorkAPI):
         Args:
             **fields: GetApplyIdListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
                 business_type: 必填。高级账号类型，1 邮件，2 文档，3 微盘，4 会议。
+                user_id: 必填。提出申请的成员 ID，协议字段 userid。
                 limit: 分页查询的数据上限。
                     默认100，最大200注意：不保证每次返回的数据刚好为指定limit，须用返回的has_more判断是否继续请求。
                 cursor: 用于分页查询的游标，字符串类型，由上一次调用返回，首次调用可不填。

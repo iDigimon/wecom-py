@@ -10,6 +10,7 @@ from wecom_py.core.models import JSONValue, max_utf8_bytes
 Nonempty = Annotated[str, Field(min_length=1)]
 TicketValue = Annotated[Nonempty, max_utf8_bytes(512)]
 Node = dict[str, JSONValue]
+ComponentPermission = Literal["customer_acquisition_comp"]
 
 
 class Payload(BaseModel):

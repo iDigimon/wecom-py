@@ -53,6 +53,8 @@ class HardwareAPI(WorkAPI):
 
         代开发应用暂不支持此接口。
 
+        查询跨度不能超过一个月（按 31 天上限校验）。
+
         https://developer.work.weixin.qq.com/document/path/94126
 
         Args:
@@ -74,7 +76,11 @@ class HardwareAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/hardware/get_hardware_checkin_data",
-            json=self._checked_body(GetHardwareCheckInDataBody, fields),
+            json=self._checked_body(
+                GetHardwareCheckInDataBody,
+                fields,
+                max_days=31,
+            ),
             unsupported=("customized",),
             result_processor=response_parser(GetHardwareCheckInDataResponse),
         )

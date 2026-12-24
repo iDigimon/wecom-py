@@ -169,7 +169,7 @@ class WeDriveAPI(WorkAPI):
 
         该接口用于下载文件。
 
-        file_id 和 selected_ticket 至少提供一项。
+        file_id 和 selected_ticket 必须且只能提供一项。
 
         https://developer.work.weixin.qq.com/document/path/93033
 
@@ -190,7 +190,7 @@ class WeDriveAPI(WorkAPI):
             "POST",
             "/cgi-bin/wedrive/file_download",
             json=self._checked_body(
-                FileDownloadBody, fields, any_of=("file_id", "selected_ticket")
+                FileDownloadBody, fields, one_of=("file_id", "selected_ticket")
             ),
             result_processor=self._downloads(
                 response_parser(FileDownloadResponse), "download_url"
@@ -395,7 +395,7 @@ class WeDriveAPI(WorkAPI):
 
         该接口用于上传文件。
 
-        未使用 selected_ticket 时，须提供 space_id 和 father_id。
+        须在 space_id 与 father_id 的组合和 selected_ticket 之间二选一。
 
         https://developer.work.weixin.qq.com/document/path/93032
 
@@ -422,9 +422,8 @@ class WeDriveAPI(WorkAPI):
             json=self._checked_body(
                 FileUploadBody,
                 fields,
-                required=("space_id", "father_id")
-                if fields.get("selected_ticket") is None
-                else (),
+                one_of=("space_id", "selected_ticket"),
+                together=("space_id", "father_id"),
             ),
             result_processor=response_parser(FileUploadResponse),
         )
@@ -463,6 +462,8 @@ class WeDriveAPI(WorkAPI):
 
         该接口用于分块上传初始化。
 
+        须在 space_id 与 father_id 的组合和 selected_ticket 之间二选一。
+
         https://developer.work.weixin.qq.com/document/path/98004
 
         Args:
@@ -485,7 +486,12 @@ class WeDriveAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/wedrive/file_upload_init",
-            json=self._checked_body(FileUploadInitBody, fields),
+            json=self._checked_body(
+                FileUploadInitBody,
+                fields,
+                one_of=("space_id", "selected_ticket"),
+                together=("space_id", "father_id"),
+            ),
             result_processor=response_parser(FileUploadInitResponse),
         )
 

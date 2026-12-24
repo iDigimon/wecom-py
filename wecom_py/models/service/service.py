@@ -1,12 +1,19 @@
 """企业微信 service.service 数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
 from ...core.models import AccessTokenResponse as AccessTokenResponse
-from ...core.models import BinaryFlag, IntOption, JSONObject, JSONValue, RequestFields
+from ...core.models import (
+    BinaryFlag,
+    IntOption,
+    JSONObject,
+    JSONValue,
+    RequestFields,
+    max_utf8_bytes,
+)
 from ...core.models import StatusResponse as StatusResponse
 from ..credentials import (
     ProviderTokenResponse as ProviderTokenResponse,
@@ -37,7 +44,7 @@ class AddDeviceBody(TypedDict, total=False):
     """
 
     model_id: Required[str]
-    device_sn: Required[str]
+    device_sn: Required[Annotated[str, max_utf8_bytes(128)]]
 
 
 class AddDeviceResponse(StatusResponse):
@@ -80,6 +87,18 @@ class CorpIdToOpenCorpIdBody(TypedDict, total=False):
     corp_id: Required[Annotated[str, Field(alias="corpid")]]
 
 
+class CorpIdToOpenCorpIdResponse(StatusResponse):
+    """corpid转换的返回字段.
+
+    Attributes:
+        open_corp_id: 转换后的加密企业标识，协议字段 open_corpid。
+    """
+
+    open_corp_id: Optional[str] = Field(
+        None, alias="open_corpid", description="转换后的加密企业标识"
+    )
+
+
 class DelDeviceBody(TypedDict, total=False):
     """删除设备实例的 JSON 业务字段.
 
@@ -87,7 +106,7 @@ class DelDeviceBody(TypedDict, total=False):
         device_sn: 硬件序列号，只能包含数字和大小写字母，长度最大为128字节，不可与之前已导入的相同，必填。
     """
 
-    device_sn: Required[str]
+    device_sn: Required[Annotated[str, max_utf8_bytes(128)]]
 
 
 class FetchDeviceLogBody(TypedDict, total=False):
@@ -98,8 +117,8 @@ class FetchDeviceLogBody(TypedDict, total=False):
         hint: 提示参数，企业微信后台会将此参数透传给设备，设备可根据此参数来决定要上传哪部分日志，服务商可根据实际业务需求来使用此参数，最长为128字节。
     """
 
-    device_sn: Required[str]
-    hint: str
+    device_sn: Required[Annotated[str, max_utf8_bytes(128)]]
+    hint: Annotated[str, max_utf8_bytes(128)]
 
 
 class FinishOpenIdMigrationBody(TypedDict, total=False):
@@ -190,7 +209,9 @@ class GetCustomizedAuthUrlBody(TypedDict, total=False):
     """
 
     state: Required[str]
-    template_id_list: Required[Annotated[list[str], Field(alias="templateid_list")]]
+    template_id_list: Required[
+        Annotated[list[str], Field(alias="templateid_list", max_length=9)]
+    ]
 
 
 class GetCustomizedAuthUrlResponse(StatusResponse):
@@ -238,7 +259,7 @@ class GetLoginInfoBody(TypedDict, total=False):
         auth_code: oauth2.0授权企业微信管理员登录产生的code，最长为512字节。只能使用一次，5分钟未被使用自动过期，必填。
     """
 
-    auth_code: Required[str]
+    auth_code: Required[Annotated[str, max_utf8_bytes(512)]]
 
 
 class GetLoginInfoResponse(StatusResponse):
@@ -424,11 +445,11 @@ class GetRegisterCodeBody(TypedDict, total=False):
         follow_user: 跟进人的userid，必须是服务商所在企业的成员。若配置该值，则由该注册码创建的企业，在服务商管理后台，该企业的报备记录会自动标注跟进人员为指定成员。
     """
 
-    template_id: Required[str]
+    template_id: Required[Annotated[str, max_utf8_bytes(128)]]
     corp_name: str
     admin_name: str
     admin_mobile: str
-    state: str
+    state: Annotated[str, max_utf8_bytes(128)]
     follow_user: str
 
 
@@ -483,6 +504,9 @@ class GetUserInfo3rdResponse(StatusResponse):
         corp_id: 用户所属企业的corpid，协议字段 CorpId。
         user_id: 成员标识，协议字段 UserId。
         device_id: 手机设备号(由企业微信在安装时随机生成，删除重装会改变，升级不受影响)，协议字段 DeviceId。
+        external_user_id: 客户标识，协议字段 external_userid。
+        parents: 家长在各学校的身份信息。
+        open_id: 非企业成员对当前服务商的唯一标识，协议字段 OpenId。
     """
 
     corp_id: JSONValue = Field(None, alias="CorpId", description="用户所属企业的corpid")
@@ -491,6 +515,15 @@ class GetUserInfo3rdResponse(StatusResponse):
         None,
         alias="DeviceId",
         description="手机设备号(由企业微信在安装时随机生成，删除重装会改变，升级不受影响)",
+    )
+    external_user_id: Optional[str] = Field(
+        None, alias="external_userid", description="客户标识"
+    )
+    parents: Optional[list[JSONObject]] = Field(
+        None, description="家长在各学校的身份信息"
+    )
+    open_id: Optional[str] = Field(
+        None, alias="OpenId", description="非企业成员对当前服务商的唯一标识"
     )
 
 
@@ -549,7 +582,7 @@ class ResetSecretNoBody(TypedDict, total=False):
         device_sn: 硬件序列号，只能包含数字和大小写字母，长度最大为128字节，不可与之前已导入的相同，必填。
     """
 
-    device_sn: Required[str]
+    device_sn: Required[Annotated[str, max_utf8_bytes(128)]]
 
 
 class SetPrinterSupportStateBody(TypedDict, total=False):
@@ -560,7 +593,7 @@ class SetPrinterSupportStateBody(TypedDict, total=False):
         not_supported_printer: 是否支持打印机，1：不支持，0：支持，必填。
     """
 
-    device_sn: Required[str]
+    device_sn: Required[Annotated[str, max_utf8_bytes(128)]]
     not_supported_printer: Required[bool]
 
 

@@ -33,5 +33,6 @@ class BookInfoAPI(WorkAPI):
             "POST",
             "/cgi-bin/oa/meetingroom/bookinfo/get",
             json=self._checked_body(GetBody, fields),
+            unsupported=("customized", "third-party"),
             result_processor=response_parser(GetResponse),
         )

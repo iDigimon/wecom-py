@@ -29,12 +29,12 @@
 | 接口（官方文档） | 方法路径 | 凭据 | 受限身份 | 返回类型 | HTTP 请求 |
 | --- | --- | --- | --- | --- | --- |
 | [登录二次验证](https://developer.work.weixin.qq.com/document/path/90203) | `user.UserAPI.auth_succ` | 企业 | — | `StatusResponse` | `GET /cgi-bin/user/authsucc` |
-| [批量删除成员](https://developer.work.weixin.qq.com/document/path/90199) | `user.UserAPI.batch_delete` | 企业 | — | `StatusResponse` | `POST /cgi-bin/user/batchdelete` |
+| [批量删除成员](https://developer.work.weixin.qq.com/document/path/90199) | `user.UserAPI.batch_delete` | 企业 | 代开发 | `StatusResponse` | `POST /cgi-bin/user/batchdelete` |
 | [查询成员用户是否已授权](https://developer.work.weixin.qq.com/document/path/94514) | `user.UserAPI.check_member_auth` | 企业 | — | `CheckMemberAuthResponse` | `POST /cgi-bin/user/check_member_auth` |
 | [userid转openid](https://developer.work.weixin.qq.com/document/path/90202) | `user.UserAPI.convert_to_open_id` | 企业 | — | `ConvertToOpenIdResponse` | `POST /cgi-bin/user/convert_to_openid` |
 | [openid转userid](https://developer.work.weixin.qq.com/document/path/90202) | `user.UserAPI.convert_to_user_id` | 企业 | — | `ConvertToUserIdResponse` | `POST /cgi-bin/user/convert_to_userid` |
-| [创建成员](https://developer.work.weixin.qq.com/document/path/90195) | `user.UserAPI.create` | 企业 | — | `CreateResponse` | `POST /cgi-bin/user/create` |
-| [删除成员](https://developer.work.weixin.qq.com/document/path/90198) | `user.UserAPI.delete` | 企业 | — | `StatusResponse` | `GET /cgi-bin/user/delete` |
+| [创建成员](https://developer.work.weixin.qq.com/document/path/90195) | `user.UserAPI.create` | 企业 | 代开发 | `CreateResponse` | `POST /cgi-bin/user/create` |
+| [删除成员](https://developer.work.weixin.qq.com/document/path/90198) | `user.UserAPI.delete` | 企业 | 代开发 | `StatusResponse` | `GET /cgi-bin/user/delete` |
 | [读取成员](https://developer.work.weixin.qq.com/document/path/90196) | `user.UserAPI.get` | 企业 | — | `GetResponse` | `GET /cgi-bin/user/get` |
 | [手机号获取userid](https://developer.work.weixin.qq.com/document/path/95402) | `user.UserAPI.get_user_id` | 企业 | — | `GetUserIdResponse` | `POST /cgi-bin/user/getuserid` |
 | [邮箱获取userid](https://developer.work.weixin.qq.com/document/path/95895) | `user.UserAPI.get_user_id_by_email` | 企业 | — | `GetUserIdByEmailResponse` | `POST /cgi-bin/user/get_userid_by_email` |
@@ -42,10 +42,10 @@
 | [获取部门成员详情](https://developer.work.weixin.qq.com/document/path/90201) | `user.UserAPI.list` | 企业 | — | `ListResponse` | `GET /cgi-bin/user/list` |
 | [获取成员ID列表](https://developer.work.weixin.qq.com/document/path/96021) | `user.UserAPI.list_id` | 企业 | — | `ListIdResponse` | `POST /cgi-bin/user/list_id` |
 | [获取成员授权列表](https://developer.work.weixin.qq.com/document/path/94513) | `user.UserAPI.list_member_auth` | 企业 | — | `ListMemberAuthResponse` | `POST /cgi-bin/user/list_member_auth` |
-| [获取选人ticket对应的用户](https://developer.work.weixin.qq.com/document/path/94894) | `user.UserAPI.list_selected_ticket_user` | 企业 | — | `ListSelectedTicketUserResponse` | `POST /cgi-bin/user/list_selected_ticket_user` |
+| [获取选人ticket对应的用户](https://developer.work.weixin.qq.com/document/path/94894) | `user.UserAPI.list_selected_ticket_user` | 企业 | 自建、代开发 | `ListSelectedTicketUserResponse` | `POST /cgi-bin/user/list_selected_ticket_user` |
 | [获取部门成员](https://developer.work.weixin.qq.com/document/path/90200) | `user.UserAPI.simple_list` | 企业 | — | `SimpleListResponse` | `GET /cgi-bin/user/simplelist` |
-| [使用二次验证](https://developer.work.weixin.qq.com/document/path/99500) | `user.UserAPI.tfa_succ` | 企业 | — | `StatusResponse` | `POST /cgi-bin/user/tfa_succ` |
-| [更新成员](https://developer.work.weixin.qq.com/document/path/90197) | `user.UserAPI.update` | 企业 | — | `StatusResponse` | `POST /cgi-bin/user/update` |
+| [使用二次验证](https://developer.work.weixin.qq.com/document/path/99500) | `user.UserAPI.tfa_succ` | 企业 | 代开发、第三方 | `StatusResponse` | `POST /cgi-bin/user/tfa_succ` |
+| [更新成员](https://developer.work.weixin.qq.com/document/path/90197) | `user.UserAPI.update` | 企业 | 代开发 | `StatusResponse` | `POST /cgi-bin/user/update` |
 
 ### department
 
@@ -111,7 +111,7 @@
 | [异步通讯录id转译](https://developer.work.weixin.qq.com/document/path/91846) | `service.contact.ContactAPI.id_translate` | 服务商 | — | `IdTranslateResponse` | `POST /cgi-bin/service/contact/id_translate` |
 | [通讯录单个搜索](https://developer.work.weixin.qq.com/document/path/91844) | `service.contact.ContactAPI.search` | 服务商 | — | `SearchResponse` | `POST /cgi-bin/service/contact/search` |
 | [通讯录userid排序](https://developer.work.weixin.qq.com/document/path/92093) | `service.contact.ContactAPI.sort` | 服务商 | — | `SortResponse` | `POST /cgi-bin/service/contact/sort` |
-| [corpid转换](https://developer.work.weixin.qq.com/document/path/96516) | `service.service.ServiceAPI.corp_id_to_open_corp_id` | 服务商 | — | `StatusResponse` | `POST /cgi-bin/service/corpid_to_opencorpid` |
+| [corpid转换](https://developer.work.weixin.qq.com/document/path/96516) | `service.service.ServiceAPI.corp_id_to_open_corp_id` | 服务商 | — | `CorpIdToOpenCorpIdResponse` | `POST /cgi-bin/service/corpid_to_opencorpid` |
 | [获取代支付流水](https://developer.work.weixin.qq.com/document/path/99602) | `service.customer_acquisition.CustomerAcquisitionAPI.get_bill_list` | 套件 | — | `GetBillListResponse` | `POST /cgi-bin/service/customer_acquisition/get_bill_list` |
 | [取消授权通讯录应用](https://developer.work.weixin.qq.com/document/path/92824) | `service.service.ServiceAPI.del_contact_auth` | 企业 | — | `StatusResponse` | `GET /cgi-bin/service/del_contact_auth` |
 | [删除设备实例](https://developer.work.weixin.qq.com/document/path/92770) | `service.service.ServiceAPI.del_device` | 服务商 | — | `StatusResponse` | `POST /cgi-bin/service/del_device` |
@@ -151,7 +151,7 @@
 
 | 接口（官方文档） | 方法路径 | 凭据 | 受限身份 | 返回类型 | HTTP 请求 |
 | --- | --- | --- | --- | --- | --- |
-| [external_userid查询pending_id](https://developer.work.weixin.qq.com/document/path/97357) | `corp_group.batch.BatchAPI.external_user_id_to_pending_id` | 企业 | — | `ExternalUserIdToPendingIdResponse` | `POST /cgi-bin/corpgroup/batch/external_userid_to_pending_id` |
+| [external_userid查询pending_id](https://developer.work.weixin.qq.com/document/path/97357) | `corp_group.batch.BatchAPI.external_user_id_to_pending_id` | 企业 | 第三方 | `ExternalUserIdToPendingIdResponse` | `POST /cgi-bin/corpgroup/batch/external_userid_to_pending_id` |
 | [获取企业上下游通讯录下的企业信息](https://developer.work.weixin.qq.com/document/path/95820) | `corp_group.corp.CorpAPI.get_chain_corp_info` | 企业 | — | `GetChainCorpInfoResponse` | `POST /cgi-bin/corpgroup/corp/get_chain_corpinfo` |
 | [获取企业上下游通讯录分组下的企业详情列表](https://developer.work.weixin.qq.com/document/path/95820) | `corp_group.corp.CorpAPI.get_chain_corp_info_list` | 企业 | — | `GetChainCorpInfoListResponse` | `POST /cgi-bin/corpgroup/corp/get_chain_corpinfo_list` |
 | [获取上下游通讯录分组](https://developer.work.weixin.qq.com/document/path/95820) | `corp_group.corp.CorpAPI.get_chain_group` | 企业 | — | `GetChainGroupResponse` | `POST /cgi-bin/corpgroup/corp/get_chain_group` |
@@ -169,7 +169,7 @@
 | [获取对接规则id列表](https://developer.work.weixin.qq.com/document/path/95631) | `corp_group.rule.RuleAPI.list_ids` | 企业 | — | `ListIdsResponse` | `POST /cgi-bin/corpgroup/rule/list_ids` |
 | [更新对接规则](https://developer.work.weixin.qq.com/document/path/95635) | `corp_group.rule.RuleAPI.modify_rule` | 企业 | — | `StatusResponse` | `POST /cgi-bin/corpgroup/rule/modify_rule` |
 | [将 unionid 转换为上下游已添加客户的 external_userid](https://developer.work.weixin.qq.com/document/path/95818) | `corp_group.corp_group.CorpGroupAPI.union_id_to_external_user_id` | 企业 | — | `UnionIdToExternalUserIdResponse` | `POST /cgi-bin/corpgroup/unionid_to_external_userid` |
-| [unionid查询pending_id](https://developer.work.weixin.qq.com/document/path/97357) | `corp_group.corp_group.CorpGroupAPI.union_id_to_pending_id` | 企业 | — | `UnionIdToPendingIdResponse` | `POST /cgi-bin/corpgroup/unionid_to_pending_id` |
+| [unionid查询pending_id](https://developer.work.weixin.qq.com/document/path/97357) | `corp_group.corp_group.CorpGroupAPI.union_id_to_pending_id` | 企业 | 第三方 | `UnionIdToPendingIdResponse` | `POST /cgi-bin/corpgroup/unionid_to_pending_id` |
 
 ### ai_bot
 
@@ -318,7 +318,7 @@
 | [tmp_external_userid的转换](https://developer.work.weixin.qq.com/document/path/98729) | `id_convert.id_convert.IdConvertAPI.convert_tmp_external_user_id` | 企业 | — | `ConvertTmpExternalUserIdResponse` | `POST /cgi-bin/idconvert/convert_tmp_external_userid` |
 | [客户标签ID的转换](https://developer.work.weixin.qq.com/document/path/96169) | `id_convert.id_convert.IdConvertAPI.external_tag_id` | 企业 | 自建 | `ExternalTagIdResponse` | `POST /cgi-bin/idconvert/external_tagid` |
 | [微信客服ID的转换](https://developer.work.weixin.qq.com/document/path/97064) | `id_convert.id_convert.IdConvertAPI.open_kf_id` | 企业 | 自建 | `OpenKfIdResponse` | `POST /cgi-bin/idconvert/open_kfid` |
-| [unionid转换为第三方external_userid](https://developer.work.weixin.qq.com/document/path/95900) | `id_convert.id_convert.IdConvertAPI.union_id_to_external_user_id` | 企业 | 自建 | `StatusResponse` | `POST /cgi-bin/idconvert/unionid_to_external_userid` |
+| [unionid转换为第三方external_userid](https://developer.work.weixin.qq.com/document/path/95900) | `id_convert.id_convert.IdConvertAPI.union_id_to_external_user_id` | 企业 | 自建 | `UnionIdToExternalUserIdResponse` | `POST /cgi-bin/idconvert/unionid_to_external_userid` |
 | [为代开发模板新授权的企业升级群 ID](https://developer.work.weixin.qq.com/document/path/99601) | `id_convert.id_convert.IdConvertAPI.upgrade_chat_id_for_new_corp` | 套件 | — | `StatusResponse` | `GET /cgi-bin/idconvert/upgrade_chatid_for_new_corp` |
 
 ### tag
@@ -343,18 +343,18 @@
 
 | 接口（官方文档） | 方法路径 | 凭据 | 受限身份 | 返回类型 | HTTP 请求 |
 | --- | --- | --- | --- | --- | --- |
-| [创建菜单](https://developer.work.weixin.qq.com/document/path/90231) | `menu.MenuAPI.create` | 企业 | — | `StatusResponse` | `POST /cgi-bin/menu/create` |
-| [删除菜单](https://developer.work.weixin.qq.com/document/path/90233) | `menu.MenuAPI.delete` | 企业 | — | `StatusResponse` | `GET /cgi-bin/menu/delete` |
-| [获取菜单](https://developer.work.weixin.qq.com/document/path/90232) | `menu.MenuAPI.get` | 企业 | — | `StatusResponse` | `GET /cgi-bin/menu/get` |
+| [创建菜单](https://developer.work.weixin.qq.com/document/path/90231) | `menu.MenuAPI.create` | 企业 | 第三方 | `StatusResponse` | `POST /cgi-bin/menu/create` |
+| [删除菜单](https://developer.work.weixin.qq.com/document/path/90233) | `menu.MenuAPI.delete` | 企业 | 第三方 | `StatusResponse` | `GET /cgi-bin/menu/delete` |
+| [获取菜单](https://developer.work.weixin.qq.com/document/path/90232) | `menu.MenuAPI.get` | 企业 | 第三方 | `StatusResponse` | `GET /cgi-bin/menu/get` |
 
 ### app_chat
 
 | 接口（官方文档） | 方法路径 | 凭据 | 受限身份 | 返回类型 | HTTP 请求 |
 | --- | --- | --- | --- | --- | --- |
-| [创建群聊会话](https://developer.work.weixin.qq.com/document/path/90245) | `app_chat.AppChatAPI.create` | 企业 | — | `CreateResponse` | `POST /cgi-bin/appchat/create` |
-| [获取群聊会话](https://developer.work.weixin.qq.com/document/path/98914) | `app_chat.AppChatAPI.get` | 企业 | — | `GetResponse` | `GET /cgi-bin/appchat/get` |
-| [应用推送消息](https://developer.work.weixin.qq.com/document/path/90248) | `app_chat.AppChatAPI.send` | 企业 | — | `StatusResponse` | `POST /cgi-bin/appchat/send` |
-| [修改群聊会话](https://developer.work.weixin.qq.com/document/path/98913) | `app_chat.AppChatAPI.update` | 企业 | — | `StatusResponse` | `POST /cgi-bin/appchat/update` |
+| [创建群聊会话](https://developer.work.weixin.qq.com/document/path/90245) | `app_chat.AppChatAPI.create` | 企业 | 代开发、第三方 | `CreateResponse` | `POST /cgi-bin/appchat/create` |
+| [获取群聊会话](https://developer.work.weixin.qq.com/document/path/98914) | `app_chat.AppChatAPI.get` | 企业 | 代开发、第三方 | `GetResponse` | `GET /cgi-bin/appchat/get` |
+| [应用推送消息](https://developer.work.weixin.qq.com/document/path/90248) | `app_chat.AppChatAPI.send` | 企业 | 代开发、第三方 | `StatusResponse` | `POST /cgi-bin/appchat/send` |
+| [修改群聊会话](https://developer.work.weixin.qq.com/document/path/98913) | `app_chat.AppChatAPI.update` | 企业 | 代开发、第三方 | `StatusResponse` | `POST /cgi-bin/appchat/update` |
 
 ## 客户联系与客服
 
@@ -378,7 +378,7 @@
 | [检查用户是否配置了客户联系功能使用权限](https://developer.work.weixin.qq.com/document/path/96312) | `external_contact.external_contact.ExternalContactAPI.check_follow_user` | 企业 | — | `CheckFollowUserResponse` | `POST /cgi-bin/externalcontact/check_follow_user` |
 | [结束临时会话](https://developer.work.weixin.qq.com/document/path/92228) | `external_contact.external_contact.ExternalContactAPI.close_temp_chat` | 企业 | — | `StatusResponse` | `POST /cgi-bin/externalcontact/close_temp_chat` |
 | [获取已服务的外部联系人](https://developer.work.weixin.qq.com/document/path/99434) | `external_contact.external_contact.ExternalContactAPI.contact_list` | 企业 | 代开发、第三方 | `ContactListResponse` | `POST /cgi-bin/externalcontact/contact_list` |
-| [外部联系人openid转换](https://developer.work.weixin.qq.com/document/path/92323) | `external_contact.external_contact.ExternalContactAPI.convert_to_open_id` | 企业 | — | `StatusResponse` | `POST /cgi-bin/externalcontact/convert_to_openid` |
+| [外部联系人openid转换](https://developer.work.weixin.qq.com/document/path/92323) | `external_contact.external_contact.ExternalContactAPI.convert_to_open_id` | 企业 | — | `ConvertToOpenIdResponse` | `POST /cgi-bin/externalcontact/convert_to_openid` |
 | [创建获客链接](https://developer.work.weixin.qq.com/document/path/97297) | `external_contact.customer_acquisition.CustomerAcquisitionAPI.create_link` | 企业 | — | `CreateLinkResponse` | `POST /cgi-bin/externalcontact/customer_acquisition/create_link` |
 | [生成代支付key](https://developer.work.weixin.qq.com/document/path/99603) | `external_contact.customer_acquisition.CustomerAcquisitionAPI.create_once_key` | 企业 | — | `CreateOnceKeyResponse` | `POST /cgi-bin/externalcontact/customer_acquisition/create_once_key` |
 | [获取由获客链接添加的客户信息](https://developer.work.weixin.qq.com/document/path/97298) | `external_contact.customer_acquisition.CustomerAcquisitionAPI.customer` | 企业 | — | `CustomerResponse` | `POST /cgi-bin/externalcontact/customer_acquisition/customer` |
@@ -462,7 +462,7 @@
 | [获取规则组详情](https://developer.work.weixin.qq.com/document/path/94890) | `external_contact.moment_strategy.MomentStrategyAPI.get` | 企业 | — | `GetResponse` | `POST /cgi-bin/externalcontact/moment_strategy/get` |
 | [获取规则组管理范围](https://developer.work.weixin.qq.com/document/path/94890) | `external_contact.moment_strategy.MomentStrategyAPI.get_range` | 企业 | — | `GetRangeResponse` | `POST /cgi-bin/externalcontact/moment_strategy/get_range` |
 | [获取规则组列表](https://developer.work.weixin.qq.com/document/path/94890) | `external_contact.moment_strategy.MomentStrategyAPI.list` | 企业 | — | `ListResponse` | `POST /cgi-bin/externalcontact/moment_strategy/list` |
-| [客户群opengid转换](https://developer.work.weixin.qq.com/document/path/94822) | `external_contact.external_contact.ExternalContactAPI.open_gid_to_chat_id` | 企业 | — | `StatusResponse` | `POST /cgi-bin/externalcontact/opengid_to_chatid` |
+| [客户群opengid转换](https://developer.work.weixin.qq.com/document/path/94822) | `external_contact.external_contact.ExternalContactAPI.open_gid_to_chat_id` | 企业 | — | `OpenGidToChatIdResponse` | `POST /cgi-bin/externalcontact/opengid_to_chatid` |
 | [修改客户备注信息](https://developer.work.weixin.qq.com/document/path/92115) | `external_contact.external_contact.ExternalContactAPI.remark` | 企业 | — | `StatusResponse` | `POST /cgi-bin/externalcontact/remark` |
 | [提醒成员群发](https://developer.work.weixin.qq.com/document/path/97610) | `external_contact.external_contact.ExternalContactAPI.remind_group_msg_send` | 企业 | — | `StatusResponse` | `POST /cgi-bin/externalcontact/remind_groupmsg_send` |
 | [移除已关注「学校通知」的家长](https://developer.work.weixin.qq.com/document/path/92309) | `external_contact.external_contact.ExternalContactAPI.remove_subscriber` | 企业 | — | `StatusResponse` | `POST /cgi-bin/externalcontact/remove_subscriber` |
@@ -470,7 +470,7 @@
 | [查询客户接替状态](https://developer.work.weixin.qq.com/document/path/94082) | `external_contact.resigned.ResignedAPI.transfer_result` | 企业 | — | `TransferResultResponse` | `POST /cgi-bin/externalcontact/resigned/transfer_result` |
 | [发送新客户欢迎语](https://developer.work.weixin.qq.com/document/path/92137) | `external_contact.external_contact.ExternalContactAPI.send_welcome_msg` | 企业 | — | `StatusResponse` | `POST /cgi-bin/externalcontact/send_welcome_msg` |
 | [设置关注「学校通知」的模式](https://developer.work.weixin.qq.com/document/path/92318) | `external_contact.external_contact.ExternalContactAPI.set_subscribe_mode` | 企业 | — | `StatusResponse` | `POST /cgi-bin/externalcontact/set_subscribe_mode` |
-| [代开发应用external_userid转换](https://developer.work.weixin.qq.com/document/path/95195) | `external_contact.external_contact.ExternalContactAPI.to_service_external_user_id` | 企业 | — | `StatusResponse` | `POST /cgi-bin/externalcontact/to_service_external_userid` |
+| [代开发应用external_userid转换](https://developer.work.weixin.qq.com/document/path/95195) | `external_contact.external_contact.ExternalContactAPI.to_service_external_user_id` | 企业 | — | `ToServiceExternalUserIdResponse` | `POST /cgi-bin/externalcontact/to_service_external_userid` |
 | [离职成员的外部联系人再分配](https://developer.work.weixin.qq.com/document/path/92304) | `external_contact.external_contact.ExternalContactAPI.transfer` | 企业 | — | `StatusResponse` | `POST /cgi-bin/externalcontact/transfer` |
 | [分配在职成员的客户](https://developer.work.weixin.qq.com/document/path/92125) | `external_contact.external_contact.ExternalContactAPI.transfer_customer` | 企业 | — | `TransferCustomerResponse` | `POST /cgi-bin/externalcontact/transfer_customer` |
 | [查询客户接替状态](https://developer.work.weixin.qq.com/document/path/94088) | `external_contact.external_contact.ExternalContactAPI.transfer_result` | 企业 | — | `TransferResultResponse` | `POST /cgi-bin/externalcontact/transfer_result` |
@@ -495,14 +495,14 @@
 | [获取「客户数据统计」企业汇总数据](https://developer.work.weixin.qq.com/document/path/95489) | `kf.kf.KfAPI.get_corp_statistic` | 企业 | — | `GetCorpStatisticResponse` | `POST /cgi-bin/kf/get_corp_statistic` |
 | [获取「客户数据统计」接待人员明细数据](https://developer.work.weixin.qq.com/document/path/95490) | `kf.kf.KfAPI.get_servicer_statistic` | 企业 | — | `GetServicerStatisticResponse` | `POST /cgi-bin/kf/get_servicer_statistic` |
 | [获取客服数据统计](https://developer.work.weixin.qq.com/document/path/99367) | `kf.kf.KfAPI.get_statistic` | 企业 | — | `GetStatisticResponse` | `POST /cgi-bin/kf/get_statistic` |
-| [添加分组](https://developer.work.weixin.qq.com/document/path/95971) | `kf.knowledge.KnowledgeAPI.add_group` | 企业 | — | `StatusResponse` | `POST /cgi-bin/kf/knowledge/add_group` |
-| [添加问答](https://developer.work.weixin.qq.com/document/path/95972) | `kf.knowledge.KnowledgeAPI.add_intent` | 企业 | — | `AddIntentResponse` | `POST /cgi-bin/kf/knowledge/add_intent` |
-| [删除分组](https://developer.work.weixin.qq.com/document/path/95971) | `kf.knowledge.KnowledgeAPI.del_group` | 企业 | — | `StatusResponse` | `POST /cgi-bin/kf/knowledge/del_group` |
-| [删除问答](https://developer.work.weixin.qq.com/document/path/95972) | `kf.knowledge.KnowledgeAPI.del_intent` | 企业 | — | `StatusResponse` | `POST /cgi-bin/kf/knowledge/del_intent` |
-| [获取分组列表](https://developer.work.weixin.qq.com/document/path/95971) | `kf.knowledge.KnowledgeAPI.list_group` | 企业 | — | `ListGroupResponse` | `POST /cgi-bin/kf/knowledge/list_group` |
-| [获取问答列表](https://developer.work.weixin.qq.com/document/path/95972) | `kf.knowledge.KnowledgeAPI.list_intent` | 企业 | — | `ListIntentResponse` | `POST /cgi-bin/kf/knowledge/list_intent` |
-| [修改分组](https://developer.work.weixin.qq.com/document/path/95971) | `kf.knowledge.KnowledgeAPI.mod_group` | 企业 | — | `StatusResponse` | `POST /cgi-bin/kf/knowledge/mod_group` |
-| [修改问答](https://developer.work.weixin.qq.com/document/path/95972) | `kf.knowledge.KnowledgeAPI.mod_intent` | 企业 | — | `StatusResponse` | `POST /cgi-bin/kf/knowledge/mod_intent` |
+| [添加分组](https://developer.work.weixin.qq.com/document/path/95971) | `kf.knowledge.KnowledgeAPI.add_group` | 企业 | 代开发、第三方 | `AddGroupResponse` | `POST /cgi-bin/kf/knowledge/add_group` |
+| [添加问答](https://developer.work.weixin.qq.com/document/path/95972) | `kf.knowledge.KnowledgeAPI.add_intent` | 企业 | 代开发、第三方 | `AddIntentResponse` | `POST /cgi-bin/kf/knowledge/add_intent` |
+| [删除分组](https://developer.work.weixin.qq.com/document/path/95971) | `kf.knowledge.KnowledgeAPI.del_group` | 企业 | 代开发、第三方 | `StatusResponse` | `POST /cgi-bin/kf/knowledge/del_group` |
+| [删除问答](https://developer.work.weixin.qq.com/document/path/95972) | `kf.knowledge.KnowledgeAPI.del_intent` | 企业 | 代开发、第三方 | `StatusResponse` | `POST /cgi-bin/kf/knowledge/del_intent` |
+| [获取分组列表](https://developer.work.weixin.qq.com/document/path/95971) | `kf.knowledge.KnowledgeAPI.list_group` | 企业 | 代开发、第三方 | `ListGroupResponse` | `POST /cgi-bin/kf/knowledge/list_group` |
+| [获取问答列表](https://developer.work.weixin.qq.com/document/path/95972) | `kf.knowledge.KnowledgeAPI.list_intent` | 企业 | 代开发、第三方 | `ListIntentResponse` | `POST /cgi-bin/kf/knowledge/list_intent` |
+| [修改分组](https://developer.work.weixin.qq.com/document/path/95971) | `kf.knowledge.KnowledgeAPI.mod_group` | 企业 | 代开发、第三方 | `ModGroupResponse` | `POST /cgi-bin/kf/knowledge/mod_group` |
+| [修改问答](https://developer.work.weixin.qq.com/document/path/95972) | `kf.knowledge.KnowledgeAPI.mod_intent` | 企业 | 代开发、第三方 | `ModIntentResponse` | `POST /cgi-bin/kf/knowledge/mod_intent` |
 | [撤回消息](https://developer.work.weixin.qq.com/document/path/96020) | `kf.kf.KfAPI.recall_msg` | 企业 | — | `StatusResponse` | `POST /cgi-bin/kf/recall_msg` |
 | [发送消息](https://developer.work.weixin.qq.com/document/path/94744) | `kf.kf.KfAPI.send_msg` | 企业 | — | `SendMsgResponse` | `POST /cgi-bin/kf/send_msg` |
 | [发送欢迎语等事件响应消息](https://developer.work.weixin.qq.com/document/path/95122) | `kf.kf.KfAPI.send_msg_on_event` | 企业 | — | `SendMsgOnEventResponse` | `POST /cgi-bin/kf/send_msg_on_event` |
@@ -564,16 +564,16 @@
 | [获取汇报记录详情](https://developer.work.weixin.qq.com/document/path/93394) | `oa.journal.JournalAPI.get_record_detail` | 企业 | 代开发、第三方 | `GetRecordDetailResponse` | `POST /cgi-bin/oa/journal/get_record_detail` |
 | [批量获取汇报记录单号](https://developer.work.weixin.qq.com/document/path/93393) | `oa.journal.JournalAPI.get_record_list` | 企业 | 代开发、第三方 | `GetRecordListResponse` | `POST /cgi-bin/oa/journal/get_record_list` |
 | [获取汇报统计数据](https://developer.work.weixin.qq.com/document/path/93395) | `oa.journal.JournalAPI.get_stat_list` | 企业 | 代开发、第三方 | `GetStatListResponse` | `POST /cgi-bin/oa/journal/get_stat_list` |
-| [添加会议室](https://developer.work.weixin.qq.com/document/path/93619) | `oa.meeting_room.meeting_room.MeetingRoomAPI.add` | 企业 | — | `AddResponse` | `POST /cgi-bin/oa/meetingroom/add` |
-| [预定会议室](https://developer.work.weixin.qq.com/document/path/93620) | `oa.meeting_room.meeting_room.MeetingRoomAPI.book` | 企业 | — | `BookResponse` | `POST /cgi-bin/oa/meetingroom/book` |
-| [通过会议预定会议室](https://developer.work.weixin.qq.com/document/path/93620) | `oa.meeting_room.meeting_room.MeetingRoomAPI.book_by_meeting` | 企业 | — | `BookByMeetingResponse` | `POST /cgi-bin/oa/meetingroom/book_by_meeting` |
-| [通过日程预定会议室](https://developer.work.weixin.qq.com/document/path/93620) | `oa.meeting_room.meeting_room.MeetingRoomAPI.book_by_schedule` | 企业 | — | `BookByScheduleResponse` | `POST /cgi-bin/oa/meetingroom/book_by_schedule` |
-| [根据会议室预定ID查询预定详情](https://developer.work.weixin.qq.com/document/path/93620) | `oa.meeting_room.book_info.BookInfoAPI.get` | 企业 | — | `GetResponse` | `POST /cgi-bin/oa/meetingroom/bookinfo/get` |
-| [取消预定会议室](https://developer.work.weixin.qq.com/document/path/93620) | `oa.meeting_room.meeting_room.MeetingRoomAPI.cancel_book` | 企业 | — | `StatusResponse` | `POST /cgi-bin/oa/meetingroom/cancel_book` |
-| [删除会议室](https://developer.work.weixin.qq.com/document/path/93619) | `oa.meeting_room.meeting_room.MeetingRoomAPI.del_` | 企业 | — | `StatusResponse` | `POST /cgi-bin/oa/meetingroom/del` |
-| [编辑会议室](https://developer.work.weixin.qq.com/document/path/93619) | `oa.meeting_room.meeting_room.MeetingRoomAPI.edit` | 企业 | — | `StatusResponse` | `POST /cgi-bin/oa/meetingroom/edit` |
-| [查询会议室的预定信息](https://developer.work.weixin.qq.com/document/path/93620) | `oa.meeting_room.meeting_room.MeetingRoomAPI.get_booking_info` | 企业 | — | `GetBookingInfoResponse` | `POST /cgi-bin/oa/meetingroom/get_booking_info` |
-| [查询会议室](https://developer.work.weixin.qq.com/document/path/93619) | `oa.meeting_room.meeting_room.MeetingRoomAPI.list` | 企业 | — | `ListResponse` | `POST /cgi-bin/oa/meetingroom/list` |
+| [添加会议室](https://developer.work.weixin.qq.com/document/path/93619) | `oa.meeting_room.meeting_room.MeetingRoomAPI.add` | 企业 | 代开发、第三方 | `AddResponse` | `POST /cgi-bin/oa/meetingroom/add` |
+| [预定会议室](https://developer.work.weixin.qq.com/document/path/93620) | `oa.meeting_room.meeting_room.MeetingRoomAPI.book` | 企业 | 代开发、第三方 | `BookResponse` | `POST /cgi-bin/oa/meetingroom/book` |
+| [通过会议预定会议室](https://developer.work.weixin.qq.com/document/path/93620) | `oa.meeting_room.meeting_room.MeetingRoomAPI.book_by_meeting` | 企业 | 代开发、第三方 | `BookByMeetingResponse` | `POST /cgi-bin/oa/meetingroom/book_by_meeting` |
+| [通过日程预定会议室](https://developer.work.weixin.qq.com/document/path/93620) | `oa.meeting_room.meeting_room.MeetingRoomAPI.book_by_schedule` | 企业 | 代开发、第三方 | `BookByScheduleResponse` | `POST /cgi-bin/oa/meetingroom/book_by_schedule` |
+| [根据会议室预定ID查询预定详情](https://developer.work.weixin.qq.com/document/path/93620) | `oa.meeting_room.book_info.BookInfoAPI.get` | 企业 | 代开发、第三方 | `GetResponse` | `POST /cgi-bin/oa/meetingroom/bookinfo/get` |
+| [取消预定会议室](https://developer.work.weixin.qq.com/document/path/93620) | `oa.meeting_room.meeting_room.MeetingRoomAPI.cancel_book` | 企业 | 代开发、第三方 | `StatusResponse` | `POST /cgi-bin/oa/meetingroom/cancel_book` |
+| [删除会议室](https://developer.work.weixin.qq.com/document/path/93619) | `oa.meeting_room.meeting_room.MeetingRoomAPI.del_` | 企业 | 代开发、第三方 | `StatusResponse` | `POST /cgi-bin/oa/meetingroom/del` |
+| [编辑会议室](https://developer.work.weixin.qq.com/document/path/93619) | `oa.meeting_room.meeting_room.MeetingRoomAPI.edit` | 企业 | 代开发、第三方 | `StatusResponse` | `POST /cgi-bin/oa/meetingroom/edit` |
+| [查询会议室的预定信息](https://developer.work.weixin.qq.com/document/path/93620) | `oa.meeting_room.meeting_room.MeetingRoomAPI.get_booking_info` | 企业 | 代开发、第三方 | `GetBookingInfoResponse` | `POST /cgi-bin/oa/meetingroom/get_booking_info` |
+| [查询会议室](https://developer.work.weixin.qq.com/document/path/93619) | `oa.meeting_room.meeting_room.MeetingRoomAPI.list` | 企业 | 代开发、第三方 | `ListResponse` | `POST /cgi-bin/oa/meetingroom/list` |
 | [创建日程](https://developer.work.weixin.qq.com/document/path/92622) | `oa.schedule.ScheduleAPI.add` | 企业 | — | `AddResponse` | `POST /cgi-bin/oa/schedule/add` |
 | [新增日程参与者](https://developer.work.weixin.qq.com/document/path/97721) | `oa.schedule.ScheduleAPI.add_attendees` | 企业 | — | `StatusResponse` | `POST /cgi-bin/oa/schedule/add_attendees` |
 | [取消日程](https://developer.work.weixin.qq.com/document/path/92625) | `oa.schedule.ScheduleAPI.del_` | 企业 | — | `StatusResponse` | `POST /cgi-bin/oa/schedule/del` |
@@ -1114,14 +1114,14 @@
 | [获取管理端操作日志](https://developer.work.weixin.qq.com/document/path/100179) | `security.admin_oper_log.AdminOperLogAPI.list` | 企业 | — | `ListResponse` | `POST /cgi-bin/security/admin_oper_log/list` |
 | [查询成员的文件操作记录](https://developer.work.weixin.qq.com/document/path/98079) | `security.security.SecurityAPI.get_file_oper_record` | 企业 | 代开发、第三方 | `GetFileOperRecordResponse` | `POST /cgi-bin/security/get_file_oper_record` |
 | [查询成员的截屏及录屏操作记录](https://developer.work.weixin.qq.com/document/path/100128) | `security.security.SecurityAPI.get_screen_oper_record` | 企业 | 代开发、第三方 | `GetScreenOperRecordResponse` | `POST /cgi-bin/security/get_screen_oper_record` |
-| [获取企业微信域名IP信息](https://developer.work.weixin.qq.com/document/path/100079) | `security.security.SecurityAPI.get_server_domain_ip` | 企业 | — | `GetServerDomainIpResponse` | `GET /cgi-bin/security/get_server_domain_ip` |
+| [获取企业微信域名IP信息](https://developer.work.weixin.qq.com/document/path/100079) | `security.security.SecurityAPI.get_server_domain_ip` | 企业 | 代开发、第三方 | `GetServerDomainIpResponse` | `GET /cgi-bin/security/get_server_domain_ip` |
 | [获取成员操作记录](https://developer.work.weixin.qq.com/document/path/100178) | `security.member_oper_log.MemberOperLogAPI.list` | 企业 | — | `ListResponse` | `POST /cgi-bin/security/member_oper_log/list` |
-| [确认为可信设备](https://developer.work.weixin.qq.com/document/path/98920) | `security.trust_device.TrustDeviceAPI.approve` | 企业 | — | `ApproveResponse` | `POST /cgi-bin/security/trustdevice/approve` |
-| [删除设备信息](https://developer.work.weixin.qq.com/document/path/98920) | `security.trust_device.TrustDeviceAPI.delete` | 企业 | — | `StatusResponse` | `POST /cgi-bin/security/trustdevice/delete` |
-| [获取成员使用设备](https://developer.work.weixin.qq.com/document/path/98920) | `security.trust_device.TrustDeviceAPI.get_by_user` | 企业 | — | `GetByUserResponse` | `POST /cgi-bin/security/trustdevice/get_by_user` |
-| [导入可信企业设备](https://developer.work.weixin.qq.com/document/path/98920) | `security.trust_device.TrustDeviceAPI.import_` | 企业 | — | `ImportResponse` | `POST /cgi-bin/security/trustdevice/import` |
-| [获取设备信息](https://developer.work.weixin.qq.com/document/path/98920) | `security.trust_device.TrustDeviceAPI.list` | 企业 | — | `ListResponse` | `POST /cgi-bin/security/trustdevice/list` |
-| [驳回可信设备申请](https://developer.work.weixin.qq.com/document/path/98920) | `security.trust_device.TrustDeviceAPI.reject` | 企业 | — | `RejectResponse` | `POST /cgi-bin/security/trustdevice/reject` |
+| [确认为可信设备](https://developer.work.weixin.qq.com/document/path/98920) | `security.trust_device.TrustDeviceAPI.approve` | 企业 | 代开发、第三方 | `ApproveResponse` | `POST /cgi-bin/security/trustdevice/approve` |
+| [删除设备信息](https://developer.work.weixin.qq.com/document/path/98920) | `security.trust_device.TrustDeviceAPI.delete` | 企业 | 代开发、第三方 | `StatusResponse` | `POST /cgi-bin/security/trustdevice/delete` |
+| [获取成员使用设备](https://developer.work.weixin.qq.com/document/path/98920) | `security.trust_device.TrustDeviceAPI.get_by_user` | 企业 | 代开发、第三方 | `GetByUserResponse` | `POST /cgi-bin/security/trustdevice/get_by_user` |
+| [导入可信企业设备](https://developer.work.weixin.qq.com/document/path/98920) | `security.trust_device.TrustDeviceAPI.import_` | 企业 | 代开发、第三方 | `ImportResponse` | `POST /cgi-bin/security/trustdevice/import` |
+| [获取设备信息](https://developer.work.weixin.qq.com/document/path/98920) | `security.trust_device.TrustDeviceAPI.list` | 企业 | 代开发、第三方 | `ListResponse` | `POST /cgi-bin/security/trustdevice/list` |
+| [驳回可信设备申请](https://developer.work.weixin.qq.com/document/path/98920) | `security.trust_device.TrustDeviceAPI.reject` | 企业 | 代开发、第三方 | `RejectResponse` | `POST /cgi-bin/security/trustdevice/reject` |
 | [查询分配高级功能账号结果](https://developer.work.weixin.qq.com/document/path/99503) | `security.vip.VipAPI.batch_add_job_result` | 企业 | 代开发、第三方 | `BatchAddJobResultResponse` | `POST /cgi-bin/security/vip/batch_add_job_result` |
 | [查询取消高级功能账号结果](https://developer.work.weixin.qq.com/document/path/99505) | `security.vip.VipAPI.batch_del_job_result` | 企业 | 代开发、第三方 | `BatchDelJobResultResponse` | `POST /cgi-bin/security/vip/batch_del_job_result` |
 | [获取高级功能账号列表](https://developer.work.weixin.qq.com/document/path/99506) | `security.vip.VipAPI.list` | 企业 | 代开发、第三方 | `ListResponse` | `POST /cgi-bin/security/vip/list` |
@@ -1132,7 +1132,7 @@
 
 ### callback
 
-以下 226 个接收分支按协议标识列出，包含同一事件的不同子类型和文档中出现的不同拼写。回调不计入出站接口数。
+以下 228 个接收分支按协议标识和子类型列出。兼容拼写合并到同一模型。回调不计入出站接口数。
 
 从 `wecom_py.callback.models` 导入接收模型，使用 `callback.on(模型类)` 注册处理函数。应用消息按 `MsgType`、事件按 `Event`、套件指令按 `InfoType` 区分，末尾的子类型对应 `ChangeType`。未识别的应用事件使用 `UnknownEvent`。
 
@@ -1142,6 +1142,7 @@
 | --- | --- | --- | --- | --- |
 | `event.LOCATION` | `LocationReportEvent` | 代开发、自建、第三方 | 普通回复 | [90240](https://developer.work.weixin.qq.com/document/path/90240)、[90376](https://developer.work.weixin.qq.com/document/path/90376)、[96468](https://developer.work.weixin.qq.com/document/path/96468) |
 | `event.active_restored` | `ActiveRestoredEvent` | 代开发、自建、第三方 | — | [90240](https://developer.work.weixin.qq.com/document/path/90240)、[90376](https://developer.work.weixin.qq.com/document/path/90376)、[96468](https://developer.work.weixin.qq.com/document/path/96468) |
+| `event.add_schedule` | `AddScheduleEvent` | 代开发、自建、第三方 | — | [92999](https://developer.work.weixin.qq.com/document/path/92999) |
 | `event.app_email_change.receive_email` | `AppEmailChangeReceiveEmailEvent` | 代开发、自建、第三方 | — | [97495](https://developer.work.weixin.qq.com/document/path/97495)、[97517](https://developer.work.weixin.qq.com/document/path/97517)、[97506](https://developer.work.weixin.qq.com/document/path/97506) |
 | `event.batch_job_result` | `BatchJobResultEvent` | 代开发、自建、第三方 | — | [94946](https://developer.work.weixin.qq.com/document/path/94946)、[96298](https://developer.work.weixin.qq.com/document/path/96298)、[90973](https://developer.work.weixin.qq.com/document/path/90973)、[91135](https://developer.work.weixin.qq.com/document/path/91135)、[96305](https://developer.work.weixin.qq.com/document/path/96305)、[95797](https://developer.work.weixin.qq.com/document/path/95797)、[90240](https://developer.work.weixin.qq.com/document/path/90240)、[90376](https://developer.work.weixin.qq.com/document/path/90376)、[96468](https://developer.work.weixin.qq.com/document/path/96468) |
 | `event.book_meeting_room` | `BookMeetingRoomEvent` | 自建 | — | [95333](https://developer.work.weixin.qq.com/document/path/95333) |
@@ -1177,17 +1178,14 @@
 | `event.change_external_tag.delete` | `ChangeExternalTagDeleteEvent` | 代开发、自建 | — | [92130](https://developer.work.weixin.qq.com/document/path/92130)、[96361](https://developer.work.weixin.qq.com/document/path/96361) |
 | `event.change_external_tag.shuffle` | `ChangeExternalTagShuffleEvent` | 代开发、自建 | — | [92130](https://developer.work.weixin.qq.com/document/path/92130)、[96361](https://developer.work.weixin.qq.com/document/path/96361) |
 | `event.change_external_tag.update` | `ChangeExternalTagUpdateEvent` | 代开发、自建 | — | [92130](https://developer.work.weixin.qq.com/document/path/92130)、[96361](https://developer.work.weixin.qq.com/document/path/96361) |
-| `event.change_school_contact.create_deparmtment` | `ChangeSchoolContactCreateDeparmtmentEvent` | 代开发、自建 | — | [92052](https://developer.work.weixin.qq.com/document/path/92052)、[96717](https://developer.work.weixin.qq.com/document/path/96717) |
 | `event.change_school_contact.create_department` | `ChangeSchoolContactCreateDepartmentEvent` | 代开发、自建 | — | [92052](https://developer.work.weixin.qq.com/document/path/92052)、[96717](https://developer.work.weixin.qq.com/document/path/96717) |
 | `event.change_school_contact.create_parent` | `ChangeSchoolContactCreateParentEvent` | 代开发、自建 | — | [92032](https://developer.work.weixin.qq.com/document/path/92032)、[96716](https://developer.work.weixin.qq.com/document/path/96716) |
 | `event.change_school_contact.create_student` | `ChangeSchoolContactCreateStudentEvent` | 代开发、自建 | — | [92032](https://developer.work.weixin.qq.com/document/path/92032)、[96716](https://developer.work.weixin.qq.com/document/path/96716) |
-| `event.change_school_contact.delete_deparmtment` | `ChangeSchoolContactDeleteDeparmtmentEvent` | 代开发、自建 | — | [92052](https://developer.work.weixin.qq.com/document/path/92052)、[96717](https://developer.work.weixin.qq.com/document/path/96717) |
 | `event.change_school_contact.delete_department` | `ChangeSchoolContactDeleteDepartmentEvent` | 代开发、自建 | — | [92052](https://developer.work.weixin.qq.com/document/path/92052)、[96717](https://developer.work.weixin.qq.com/document/path/96717) |
 | `event.change_school_contact.delete_parent` | `ChangeSchoolContactDeleteParentEvent` | 代开发、自建 | — | [92032](https://developer.work.weixin.qq.com/document/path/92032)、[96716](https://developer.work.weixin.qq.com/document/path/96716) |
 | `event.change_school_contact.delete_student` | `ChangeSchoolContactDeleteStudentEvent` | 代开发、自建 | — | [92032](https://developer.work.weixin.qq.com/document/path/92032)、[96716](https://developer.work.weixin.qq.com/document/path/96716) |
 | `event.change_school_contact.subscribe` | `ChangeSchoolContactSubscribeEvent` | 代开发、自建 | — | [92032](https://developer.work.weixin.qq.com/document/path/92032)、[96716](https://developer.work.weixin.qq.com/document/path/96716) |
 | `event.change_school_contact.unsubscribe` | `ChangeSchoolContactUnsubscribeEvent` | 代开发、自建 | — | [92032](https://developer.work.weixin.qq.com/document/path/92032)、[96716](https://developer.work.weixin.qq.com/document/path/96716) |
-| `event.change_school_contact.update_deparmtment` | `ChangeSchoolContactUpdateDeparmtmentEvent` | 代开发、自建 | — | [92052](https://developer.work.weixin.qq.com/document/path/92052)、[96717](https://developer.work.weixin.qq.com/document/path/96717) |
 | `event.change_school_contact.update_department` | `ChangeSchoolContactUpdateDepartmentEvent` | 代开发、自建 | — | [92052](https://developer.work.weixin.qq.com/document/path/92052)、[96717](https://developer.work.weixin.qq.com/document/path/96717) |
 | `event.change_school_contact.update_parent` | `ChangeSchoolContactUpdateParentEvent` | 代开发、自建 | — | [92032](https://developer.work.weixin.qq.com/document/path/92032)、[96716](https://developer.work.weixin.qq.com/document/path/96716) |
 | `event.change_school_contact.update_student` | `ChangeSchoolContactUpdateStudentEvent` | 代开发、自建 | — | [92032](https://developer.work.weixin.qq.com/document/path/92032)、[96716](https://developer.work.weixin.qq.com/document/path/96716) |
@@ -1205,6 +1203,9 @@
 | `event.customer_acquisition.quota_expire_soon` | `CustomerAcquisitionQuotaExpireSoonEvent` | 代开发、自建 | — | [97299](https://developer.work.weixin.qq.com/document/path/97299)、[98958](https://developer.work.weixin.qq.com/document/path/98958) |
 | `event.delete_calendar` | `DeleteCalendarEvent` | 代开发、自建、第三方 | — | [97728](https://developer.work.weixin.qq.com/document/path/97728)、[97806](https://developer.work.weixin.qq.com/document/path/97806)、[97771](https://developer.work.weixin.qq.com/document/path/97771) |
 | `event.delete_schedule` | `DeleteScheduleEvent` | 代开发、自建、第三方 | — | [97732](https://developer.work.weixin.qq.com/document/path/97732)、[97810](https://developer.work.weixin.qq.com/document/path/97810)、[97774](https://developer.work.weixin.qq.com/document/path/97774) |
+| `event.device_accesscontrol_data_report` | `DeviceAccessControlDataReportEvent` | 第三方 | — | [97215](https://developer.work.weixin.qq.com/document/path/97215) |
+| `event.device_checkin_data_report` | `DeviceCheckInDataReportEvent` | 第三方 | — | [97214](https://developer.work.weixin.qq.com/document/path/97214) |
+| `event.device_temperature_data_report` | `DeviceTemperatureDataReportEvent` | 第三方 | — | [97216](https://developer.work.weixin.qq.com/document/path/97216) |
 | `event.doc_change.delete_doc` | `DocChangeDeleteDocEvent` | 代开发、自建、第三方 | — | [97834](https://developer.work.weixin.qq.com/document/path/97834)、[97840](https://developer.work.weixin.qq.com/document/path/97840)、[97837](https://developer.work.weixin.qq.com/document/path/97837) |
 | `event.doc_change.delete_form` | `DocChangeDeleteFormEvent` | 代开发、自建、第三方 | — | [98095](https://developer.work.weixin.qq.com/document/path/98095)、[98055](https://developer.work.weixin.qq.com/document/path/98055)、[98097](https://developer.work.weixin.qq.com/document/path/98097) |
 | `event.doc_change.doc_member_change` | `DocChangeDocMemberChangeEvent` | 代开发、自建、第三方 | — | [97833](https://developer.work.weixin.qq.com/document/path/97833)、[97839](https://developer.work.weixin.qq.com/document/path/97839)、[97836](https://developer.work.weixin.qq.com/document/path/97836) |
@@ -1298,11 +1299,13 @@
 | `message.video` | `VideoMessage` | 代开发、自建、第三方 | 普通回复 | [90239](https://developer.work.weixin.qq.com/document/path/90239)、[90375](https://developer.work.weixin.qq.com/document/path/90375)、[96467](https://developer.work.weixin.qq.com/document/path/96467) |
 | `message.voice` | `VoiceMessage` | 代开发、自建、第三方 | 普通回复 | [90239](https://developer.work.weixin.qq.com/document/path/90239)、[90375](https://developer.work.weixin.qq.com/document/path/90375)、[96467](https://developer.work.weixin.qq.com/document/path/96467) |
 | `suite.approve_special_auth` | `SuiteApproveSpecialAuthEvent` | 代开发、第三方 | — | [98959](https://developer.work.weixin.qq.com/document/path/98959)、[98962](https://developer.work.weixin.qq.com/document/path/98962) |
+| `suite.auth_data_permission` | `SuiteAuthDataPermissionEvent` | 代开发、第三方 | — | [101587](https://developer.work.weixin.qq.com/document/path/101587) |
 | `suite.batch_job_result` | `SuiteBatchJobResultEvent` | 第三方 | — | [94956](https://developer.work.weixin.qq.com/document/path/94956) |
-| `suite.cancel_auth` | `SuiteCancelAuthEvent` | 代开发、第三方 | — | [100964](https://developer.work.weixin.qq.com/document/path/100964)、[100965](https://developer.work.weixin.qq.com/document/path/100965)、[97086](https://developer.work.weixin.qq.com/document/path/97086)、[99680](https://developer.work.weixin.qq.com/document/path/99680) |
+| `suite.cancel_auth` | `SuiteCancelAuthEvent` | 代开发、第三方 | — | [100964](https://developer.work.weixin.qq.com/document/path/100964)、[100965](https://developer.work.weixin.qq.com/document/path/100965) |
+| `suite.cancel_data_permission` | `SuiteCancelDataPermissionEvent` | 代开发、第三方 | — | [101587](https://developer.work.weixin.qq.com/document/path/101587) |
 | `suite.cancel_order` | `SuiteCancelOrderEvent` | 代开发、第三方 | — | [99353](https://developer.work.weixin.qq.com/document/path/99353)、[99392](https://developer.work.weixin.qq.com/document/path/99392) |
 | `suite.cancel_special_auth` | `SuiteCancelSpecialAuthEvent` | 代开发、第三方 | — | [98959](https://developer.work.weixin.qq.com/document/path/98959)、[98962](https://developer.work.weixin.qq.com/document/path/98962) |
-| `suite.change_auth` | `SuiteChangeAuthEvent` | 代开发、第三方 | — | [100964](https://developer.work.weixin.qq.com/document/path/100964)、[100965](https://developer.work.weixin.qq.com/document/path/100965)、[97086](https://developer.work.weixin.qq.com/document/path/97086)、[99680](https://developer.work.weixin.qq.com/document/path/99680)、[99487](https://developer.work.weixin.qq.com/document/path/99487)、[99401](https://developer.work.weixin.qq.com/document/path/99401) |
+| `suite.change_auth` | `SuiteChangeAuthEvent` | 代开发、第三方 | — | [100964](https://developer.work.weixin.qq.com/document/path/100964)、[100965](https://developer.work.weixin.qq.com/document/path/100965)、[99487](https://developer.work.weixin.qq.com/document/path/99487)、[99401](https://developer.work.weixin.qq.com/document/path/99401) |
 | `suite.change_contact.create_party` | `SuiteChangeContactCreatePartyEvent` | 第三方 | — | [90640](https://developer.work.weixin.qq.com/document/path/90640)、[92655](https://developer.work.weixin.qq.com/document/path/92655) |
 | `suite.change_contact.create_user` | `SuiteChangeContactCreateUserEvent` | 第三方 | — | [90639](https://developer.work.weixin.qq.com/document/path/90639)、[92654](https://developer.work.weixin.qq.com/document/path/92654) |
 | `suite.change_contact.delete_party` | `SuiteChangeContactDeletePartyEvent` | 第三方 | — | [90640](https://developer.work.weixin.qq.com/document/path/90640)、[92655](https://developer.work.weixin.qq.com/document/path/92655) |
@@ -1337,11 +1340,8 @@
 | `suite.change_school_contact.update_parent` | `SuiteChangeSchoolContactUpdateParentEvent` | 第三方 | — | [92051](https://developer.work.weixin.qq.com/document/path/92051) |
 | `suite.change_school_contact.update_student` | `SuiteChangeSchoolContactUpdateStudentEvent` | 第三方 | — | [92051](https://developer.work.weixin.qq.com/document/path/92051) |
 | `suite.change_school_contact_batch` | `SuiteChangeSchoolContactBatchEvent` | 第三方 | — | [97281](https://developer.work.weixin.qq.com/document/path/97281) |
-| `suite.chat_archive_audit_approved_single` | `SuiteChatArchiveAuditApprovedSingleEvent` | 代开发、第三方 | — | [99532](https://developer.work.weixin.qq.com/document/path/99532)、[99681](https://developer.work.weixin.qq.com/document/path/99681) |
-| `suite.chat_archive_export_finished` | `SuiteChatArchiveExportFinishedEvent` | 代开发、第三方 | — | [99620](https://developer.work.weixin.qq.com/document/path/99620)、[99679](https://developer.work.weixin.qq.com/document/path/99679) |
-| `suite.conversation_new_message` | `SuiteConversationNewMessageEvent` | 代开发、第三方 | — | [97085](https://developer.work.weixin.qq.com/document/path/97085)、[99682](https://developer.work.weixin.qq.com/document/path/99682) |
 | `suite.corp_arch_auth` | `SuiteCorpArchAuthEvent` | 第三方 | — | [97378](https://developer.work.weixin.qq.com/document/path/97378) |
-| `suite.create_auth` | `SuiteCreateAuthEvent` | 代开发、第三方 | — | [100964](https://developer.work.weixin.qq.com/document/path/100964)、[100965](https://developer.work.weixin.qq.com/document/path/100965)、[97086](https://developer.work.weixin.qq.com/document/path/97086)、[99680](https://developer.work.weixin.qq.com/document/path/99680)、[99401](https://developer.work.weixin.qq.com/document/path/99401) |
+| `suite.create_auth` | `SuiteCreateAuthEvent` | 代开发、第三方 | — | [100964](https://developer.work.weixin.qq.com/document/path/100964)、[100965](https://developer.work.weixin.qq.com/document/path/100965)、[99401](https://developer.work.weixin.qq.com/document/path/99401) |
 | `suite.customer_acquisition.balance_exhausted` | `SuiteCustomerAcquisitionBalanceExhaustedEvent` | 第三方 | — | [97402](https://developer.work.weixin.qq.com/document/path/97402)、[99485](https://developer.work.weixin.qq.com/document/path/99485) |
 | `suite.customer_acquisition.balance_increased` | `SuiteCustomerAcquisitionBalanceIncreasedEvent` | 第三方 | — | [97402](https://developer.work.weixin.qq.com/document/path/97402)、[99485](https://developer.work.weixin.qq.com/document/path/99485) |
 | `suite.customer_acquisition.balance_low` | `SuiteCustomerAcquisitionBalanceLowEvent` | 第三方 | — | [97402](https://developer.work.weixin.qq.com/document/path/97402)、[99485](https://developer.work.weixin.qq.com/document/path/99485) |
@@ -1357,7 +1357,9 @@
 | `suite.customer_acquisition.service_balance_exhausted` | `SuiteCustomerAcquisitionServiceBalanceExhaustedEvent` | 第三方 | — | [99485](https://developer.work.weixin.qq.com/document/path/99485) |
 | `suite.customer_acquisition.service_balance_low` | `SuiteCustomerAcquisitionServiceBalanceLowEvent` | 第三方 | — | [99485](https://developer.work.weixin.qq.com/document/path/99485) |
 | `suite.customer_acquisition_permit_change` | `SuiteCustomerAcquisitionPermitChangeEvent` | 第三方 | — | [92277](https://developer.work.weixin.qq.com/document/path/92277) |
-| `suite.hit_keyword` | `SuiteHitKeywordEvent` | 代开发、第三方 | — | [97244](https://developer.work.weixin.qq.com/document/path/97244)、[99683](https://developer.work.weixin.qq.com/document/path/99683) |
+| `suite.device_data_auth_change` | `SuiteDeviceDataAuthChangeEvent` | 第三方 | — | [96103](https://developer.work.weixin.qq.com/document/path/96103) |
+| `suite.expire_data_permission` | `SuiteExpireDataPermissionEvent` | 代开发、第三方 | — | [101587](https://developer.work.weixin.qq.com/document/path/101587) |
+| `suite.expire_remind_data_permission` | `SuiteExpireRemindDataPermissionEvent` | 代开发、第三方 | — | [101587](https://developer.work.weixin.qq.com/document/path/101587) |
 | `suite.open_order` | `SuiteOpenOrderEvent` | 代开发、第三方 | — | [91929](https://developer.work.weixin.qq.com/document/path/91929)、[99387](https://developer.work.weixin.qq.com/document/path/99387) |
 | `suite.pay_for_app_success` | `SuitePayForAppSuccessEvent` | 代开发、第三方 | — | [91931](https://developer.work.weixin.qq.com/document/path/91931)、[99389](https://developer.work.weixin.qq.com/document/path/99389) |
 | `suite.refund` | `SuiteRefundEvent` | 代开发、第三方 | — | [91932](https://developer.work.weixin.qq.com/document/path/91932)、[99390](https://developer.work.weixin.qq.com/document/path/99390) |

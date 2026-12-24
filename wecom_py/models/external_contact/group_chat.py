@@ -39,7 +39,7 @@ class AddJoinWayBody(TypedDict, total=False):
     auto_create_room: BinaryFlag
     room_base_name: str
     room_base_id: int
-    chat_id_list: Required[list[str]]
+    chat_id_list: Required[Annotated[list[str], Field(max_length=5)]]
     state: str
     mark_source: bool
     room_template_id: int
@@ -107,7 +107,7 @@ class GetNewExternalUserIdBody(TypedDict, total=False):
 
     chat_id: Required[str]
     external_user_id_list: Required[
-        Annotated[list[str], Field(alias="external_userid_list")]
+        Annotated[list[str], Field(alias="external_userid_list", max_length=1000)]
     ]
 
 
@@ -146,7 +146,7 @@ class GetRoomTemplateListBody(TypedDict, total=False):
     """
 
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=100)]
 
 
 class GetRoomTemplateListResponse(StatusResponse):
@@ -176,7 +176,7 @@ class ListBody(TypedDict, total=False):
     status_filter: IntOption[Literal[0, 1, 2, 3]]
     owner_filter: GroupOwners
     cursor: str
-    limit: Required[int]
+    limit: Required[Annotated[int, Field(le=1000, ge=1)]]
 
 
 class ListResponse(StatusResponse):
@@ -234,7 +234,7 @@ class StatisticBody(TypedDict, total=False):
     order_by: int
     order_asc: BinaryFlag
     offset: int
-    limit: int
+    limit: Annotated[int, Field(le=1000, ge=1)]
 
 
 class StatisticGroupByDayBody(TypedDict, total=False):
@@ -319,7 +319,7 @@ class UpdateJoinWayBody(TypedDict, total=False):
     auto_create_room: BinaryFlag
     room_base_name: str
     room_base_id: int
-    chat_id_list: Required[list[str]]
+    chat_id_list: Required[Annotated[list[str], Field(max_length=5)]]
     state: str
     mark_source: bool
     room_template_id: int

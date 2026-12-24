@@ -117,7 +117,7 @@ class ListBody(TypedDict, total=False):
     """
 
     cursor: str
-    limit: int
+    limit: Annotated[int, Field(le=100)]
     type: Required[IntOption[Literal[1, 2, 3]]]
 
 

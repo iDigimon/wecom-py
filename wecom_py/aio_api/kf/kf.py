@@ -254,6 +254,8 @@ class KfAPI(WorkAPI):
 
         该接口用于接收消息和事件。
 
+        按客服账号同步消息时须指定 open_kf_id。
+
         https://developer.work.weixin.qq.com/document/path/94745
 
         Args:

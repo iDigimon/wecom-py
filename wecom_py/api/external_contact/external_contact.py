@@ -37,6 +37,7 @@ from ...models.external_contact.external_contact import (
     ContactListBody,
     ContactListResponse,
     ConvertToOpenIdBody,
+    ConvertToOpenIdResponse,
     CustomerAcquisitionQuotaResponse,
     DelContactWayBody,
     DelCorpTagBody,
@@ -103,12 +104,14 @@ from ...models.external_contact.external_contact import (
     ListSubscriberResponse,
     MarkTagBody,
     OpenGidToChatIdBody,
+    OpenGidToChatIdResponse,
     RemarkBody,
     RemindGroupMsgSendBody,
     RemoveSubscriberBody,
     SendWelcomeMsgBody,
     SetSubscribeModeBody,
     ToServiceExternalUserIdBody,
+    ToServiceExternalUserIdResponse,
     TransferBody,
     TransferCustomerBody,
     TransferCustomerResponse,
@@ -118,8 +121,14 @@ from ...models.external_contact.external_contact import (
     UpdateInterceptRuleBody,
     UpdatePendingSubsciberBody,
     UpdateProductAlbumBody,
+    _check_contact_way,
+    _check_intercept_range,
 )
-from ...models.query import ExternalContactParams, JobIdParams, UserIdParams
+from ...models.query import (
+    BoundedJobIdParams,
+    ExternalContactParams,
+    UserIdParams,
+)
 from .. import WorkAPI
 
 
@@ -132,6 +141,8 @@ class ExternalContactAPI(WorkAPI):
         """接口英文名：add_contact_way.
 
         该接口用于配置客户联系「联系我」方式。
+
+        type 为 1 时 user 必须恰好包含一名成员。
 
         https://developer.work.weixin.qq.com/document/path/92228
 
@@ -165,7 +176,11 @@ class ExternalContactAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/externalcontact/add_contact_way",
-            json=self._checked_body(AddContactWayBody, fields),
+            json=self._checked_body(
+                AddContactWayBody,
+                fields,
+                check=_check_contact_way,
+            ),
             result_processor=response_parser(AddContactWayResponse),
         )
 
@@ -233,6 +248,8 @@ class ExternalContactAPI(WorkAPI):
 
         该接口用于新建敏感词规则。
 
+        applicable_range 须包含成员或部门。
+
         https://developer.work.weixin.qq.com/document/path/95097
 
         Args:
@@ -253,7 +270,11 @@ class ExternalContactAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/externalcontact/add_intercept_rule",
-            json=self._checked_body(AddInterceptRuleBody, fields),
+            json=self._checked_body(
+                AddInterceptRuleBody,
+                fields,
+                check=_check_intercept_range,
+            ),
             result_processor=response_parser(AddInterceptRuleResponse),
         )
 
@@ -299,7 +320,7 @@ class ExternalContactAPI(WorkAPI):
 
         该接口用于创建企业群发。
 
-        text 和 attachments 至少提供一项。
+        text 和 attachments 至少提供一项。chat_type 为 group 时须提供 sender。
 
         https://developer.work.weixin.qq.com/document/path/92135
 
@@ -327,7 +348,10 @@ class ExternalContactAPI(WorkAPI):
             "POST",
             "/cgi-bin/externalcontact/add_msg_template",
             json=self._checked_body(
-                AddMsgTemplateBody, fields, any_of=("text", "attachments")
+                AddMsgTemplateBody,
+                fields,
+                any_of=("text", "attachments"),
+                required=("sender",) if fields.get("chat_type") == "group" else (),
             ),
             result_processor=response_parser(AddMsgTemplateResponse),
         )
@@ -586,7 +610,7 @@ class ExternalContactAPI(WorkAPI):
 
     def convert_to_open_id(
         self, **fields: Unpack[ConvertToOpenIdBody]
-    ) -> StatusResponse:
+    ) -> ConvertToOpenIdResponse:
         """接口英文名：convert_to_openid.
 
         该接口用于外部联系人openid转换。
@@ -598,7 +622,7 @@ class ExternalContactAPI(WorkAPI):
                 external_user_id: 必填。外部联系人的userid，注意不是企业成员的账号，协议字段 external_userid。
 
         Returns:
-            StatusResponse 对象，保留微信返回的业务字段。
+            ConvertToOpenIdResponse 对象，保留微信返回的业务字段。
 
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
@@ -608,7 +632,7 @@ class ExternalContactAPI(WorkAPI):
             "POST",
             "/cgi-bin/externalcontact/convert_to_openid",
             json=self._checked_body(ConvertToOpenIdBody, fields),
-            result_processor=response_parser(StatusResponse),
+            result_processor=response_parser(ConvertToOpenIdResponse),
         )
 
     def customer_acquisition_quota(self) -> CustomerAcquisitionQuotaResponse:
@@ -1077,13 +1101,15 @@ class ExternalContactAPI(WorkAPI):
 
         该接口用于获取群发记录列表。
 
+        查询跨度不能超过一个月（按 31 天上限校验）。
+
         https://developer.work.weixin.qq.com/document/path/93338
 
         Args:
             **fields: GetGroupMsgListV2Body 定义的关键字参数。除必填项和注明条件的字段外均可省略。
+                chat_type: 必填。群发任务的类型，默认为single，表示发送给客户，group表示发送给客户群。
                 start_time: 必填。群发任务记录开始时间。
                 end_time: 必填。群发任务记录结束时间。
-                chat_type: 群发任务的类型，默认为single，表示发送给客户，group表示发送给客户群。
                 creator: 群发任务创建人企业账号id。
                 filter_type: 创建人类型。0：企业发表 1：个人发表 2：所有，包括个人创建以及企业创建，默认情况下为所有类型。
                 limit: 返回的最大记录数，整型，最大值100，默认值50，超过最大值时取默认值。
@@ -1099,7 +1125,11 @@ class ExternalContactAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/externalcontact/get_groupmsg_list_v2",
-            json=self._checked_body(GetGroupMsgListV2Body, fields),
+            json=self._checked_body(
+                GetGroupMsgListV2Body,
+                fields,
+                max_days=31,
+            ),
             result_processor=response_parser(GetGroupMsgListV2Response),
         )
 
@@ -1273,6 +1303,8 @@ class ExternalContactAPI(WorkAPI):
 
         该接口用于获取企业全部的发表列表。
 
+        查询跨度不能超过30天。
+
         https://developer.work.weixin.qq.com/document/path/93333
 
         Args:
@@ -1294,7 +1326,11 @@ class ExternalContactAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/externalcontact/get_moment_list",
-            json=self._checked_body(GetMomentListBody, fields),
+            json=self._checked_body(
+                GetMomentListBody,
+                fields,
+                max_days=30,
+            ),
             result_processor=response_parser(GetMomentListResponse),
         )
 
@@ -1378,7 +1414,7 @@ class ExternalContactAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/externalcontact/get_moment_task_result",
-            params=JobIdParams(job_id=job_id).to_payload(),
+            params=BoundedJobIdParams(job_id=job_id).to_payload(),
             result_processor=response_parser(GetMomentTaskResultResponse),
         )
 
@@ -1782,7 +1818,7 @@ class ExternalContactAPI(WorkAPI):
 
     def open_gid_to_chat_id(
         self, **fields: Unpack[OpenGidToChatIdBody]
-    ) -> StatusResponse:
+    ) -> OpenGidToChatIdResponse:
         """接口英文名：opengid_to_chatid.
 
         该接口用于客户群opengid转换。
@@ -1794,7 +1830,7 @@ class ExternalContactAPI(WorkAPI):
                 open_gid: 必填。小程序在微信获取到的群ID，协议字段 opengid。
 
         Returns:
-            StatusResponse 对象，保留微信返回的业务字段。
+            OpenGidToChatIdResponse 对象，保留微信返回的业务字段。
 
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
@@ -1804,7 +1840,7 @@ class ExternalContactAPI(WorkAPI):
             "POST",
             "/cgi-bin/externalcontact/opengid_to_chatid",
             json=self._checked_body(OpenGidToChatIdBody, fields),
-            result_processor=response_parser(StatusResponse),
+            result_processor=response_parser(OpenGidToChatIdResponse),
         )
 
     def remark(self, **fields: Unpack[RemarkBody]) -> StatusResponse:
@@ -1897,6 +1933,8 @@ class ExternalContactAPI(WorkAPI):
 
         该接口用于发送新客户欢迎语。
 
+        text 和 attachments 至少提供一项。
+
         https://developer.work.weixin.qq.com/document/path/92137
 
         Args:
@@ -1915,7 +1953,11 @@ class ExternalContactAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/externalcontact/send_welcome_msg",
-            json=self._checked_body(SendWelcomeMsgBody, fields),
+            json=self._checked_body(
+                SendWelcomeMsgBody,
+                fields,
+                any_of=("text", "attachments"),
+            ),
             result_processor=response_parser(StatusResponse),
         )
 
@@ -1948,7 +1990,7 @@ class ExternalContactAPI(WorkAPI):
 
     def to_service_external_user_id(
         self, **fields: Unpack[ToServiceExternalUserIdBody]
-    ) -> StatusResponse:
+    ) -> ToServiceExternalUserIdResponse:
         """接口英文名：to_service_external_userid.
 
         该接口用于代开发应用external_userid转换。
@@ -1960,7 +2002,7 @@ class ExternalContactAPI(WorkAPI):
                 external_user_id: 必填。代开发自建应用获取到的外部联系人ID，协议字段 external_userid。
 
         Returns:
-            StatusResponse 对象，保留微信返回的业务字段。
+            ToServiceExternalUserIdResponse 对象，保留微信返回的业务字段。
 
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
@@ -1970,7 +2012,7 @@ class ExternalContactAPI(WorkAPI):
             "POST",
             "/cgi-bin/externalcontact/to_service_external_userid",
             json=self._checked_body(ToServiceExternalUserIdBody, fields),
-            result_processor=response_parser(StatusResponse),
+            result_processor=response_parser(ToServiceExternalUserIdResponse),
         )
 
     def transfer(self, **fields: Unpack[TransferBody]) -> StatusResponse:

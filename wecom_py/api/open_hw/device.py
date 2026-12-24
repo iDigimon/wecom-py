@@ -476,6 +476,8 @@ class DeviceAPI(WorkAPI):
 
         该接口用于上报打印机状态变更。
 
+        status 为 2 时须提供 exception。
+
         https://developer.work.weixin.qq.com/document/path/96411
 
         Args:
@@ -493,7 +495,11 @@ class DeviceAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/openhw/device/report_printer_status",
-            json=self._checked_body(ReportPrinterStatusBody, fields),
+            json=self._checked_body(
+                ReportPrinterStatusBody,
+                fields,
+                any_of=("exception",) if fields.get("status") == 2 else (),
+            ),
             credential="device",
             result_processor=response_parser(StatusResponse),
         )

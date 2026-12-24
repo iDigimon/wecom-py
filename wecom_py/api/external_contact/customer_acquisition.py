@@ -245,6 +245,8 @@ class CustomerAcquisitionAPI(WorkAPI):
 
         该接口用于查询链接使用详情。
 
+        查询跨度不能超过30天。
+
         https://developer.work.weixin.qq.com/document/path/97375
 
         Args:
@@ -263,7 +265,11 @@ class CustomerAcquisitionAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/externalcontact/customer_acquisition/statistic",
-            json=self._checked_body(StatisticBody, fields),
+            json=self._checked_body(
+                StatisticBody,
+                fields,
+                max_days=30,
+            ),
             result_processor=response_parser(StatisticResponse),
         )
 

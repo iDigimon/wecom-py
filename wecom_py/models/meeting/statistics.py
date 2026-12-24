@@ -1,6 +1,6 @@
 """企业微信 meeting.statistics 数据模型."""
 
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
@@ -22,7 +22,7 @@ class GetStartListBody(TypedDict, total=False):
     type: Required[IntOption[Literal[1, 2]]]
     begin_time: Required[int]
     end_time: Required[int]
-    limit: int
+    limit: Annotated[int, Field(le=1000)]
     cursor: str
 
 
@@ -32,6 +32,7 @@ class GetStartListResponse(StatusResponse):
     Attributes:
         next_cursor: 当前数据最后一个key值，如果下次调用带上该值则从该key值往后拉，用于实现分页拉取。
         meeting_list: 发起会议成功或失败的记录信息，取决于请求中的type参数。
+        has_more: 是否还有下一页。
     """
 
     next_cursor: Optional[str] = Field(
@@ -41,3 +42,4 @@ class GetStartListResponse(StatusResponse):
     meeting_list: Optional[list[JSONObject]] = Field(
         None, description="发起会议成功或失败的记录信息，取决于请求中的type参数"
     )
+    has_more: Optional[bool] = Field(None, description="是否还有下一页")

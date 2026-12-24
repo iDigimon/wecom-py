@@ -18,7 +18,7 @@ class GetCurrentUserListBody(TypedDict, total=False):
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    limit: int
+    limit: Annotated[int, Field(le=50)]
     cursor: str
 
 
@@ -50,7 +50,7 @@ class GetUserListBody(TypedDict, total=False):
     """
 
     meeting_id: Required[Annotated[str, Field(alias="meetingid")]]
-    limit: int
+    limit: Annotated[int, Field(le=50)]
     cursor: str
 
 

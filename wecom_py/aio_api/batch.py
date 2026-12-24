@@ -21,7 +21,7 @@ from ..models.batch import (
     UserIdToOpenUserIdBody,
     UserIdToOpenUserIdResponse,
 )
-from ..models.query import JobIdParams
+from ..models.query import BoundedJobIdParams
 from . import WorkAPI
 
 
@@ -49,7 +49,7 @@ class BatchAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/batch/getresult",
-            params=JobIdParams(job_id=job_id).to_payload(),
+            params=BoundedJobIdParams(job_id=job_id).to_payload(),
             result_processor=response_parser(GetResultResponse),
         )
 
@@ -57,6 +57,8 @@ class BatchAPI(WorkAPI):
         """接口英文名：invite.
 
         该接口用于邀请成员。
+
+        user、party 和 tag 至少提供一个非空列表。
 
         https://developer.work.weixin.qq.com/document/path/90975
 
@@ -76,7 +78,11 @@ class BatchAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/batch/invite",
-            json=wire_body(InviteBody, fields),
+            json=wire_body(
+                InviteBody,
+                fields,
+                any_of=("user", "party", "tag"),
+            ),
             result_processor=response_parser(InviteResponse),
         )
 

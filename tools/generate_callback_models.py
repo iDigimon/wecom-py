@@ -11,6 +11,11 @@ SOURCE = ROOT / "tests/fixtures/callback_contracts.jsonl"
 TARGET = ROOT / "wecom_py/callback/models.py"
 BASES = {"suite": "SuiteEvent", "event": "Event", "message": "Message"}
 FIELDS = {
+    "AgentID": "企业应用标识",
+    "DeviceSn": "企业授权的硬件设备序列号",
+    "CheckinDataList": "考勤记录，Item 为逐条上报的数据",
+    "AccessDataList": "门禁通行记录，Item 为逐条上报的数据",
+    "TemperatureDataList": "体温检测记录，Item 为逐条上报的数据",
     "AddPartyItems": "新增的部门",
     "AddUserItems": "新增的成员",
     "Address": "地址",
@@ -89,7 +94,7 @@ FIELDS = {
     "Mode": "工作台模式",
     "MraAddress": "会议室地址",
     "Name": "名称",
-    "NewId": "变更后的标识",
+    "NewId": "兼容扩展，变更后的标识（若返回）",
     "NewOrderId": "新订单标识",
     "NewUserID": "新成员标识",
     "NotifyId": "通知标识",
@@ -168,7 +173,7 @@ def render() -> str:
         "from pydantic import Field",
         "",
         "from ._base import AppMessage as AppMessage",
-        "from ._base import (Approval, BatchJob, Node, Nonempty, OpenApproval, SchoolChange, TicketValue)",
+        "from ._base import (Approval, BatchJob, ComponentPermission, Node, Nonempty, OpenApproval, SchoolChange, TicketValue)",
         "from ._base import Event as Event",
         "from ._base import Incoming as Incoming",
         "from ._base import Message as Message",
@@ -177,6 +182,8 @@ def render() -> str:
         "from ._base import UnknownEvent as UnknownEvent",
     ]
     table = ["_ROUTES: dict[str, tuple[type[Incoming],tuple[str,...],str,bool]] = {"]
+    aliases = {}
+    field_aliases = {}
     seen = set()
     for line in SOURCE.read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
@@ -185,6 +192,17 @@ def render() -> str:
         if key in seen or name in seen or not name.isidentifier():
             raise ValueError(f"Invalid callback identity {key}")
         seen.update((name, key))
+        for alias, old_model in row.get("aliases", {}).items():
+            if alias in aliases or alias.split(".", 1)[0] != key.split(".", 1)[0]:
+                raise ValueError(f"Invalid callback alias {alias}")
+            aliases[alias] = key
+            if old_model:
+                if not old_model.isidentifier() or old_model in seen:
+                    raise ValueError(f"Invalid model alias {old_model}")
+                seen.add(old_model)
+                table.insert(0, f"{old_model} = {name}")
+        if "field_aliases" in row:
+            field_aliases[key] = dict(row["field_aliases"])
         roles = tuple(row["roles"])
         table.append(
             f"{key!r}: ({name},{roles!r},{row['reply']!r},{row.get('auth_corp', False)}),"
@@ -194,13 +212,26 @@ def render() -> str:
         base = BASES[key.partition(".")[0]]
         fields = row["fields"]
         lines.extend([f"class {name}({base}):", f'    """接收 {key} 回调.'])
-        if fields:
+        clock = row.get("timestamp_field")
+        if fields or clock:
             lines.extend(["", "    Attributes:"])
+            if clock:
+                attr, fallback = (
+                    ("timestamp", "TimeStamp")
+                    if base == "SuiteEvent"
+                    else ("create_time", "CreateTime")
+                )
+                lines.append(
+                    f"        {attr}: 消息产生时间，Unix 秒，协议字段 {clock}。"
+                )
+                field_aliases.setdefault(key, {})[fallback] = clock
             for alias in fields:
                 lines.append(
                     f"        {field_name(alias)}: {FIELDS[alias]}，协议字段 {alias}。"
                 )
         lines.append('    """')
+        if clock:
+            lines.append(f'    {attr}: int = Field(alias="{clock}", ge=0)')
         for alias, typ in fields.items():
             optional = typ.endswith("?")
             typ = typ.rstrip("?")
@@ -211,7 +242,17 @@ def render() -> str:
             lines.append(
                 f'    {field_name(alias)}: {annotation} = Field({default}alias="{alias}")'
             )
-    source = "\n".join([*lines, *table, "}"])
+    if seen.intersection(aliases):
+        raise ValueError("A callback alias shadows a registered route")
+    source = "\n".join(
+        [
+            *lines,
+            *table,
+            "}",
+            f"_ALIASES: dict[str,str] = {aliases!r}",
+            f"_FIELD_ALIASES: dict[str,dict[str,str]] = {field_aliases!r}",
+        ]
+    )
     return subprocess.run(
         ["ruff", "format", "--stdin-filename", str(TARGET), "-"],
         input=source,

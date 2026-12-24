@@ -23,6 +23,8 @@ JSONObject = dict[str, JSONValue]
 _Choice = TypeVar("_Choice", bound=int)
 IntOption = Annotated[_Choice, BeforeValidator(TypeAdapter(StrictInt).validate_python)]
 BinaryFlag = IntOption[Literal[0, 1]]
+UInt32 = Annotated[int, Field(ge=0, le=2**32 - 1)]
+UInt64 = Annotated[int, Field(ge=0, le=2**64 - 1)]
 
 validate_json_object = TypeAdapter(
     JSONObject,

@@ -34,11 +34,11 @@ class OaAPI(WorkAPI):
                     协议字段 creator_userid。
                 template_id: 必填。模板id。可在“获取审批申请详情”、“审批状态变化回调通知”中获得，也可在审批模板的模板编辑页面链接中获得。
                     暂不支持通过接口提交[打卡补卡][调班]模板审批单。
-                apply_data: 必填。表单控件的标识、类型与填写值，须匹配审批模板并提供所有必填控件的值。须含 contents。
-                summary_list: 必填。显示在审批消息中的摘要，最多 3 行。每项须含 summary_info。
-                use_template_approver: 审批人模式：0-通过接口指定审批人、
+                use_template_approver: 必填。审批人模式：0-通过接口指定审批人、
                     抄送人（此时process参数必填）; 1-使用此模板在管理后台设置的审批流程(需要保证审批流程中没有“申请人自选”节点)，
                     支持条件审批。默认为0。
+                apply_data: 必填。表单控件的标识、类型与填写值，须匹配审批模板并提供所有必填控件的值。须含 contents。
+                summary_list: 必填。显示在审批消息中的摘要，最多 3 行。每项须含 summary_info。
                 choose_department: 提单者提单部门id，不填默认为主部门。
                 process: 自定义审批流程，use_template_approver 为 0 或省略时必填。
                     可传 process_type、node_list。
@@ -97,14 +97,16 @@ class OaAPI(WorkAPI):
 
         该接口用于批量获取审批单号。
 
+        结束时间须晚于开始时间，查询跨度不能超过31天。
+
         https://developer.work.weixin.qq.com/document/path/91816
 
         Args:
             **fields: GetApprovalInfoBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
                 start_time: 必填。审批单提交的时间范围，开始时间，UNix时间戳，协议字段 starttime。
                 end_time: 必填。审批单提交的时间范围，结束时间，Unix时间戳，协议字段 endtime。
-                new_cursor: 分页查询游标，默认为空串，后续使用返回的new_next_cursor进行分页拉取。
-                size: 每页请求的审批记录数。
+                new_cursor: 必填。分页查询游标，默认为空串，后续使用返回的new_next_cursor进行分页拉取。
+                size: 必填。每页请求的审批记录数。
                 filters: 筛选条件，可对批量拉取的审批申请设置约束条件，支持设置多个条件。每项须含 key、value。
 
         Returns:
@@ -117,7 +119,12 @@ class OaAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/oa/getapprovalinfo",
-            json=self._checked_body(GetApprovalInfoBody, fields),
+            json=self._checked_body(
+                GetApprovalInfoBody,
+                fields,
+                max_days=31,
+                strict_time=True,
+            ),
             result_processor=response_parser(GetApprovalInfoResponse),
         )
 

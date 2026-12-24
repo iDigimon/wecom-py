@@ -8,6 +8,7 @@ from ._base import AppMessage as AppMessage
 from ._base import (
     Approval,
     BatchJob,
+    ComponentPermission,
     Node,
     Nonempty,
     OpenApproval,
@@ -40,6 +41,18 @@ class LocationReportEvent(Event):
 
 class ActiveRestoredEvent(Event):
     """接收 event.active_restored 回调."""
+
+
+class AddScheduleEvent(Event):
+    """接收 event.add_schedule 回调.
+
+    Attributes:
+        cal_id: 日历标识，协议字段 CalId。
+        schedule_id: 日程标识，协议字段 ScheduleId。
+    """
+
+    cal_id: Nonempty = Field(alias="CalId")
+    schedule_id: Nonempty = Field(alias="ScheduleId")
 
 
 class AppEmailChangeReceiveEmailEvent(Event):
@@ -544,16 +557,6 @@ class ChangeExternalTagUpdateEvent(Event):
     strategy_id: Optional[str] = Field(None, alias="StrategyId")
 
 
-class ChangeSchoolContactCreateDeparmtmentEvent(Event):
-    """接收 event.change_school_contact.create_deparmtment 回调.
-
-    Attributes:
-        id_: 业务记录标识，协议字段 Id。
-    """
-
-    id_: Nonempty = Field(alias="Id")
-
-
 class ChangeSchoolContactCreateDepartmentEvent(Event):
     """接收 event.change_school_contact.create_department 回调.
 
@@ -576,16 +579,6 @@ class ChangeSchoolContactCreateParentEvent(Event):
 
 class ChangeSchoolContactCreateStudentEvent(Event):
     """接收 event.change_school_contact.create_student 回调.
-
-    Attributes:
-        id_: 业务记录标识，协议字段 Id。
-    """
-
-    id_: Nonempty = Field(alias="Id")
-
-
-class ChangeSchoolContactDeleteDeparmtmentEvent(Event):
-    """接收 event.change_school_contact.delete_deparmtment 回调.
 
     Attributes:
         id_: 业务记录标识，协议字段 Id。
@@ -644,24 +637,12 @@ class ChangeSchoolContactUnsubscribeEvent(Event):
     id_: Nonempty = Field(alias="Id")
 
 
-class ChangeSchoolContactUpdateDeparmtmentEvent(Event):
-    """接收 event.change_school_contact.update_deparmtment 回调.
-
-    Attributes:
-        id_: 业务记录标识，协议字段 Id。
-        new_id: 变更后的标识，协议字段 NewId。
-    """
-
-    id_: Nonempty = Field(alias="Id")
-    new_id: Optional[str] = Field(None, alias="NewId")
-
-
 class ChangeSchoolContactUpdateDepartmentEvent(Event):
     """接收 event.change_school_contact.update_department 回调.
 
     Attributes:
         id_: 业务记录标识，协议字段 Id。
-        new_id: 变更后的标识，协议字段 NewId。
+        new_id: 兼容扩展，变更后的标识（若返回），协议字段 NewId。
     """
 
     id_: Nonempty = Field(alias="Id")
@@ -673,7 +654,7 @@ class ChangeSchoolContactUpdateParentEvent(Event):
 
     Attributes:
         id_: 业务记录标识，协议字段 Id。
-        new_id: 变更后的标识，协议字段 NewId。
+        new_id: 兼容扩展，变更后的标识（若返回），协议字段 NewId。
     """
 
     id_: Nonempty = Field(alias="Id")
@@ -685,7 +666,7 @@ class ChangeSchoolContactUpdateStudentEvent(Event):
 
     Attributes:
         id_: 业务记录标识，协议字段 Id。
-        new_id: 变更后的标识，协议字段 NewId。
+        new_id: 兼容扩展，变更后的标识（若返回），协议字段 NewId。
     """
 
     id_: Nonempty = Field(alias="Id")
@@ -826,6 +807,48 @@ class DeleteScheduleEvent(Event):
 
     cal_id: Nonempty = Field(alias="CalId")
     schedule_id: Nonempty = Field(alias="ScheduleId")
+
+
+class DeviceAccessControlDataReportEvent(Event):
+    """接收 event.device_accesscontrol_data_report 回调.
+
+    Attributes:
+        create_time: 消息产生时间，Unix 秒，协议字段 TimeStamp。
+        device_sn: 企业授权的硬件设备序列号，协议字段 DeviceSn。
+        access_data_list: 门禁通行记录，Item 为逐条上报的数据，协议字段 AccessDataList。
+    """
+
+    create_time: int = Field(alias="TimeStamp", ge=0)
+    device_sn: Nonempty = Field(alias="DeviceSn")
+    access_data_list: Node = Field(alias="AccessDataList")
+
+
+class DeviceCheckInDataReportEvent(Event):
+    """接收 event.device_checkin_data_report 回调.
+
+    Attributes:
+        create_time: 消息产生时间，Unix 秒，协议字段 TimeStamp。
+        device_sn: 企业授权的硬件设备序列号，协议字段 DeviceSn。
+        checkin_data_list: 考勤记录，Item 为逐条上报的数据，协议字段 CheckinDataList。
+    """
+
+    create_time: int = Field(alias="TimeStamp", ge=0)
+    device_sn: Nonempty = Field(alias="DeviceSn")
+    checkin_data_list: Node = Field(alias="CheckinDataList")
+
+
+class DeviceTemperatureDataReportEvent(Event):
+    """接收 event.device_temperature_data_report 回调.
+
+    Attributes:
+        create_time: 消息产生时间，Unix 秒，协议字段 TimeStamp。
+        device_sn: 企业授权的硬件设备序列号，协议字段 DeviceSn。
+        temperature_data_list: 体温检测记录，Item 为逐条上报的数据，协议字段 TemperatureDataList。
+    """
+
+    create_time: int = Field(alias="TimeStamp", ge=0)
+    device_sn: Nonempty = Field(alias="DeviceSn")
+    temperature_data_list: Node = Field(alias="TemperatureDataList")
 
 
 class DocChangeDeleteDocEvent(Event):
@@ -1822,18 +1845,40 @@ class SuiteApproveSpecialAuthEvent(SuiteEvent):
     auth_type: Optional[str] = Field(None, alias="AuthType")
 
 
+class SuiteAuthDataPermissionEvent(SuiteEvent):
+    """接收 suite.auth_data_permission 回调.
+
+    Attributes:
+        auth_type: 授权类型，协议字段 AuthType。
+    """
+
+    auth_type: Nonempty = Field(alias="AuthType")
+
+
 class SuiteBatchJobResultEvent(SuiteEvent):
     """接收 suite.batch_job_result 回调.
 
     Attributes:
+        timestamp: 消息产生时间，Unix 秒，协议字段 CreateTime。
         batch_job: 异步任务结果，协议字段 BatchJob。
     """
 
+    timestamp: int = Field(alias="CreateTime", ge=0)
     batch_job: BatchJob = Field(alias="BatchJob")
 
 
 class SuiteCancelAuthEvent(SuiteEvent):
     """接收 suite.cancel_auth 回调."""
+
+
+class SuiteCancelDataPermissionEvent(SuiteEvent):
+    """接收 suite.cancel_data_permission 回调.
+
+    Attributes:
+        auth_type: 授权类型，协议字段 AuthType。
+    """
+
+    auth_type: ComponentPermission = Field(alias="AuthType")
 
 
 class SuiteCancelOrderEvent(SuiteEvent):
@@ -2230,9 +2275,11 @@ class SuiteChangeSchoolContactCreateDepartmentEvent(SuiteEvent):
     """接收 suite.change_school_contact.create_department 回调.
 
     Attributes:
+        timestamp: 消息产生时间，Unix 秒，协议字段 CreateTime。
         id_: 业务记录标识，协议字段 Id。
     """
 
+    timestamp: int = Field(alias="CreateTime", ge=0)
     id_: Nonempty = Field(alias="Id")
 
 
@@ -2260,9 +2307,11 @@ class SuiteChangeSchoolContactDeleteDepartmentEvent(SuiteEvent):
     """接收 suite.change_school_contact.delete_department 回调.
 
     Attributes:
+        timestamp: 消息产生时间，Unix 秒，协议字段 CreateTime。
         id_: 业务记录标识，协议字段 Id。
     """
 
+    timestamp: int = Field(alias="CreateTime", ge=0)
     id_: Nonempty = Field(alias="Id")
 
 
@@ -2310,10 +2359,12 @@ class SuiteChangeSchoolContactUpdateDepartmentEvent(SuiteEvent):
     """接收 suite.change_school_contact.update_department 回调.
 
     Attributes:
+        timestamp: 消息产生时间，Unix 秒，协议字段 CreateTime。
         id_: 业务记录标识，协议字段 Id。
-        new_id: 变更后的标识，协议字段 NewId。
+        new_id: 兼容扩展，变更后的标识（若返回），协议字段 NewId。
     """
 
+    timestamp: int = Field(alias="CreateTime", ge=0)
     id_: Nonempty = Field(alias="Id")
     new_id: Optional[str] = Field(None, alias="NewId")
 
@@ -2323,7 +2374,7 @@ class SuiteChangeSchoolContactUpdateParentEvent(SuiteEvent):
 
     Attributes:
         id_: 业务记录标识，协议字段 Id。
-        new_id: 变更后的标识，协议字段 NewId。
+        new_id: 兼容扩展，变更后的标识（若返回），协议字段 NewId。
     """
 
     id_: Nonempty = Field(alias="Id")
@@ -2335,7 +2386,7 @@ class SuiteChangeSchoolContactUpdateStudentEvent(SuiteEvent):
 
     Attributes:
         id_: 业务记录标识，协议字段 Id。
-        new_id: 变更后的标识，协议字段 NewId。
+        new_id: 兼容扩展，变更后的标识（若返回），协议字段 NewId。
     """
 
     id_: Nonempty = Field(alias="Id")
@@ -2546,6 +2597,36 @@ class SuiteCustomerAcquisitionPermitChangeEvent(SuiteEvent):
     """接收 suite.customer_acquisition_permit_change 回调."""
 
 
+class SuiteDeviceDataAuthChangeEvent(SuiteEvent):
+    """接收 suite.device_data_auth_change 回调.
+
+    Attributes:
+        agent_id: 企业应用标识，协议字段 AgentID。
+    """
+
+    agent_id: int = Field(alias="AgentID")
+
+
+class SuiteExpireDataPermissionEvent(SuiteEvent):
+    """接收 suite.expire_data_permission 回调.
+
+    Attributes:
+        auth_type: 授权类型，协议字段 AuthType。
+    """
+
+    auth_type: Nonempty = Field(alias="AuthType")
+
+
+class SuiteExpireRemindDataPermissionEvent(SuiteEvent):
+    """接收 suite.expire_remind_data_permission 回调.
+
+    Attributes:
+        auth_type: 授权类型，协议字段 AuthType。
+    """
+
+    auth_type: Nonempty = Field(alias="AuthType")
+
+
 class SuiteHitKeywordEvent(SuiteEvent):
     """接收 suite.hit_keyword 回调.
 
@@ -2642,6 +2723,9 @@ class SuiteTicket(SuiteEvent):
     suite_ticket: TicketValue = Field(alias="SuiteTicket")
 
 
+ChangeSchoolContactUpdateDeparmtmentEvent = ChangeSchoolContactUpdateDepartmentEvent
+ChangeSchoolContactDeleteDeparmtmentEvent = ChangeSchoolContactDeleteDepartmentEvent
+ChangeSchoolContactCreateDeparmtmentEvent = ChangeSchoolContactCreateDepartmentEvent
 _ROUTES: dict[str, tuple[type[Incoming], tuple[str, ...], str, bool]] = {
     "event.LOCATION": (
         LocationReportEvent,
@@ -2651,6 +2735,12 @@ _ROUTES: dict[str, tuple[type[Incoming], tuple[str, ...], str, bool]] = {
     ),
     "event.active_restored": (
         ActiveRestoredEvent,
+        ("customized", "self-built", "third-party"),
+        "none",
+        False,
+    ),
+    "event.add_schedule": (
+        AddScheduleEvent,
         ("customized", "self-built", "third-party"),
         "none",
         False,
@@ -2855,12 +2945,6 @@ _ROUTES: dict[str, tuple[type[Incoming], tuple[str, ...], str, bool]] = {
         "none",
         False,
     ),
-    "event.change_school_contact.create_deparmtment": (
-        ChangeSchoolContactCreateDeparmtmentEvent,
-        ("customized", "self-built"),
-        "none",
-        False,
-    ),
     "event.change_school_contact.create_department": (
         ChangeSchoolContactCreateDepartmentEvent,
         ("customized", "self-built"),
@@ -2875,12 +2959,6 @@ _ROUTES: dict[str, tuple[type[Incoming], tuple[str, ...], str, bool]] = {
     ),
     "event.change_school_contact.create_student": (
         ChangeSchoolContactCreateStudentEvent,
-        ("customized", "self-built"),
-        "none",
-        False,
-    ),
-    "event.change_school_contact.delete_deparmtment": (
-        ChangeSchoolContactDeleteDeparmtmentEvent,
         ("customized", "self-built"),
         "none",
         False,
@@ -2911,12 +2989,6 @@ _ROUTES: dict[str, tuple[type[Incoming], tuple[str, ...], str, bool]] = {
     ),
     "event.change_school_contact.unsubscribe": (
         ChangeSchoolContactUnsubscribeEvent,
-        ("customized", "self-built"),
-        "none",
-        False,
-    ),
-    "event.change_school_contact.update_deparmtment": (
-        ChangeSchoolContactUpdateDeparmtmentEvent,
         ("customized", "self-built"),
         "none",
         False,
@@ -3020,6 +3092,24 @@ _ROUTES: dict[str, tuple[type[Incoming], tuple[str, ...], str, bool]] = {
     "event.delete_schedule": (
         DeleteScheduleEvent,
         ("customized", "self-built", "third-party"),
+        "none",
+        False,
+    ),
+    "event.device_accesscontrol_data_report": (
+        DeviceAccessControlDataReportEvent,
+        ("third-party",),
+        "none",
+        False,
+    ),
+    "event.device_checkin_data_report": (
+        DeviceCheckInDataReportEvent,
+        ("third-party",),
+        "none",
+        False,
+    ),
+    "event.device_temperature_data_report": (
+        DeviceTemperatureDataReportEvent,
+        ("third-party",),
         "none",
         False,
     ),
@@ -3576,6 +3666,12 @@ _ROUTES: dict[str, tuple[type[Incoming], tuple[str, ...], str, bool]] = {
         "none",
         True,
     ),
+    "suite.auth_data_permission": (
+        SuiteAuthDataPermissionEvent,
+        ("customized", "third-party"),
+        "none",
+        True,
+    ),
     "suite.batch_job_result": (
         SuiteBatchJobResultEvent,
         ("third-party",),
@@ -3584,6 +3680,12 @@ _ROUTES: dict[str, tuple[type[Incoming], tuple[str, ...], str, bool]] = {
     ),
     "suite.cancel_auth": (
         SuiteCancelAuthEvent,
+        ("customized", "third-party"),
+        "none",
+        True,
+    ),
+    "suite.cancel_data_permission": (
+        SuiteCancelDataPermissionEvent,
         ("customized", "third-party"),
         "none",
         True,
@@ -3920,6 +4022,24 @@ _ROUTES: dict[str, tuple[type[Incoming], tuple[str, ...], str, bool]] = {
         "none",
         True,
     ),
+    "suite.device_data_auth_change": (
+        SuiteDeviceDataAuthChangeEvent,
+        ("third-party",),
+        "none",
+        True,
+    ),
+    "suite.expire_data_permission": (
+        SuiteExpireDataPermissionEvent,
+        ("customized", "third-party"),
+        "none",
+        True,
+    ),
+    "suite.expire_remind_data_permission": (
+        SuiteExpireRemindDataPermissionEvent,
+        ("customized", "third-party"),
+        "none",
+        True,
+    ),
     "suite.hit_keyword": (
         SuiteHitKeywordEvent,
         ("customized", "third-party"),
@@ -3959,4 +4079,22 @@ _ROUTES: dict[str, tuple[type[Incoming], tuple[str, ...], str, bool]] = {
     ),
     "suite.suite_ticket": (SuiteTicket, ("customized", "third-party"), "none", False),
     "model.model_ticket": (ModelTicket, ("hardware",), "none", False),
+}
+_ALIASES: dict[str, str] = {
+    "event.change_school_contact.create_deparmtment": "event.change_school_contact.create_department",
+    "event.change_school_contact.delete_deparmtment": "event.change_school_contact.delete_department",
+    "event.change_school_contact.update_deparmtment": "event.change_school_contact.update_department",
+    "suite.customer_aqcuisition.open_profile": "suite.customer_acquisition.open_profile",
+}
+_FIELD_ALIASES: dict[str, dict[str, str]] = {
+    "event.device_accesscontrol_data_report": {"CreateTime": "TimeStamp"},
+    "event.device_checkin_data_report": {
+        "CheckInDataList": "CheckinDataList",
+        "CreateTime": "TimeStamp",
+    },
+    "event.device_temperature_data_report": {"CreateTime": "TimeStamp"},
+    "suite.batch_job_result": {"TimeStamp": "CreateTime"},
+    "suite.change_school_contact.create_department": {"TimeStamp": "CreateTime"},
+    "suite.change_school_contact.delete_department": {"TimeStamp": "CreateTime"},
+    "suite.change_school_contact.update_department": {"TimeStamp": "CreateTime"},
 }

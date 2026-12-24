@@ -19,6 +19,8 @@ from ...models.exmail.public_mail import (
     SearchResponse,
     UpdateBody,
     UpdateResponse,
+    _check_create,
+    _check_update,
 )
 from ...models.query import MailSearchParams
 from .. import WorkAPI
@@ -32,6 +34,8 @@ class PublicMailAPI(WorkAPI):
 
         该接口用于创建公共邮箱。
 
+        须指定至少一类成员。
+
         https://developer.work.weixin.qq.com/document/path/95511
 
         Args:
@@ -39,9 +43,9 @@ class PublicMailAPI(WorkAPI):
                 email: 必填。公共邮箱地址。
                 name: 必填。公共邮箱名称，不多于64个字符或32个汉字，不得与其他公共邮箱重名。
                 user_id_list: 有权限使用公共邮箱的成员列表。
-                    userid_list、department_list、taglist不能同时为空，协议字段 userid_list。可传 list。
-                department_list: 有权限使用公共邮箱的列表。可传 list。
-                tag_list: 有权限使用公共邮箱的列表。可传 list。
+                    userid_list、department_list、taglist不能同时为空，协议字段 userid_list。
+                department_list: 有权限使用公共邮箱的列表。
+                tag_list: 有权限使用公共邮箱的列表。
                 create_auth_code: 是否创建客户端专用密码，0表示否，1表示是，默认0。
                     客户端专用密码只会显示一次，请在客户端中输入该密码进行验证，每次生成的密码皆可使用，请勿告诉他人。
                 auth_code_info: 公共邮箱授权码配置。可传 remark。
@@ -56,7 +60,11 @@ class PublicMailAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/exmail/publicmail/create",
-            json=self._checked_body(CreateBody, fields),
+            json=self._checked_body(
+                CreateBody,
+                fields,
+                check=_check_create,
+            ),
             result_processor=response_parser(CreateResponse),
         )
 
@@ -197,6 +205,8 @@ class PublicMailAPI(WorkAPI):
 
         该接口用于更新公共邮箱。
 
+        不能同时清空所有成员。
+
         https://developer.work.weixin.qq.com/document/path/98000
 
         Args:
@@ -205,11 +215,11 @@ class PublicMailAPI(WorkAPI):
                 name: 公共邮箱名称，不多于64个字符或32个汉字，不得与其他公共邮箱重名。
                 user_id_list: 有权限使用公共邮箱的成员列表，不传则不变，传空为清空。
                     userid_list、department_list、tag_list不能同时为空（使用成员不允许全部清空），
-                    协议字段 userid_list。可传 list。
-                department_list: 有权限使用公共邮箱的部门列表，不传则不变，传空为清空。可传 list。
-                tag_list: 有权限使用公共邮箱的标签列表，不传则不变，传空为清空。可传 list。
+                    协议字段 userid_list。
+                department_list: 有权限使用公共邮箱的部门列表，不传则不变，传空为清空。
+                tag_list: 有权限使用公共邮箱的标签列表，不传则不变，传空为清空。
                 alias_list: 邮箱别名。长度6~64个字节，且为有效的企业邮箱格式。企业内必须唯一，最多可设置5个别名。更新时为覆盖式更新。
-                    传空结构或传空数组会清空当前邮箱别名。可传 list。
+                    传空结构或传空数组会清空当前邮箱别名。
                 create_auth_code: 是否为公共邮箱创建授权码。
                 auth_code_info: 公共邮箱授权码配置。可传 remark。
 
@@ -223,6 +233,10 @@ class PublicMailAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/exmail/publicmail/update",
-            json=self._checked_body(UpdateBody, fields),
+            json=self._checked_body(
+                UpdateBody,
+                fields,
+                check=_check_update,
+            ),
             result_processor=response_parser(UpdateResponse),
         )

@@ -19,8 +19,8 @@ class AddTagUsersBody(TypedDict, total=False):
     """
 
     tag_id: Required[Annotated[int, Field(alias="tagid")]]
-    user_list: Annotated[list[str], Field(alias="userlist")]
-    party_list: Annotated[list[int], Field(alias="partylist")]
+    user_list: Annotated[list[str], Field(alias="userlist", max_length=1000)]
+    party_list: Annotated[list[int], Field(alias="partylist", max_length=100)]
 
 
 class CreateBody(TypedDict, total=False):
@@ -55,8 +55,8 @@ class DelTagUsersBody(TypedDict, total=False):
     """
 
     tag_id: Required[Annotated[int, Field(alias="tagid")]]
-    user_list: Annotated[list[str], Field(alias="userlist")]
-    party_list: Annotated[list[int], Field(alias="partylist")]
+    user_list: Annotated[list[str], Field(alias="userlist", max_length=1000)]
+    party_list: Annotated[list[int], Field(alias="partylist", max_length=100)]
 
 
 class GetResponse(StatusResponse):
