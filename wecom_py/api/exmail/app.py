@@ -22,11 +22,13 @@ class AppAPI(WorkAPI):
     def compose_send(self, **fields: Unpack[ComposeSendBody]) -> StatusResponse:
         """接口英文名：compose_send.
 
-        该接口用于发送普通邮件。
+        该接口用于发送普通邮件、日程邮件或会议邮件。
 
         to 中的 emails 和 userids 至少提供一项。提供 meeting 时须同时提供 schedule。
 
         https://developer.work.weixin.qq.com/document/path/97445
+        https://developer.work.weixin.qq.com/document/path/97854
+        https://developer.work.weixin.qq.com/document/path/97855
 
         Args:
             **fields: ComposeSendBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。

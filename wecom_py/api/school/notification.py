@@ -35,7 +35,7 @@ class NotificationAPI(WorkAPI):
     ) -> AddPendingSubsciberResponse:
         """接口英文名：add_pending_subsciber.
 
-        该接口用于批量导入家长。
+        该接口用于批量导入学校通知的家长名单。
 
         https://developer.work.weixin.qq.com/document/path/92310
 
@@ -62,7 +62,7 @@ class NotificationAPI(WorkAPI):
     ) -> StatusResponse:
         """接口英文名：del_pending_subsciber.
 
-        该接口用于批量删除家长。
+        该接口用于批量删除学校通知的家长导入记录。
 
         https://developer.work.weixin.qq.com/document/path/92310
 
@@ -117,7 +117,7 @@ class NotificationAPI(WorkAPI):
     ) -> GetPendingSubsciberResponse:
         """接口英文名：get_pending_subsciber.
 
-        该接口用于获取家长信息。
+        该接口用于查询学校通知的家长导入记录。
 
         https://developer.work.weixin.qq.com/document/path/92310
 
@@ -182,7 +182,7 @@ class NotificationAPI(WorkAPI):
     ) -> ListPendingSubsciberResponse:
         """接口英文名：list_pending_subsciber.
 
-        该接口用于获取家长列表。
+        该接口用于获取学校通知的已导入家长列表。
 
         https://developer.work.weixin.qq.com/document/path/92310
 
@@ -342,7 +342,7 @@ class NotificationAPI(WorkAPI):
     ) -> StatusResponse:
         """接口英文名：update_pending_subsciber.
 
-        该接口用于修改家长信息。
+        该接口用于修改学校通知的家长导入记录。
 
         https://developer.work.weixin.qq.com/document/path/92310
 

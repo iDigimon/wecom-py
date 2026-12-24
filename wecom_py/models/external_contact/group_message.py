@@ -23,7 +23,7 @@ class AddMsgTemplateBody(TypedDict, total=False):
     """创建企业群发的 JSON 业务字段.
 
     Attributes:
-        chat_type: 群发任务的类型，默认为single，表示发送给客户，group表示发送给客户群。
+        chat_type: 群发对象。single 表示客户，group 表示客户群，默认值为 single。
         external_user_id: 客户的externaluserid列表，仅在chat_type为single时有效，最多可一次指定1万个客户，协议字段 external_userid。
         chat_id_list: 客户群id列表，仅在chat_type为group时有效，最多可一次指定2000个客户群。指定群id之后，收到任务的群主无须再选择客户群，仅对4.1.10及以上版本的企业微信终端生效。
         tag_filter: 接收客户的标签筛选条件。
@@ -73,7 +73,7 @@ class GetGroupMsgListV2Body(TypedDict, total=False):
     """获取群发记录列表的 JSON 业务字段.
 
     Attributes:
-        chat_type: 群发任务的类型，默认为single，表示发送给客户，group表示发送给客户群。
+        chat_type: 查询的群发对象。single 表示客户，group 表示客户群，必填。
         start_time: 群发任务记录开始时间，必填。
         end_time: 群发任务记录结束时间，必填。
         creator: 群发任务创建人企业账号id。

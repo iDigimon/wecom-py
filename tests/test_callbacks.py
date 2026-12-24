@@ -914,10 +914,47 @@ def test_reply_inventory():
     )
     assert {getattr(replies, row["model"]) for row in rows} == reply_types
     assert len({row["id"] for row in rows}) == len(rows) == len(reply_types)
-    index = (FIXTURES.parents[1] / "API.md").read_text()
+    index = (FIXTURES.parents[1] / "API.md").read_text(encoding="utf-8")
+    groups = {
+        "message": "应用消息",
+        "event": "应用事件",
+        "suite": "套件与模板指令",
+        "model": "硬件型号票据",
+    }
+    roles = {
+        "self-built": "自建",
+        "customized": "代开发",
+        "third-party": "第三方",
+        "hardware": "型号",
+    }
+    kinds = {"none": "—", "message": "普通回复", "card": "卡片更新"}
+    table = {}
+    for line in index.split("### callback\n", 1)[1].splitlines():
+        if line.startswith("#### "):
+            heading = line.removeprefix("#### ")
+        elif line.startswith("| `"):
+            key, model, *details, links = line[2:-2].split(" | ")
+            key = key.strip("`")
+            assert key not in table
+            table[key] = (heading, model.strip("`"), details, links)
     for row in ROWS + rows:
-        entry = f"| `{row['id']}` | `{row['model']}` |"
-        assert (entry in index) == (not row.get("compatibility_only"))
+        key = row["id"]
+        if row.get("compatibility_only"):
+            assert key not in table
+            continue
+        heading, model, details, links = table.pop(key)
+        assert model == row["model"]
+        if "roles" in row:
+            assert heading == groups[key.partition(".")[0]]
+            assert details.pop(0) == "、".join(roles[r] for r in row["roles"])
+        else:
+            assert heading == "被动回复"
+        assert details == [kinds[row["reply"]]]
+        assert links == "、".join(
+            f"[{n}](https://developer.work.weixin.qq.com/document/path/{n})"
+            for n in row["sources"]
+        )
+    assert not table
 
 
 @pytest.mark.parametrize(

@@ -53,7 +53,7 @@ class AddStrategyTagBody(TypedDict, total=False):
 
     Attributes:
         strategy_id: 规则组id，必填。
-        group_id: 要查询的标签组id，返回该标签组以及其下的所有标签信息。
+        group_id: 要添加标签的已有标签组 ID。指定后忽略 group_name 和标签组的 order。
         group_name: 标签组名称，最长为30个字符。
         order: 标签组次序值。order值大的排序靠前。有效的值范围是[0, 2^32)。
         tag: 客户标签信息。
@@ -80,8 +80,8 @@ class DelCorpTagBody(TypedDict, total=False):
     """删除企业客户或班级标签的 JSON 业务字段.
 
     Attributes:
-        tag_id: 要查询的标签id，如果不填则获取该学校的所有班级标签，目前暂不支持标签组id。
-        group_id: 标签组id。
+        tag_id: 要删除的标签 ID 列表。
+        group_id: 要删除的标签组 ID 列表。
         agent_id: 企业应用标识，协议字段 agentid。
     """
 
@@ -94,8 +94,8 @@ class DelStrategyTagBody(TypedDict, total=False):
     """删除指定规则组下的企业客户标签的 JSON 业务字段.
 
     Attributes:
-        tag_id: 要查询的标签id。
-        group_id: 要查询的标签组id，返回该标签组以及其下的所有标签信息。
+        tag_id: 要删除的标签 ID 列表。
+        group_id: 要删除的标签组 ID 列表。
     """
 
     tag_id: list[str]
@@ -136,8 +136,8 @@ class GetCorpTagListBody(TypedDict, total=False):
     """获取企业客户或班级标签库的 JSON 业务字段.
 
     Attributes:
-        tag_id: 要查询的标签id，如果不填则获取该学校的所有班级标签，目前暂不支持标签组id。
-        group_id: 标签组id。
+        tag_id: 要查询的标签 ID 列表。未指定筛选条件时返回全部标签。
+        group_id: 仅企业客户标签支持。按标签组 ID 列表筛选，传入后忽略 tag_id。
     """
 
     tag_id: list[str]

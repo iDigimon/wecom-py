@@ -81,9 +81,9 @@ class MeetingRoomAPI(WorkAPI):
         Args:
             **fields: BookBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
                 meeting_room_id: 必填。会议室id，协议字段 meetingroom_id。
-                start_time: 必填。查询预定的起始时间，默认为当前时间。
-                end_time: 必填。查询预定的结束时间， 默认为明日0时。
-                booker: 必填。预定人的userid。
+                start_time: 必填。会议室预订开始时间，Unix 时间戳（秒）。
+                end_time: 必填。会议室预订结束时间，Unix 时间戳（秒）。
+                booker: 必填。预订人的 UserID。
                 subject: 会议主题。
                 attendees: 参与人的userid列表。
 

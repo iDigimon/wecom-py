@@ -153,6 +153,7 @@ class TopicAPI(WorkAPI):
         该接口用于获取指定的帖子列表和内容。
 
         https://developer.work.weixin.qq.com/document/path/101913
+        https://developer.work.weixin.qq.com/document/path/101922
 
         Args:
             **fields: GetPostListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
@@ -190,6 +191,7 @@ class TopicAPI(WorkAPI):
         该接口用于获取指定的评论列表和内容。
 
         https://developer.work.weixin.qq.com/document/path/101913
+        https://developer.work.weixin.qq.com/document/path/101922
 
         Args:
             **fields: GetReplyListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
@@ -326,6 +328,7 @@ class TopicAPI(WorkAPI):
         该接口用于贴表情/取消贴表情。
 
         https://developer.work.weixin.qq.com/document/path/101915
+        https://developer.work.weixin.qq.com/document/path/101924
 
         Args:
             **fields: PostEmojiBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
@@ -462,6 +465,7 @@ class TopicAPI(WorkAPI):
         该接口用于发送评论。
 
         https://developer.work.weixin.qq.com/document/path/101915
+        https://developer.work.weixin.qq.com/document/path/101924
 
         Args:
             **fields: SendReplyBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。

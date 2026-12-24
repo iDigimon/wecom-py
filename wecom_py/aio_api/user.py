@@ -378,6 +378,8 @@ class UserAPI(WorkAPI):
         该接口用于通过授权码获取企业成员身份。
 
         https://developer.work.weixin.qq.com/document/path/91193
+        https://developer.work.weixin.qq.com/document/path/91194
+        https://developer.work.weixin.qq.com/document/path/101021
 
         Args:
             code: 用户完成网页授权后取得的临时授权码。
@@ -546,6 +548,7 @@ class UserAPI(WorkAPI):
         代开发应用、第三方应用暂不支持此接口。
 
         https://developer.work.weixin.qq.com/document/path/95884
+        https://developer.work.weixin.qq.com/document/path/101521
 
         Args:
             **fields: OpenUserIdToUserIdBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。

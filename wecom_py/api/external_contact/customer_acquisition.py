@@ -241,7 +241,7 @@ class CustomerAcquisitionAPI(WorkAPI):
     def get_quota(self) -> CustomerAcquisitionQuotaResponse:
         """接口英文名：customer_acquisition_quota.
 
-        该接口用于查询剩余使用量。
+        该接口用于查询获客助手剩余额度。
 
         https://developer.work.weixin.qq.com/document/path/97375
 
@@ -260,11 +260,12 @@ class CustomerAcquisitionAPI(WorkAPI):
     def get_statistic(self, **fields: Unpack[StatisticBody]) -> StatisticResponse:
         """接口英文名：statistic.
 
-        该接口用于查询链接使用详情。
+        该接口用于查询获客链接使用详情。
 
         查询跨度不能超过30天。
 
         https://developer.work.weixin.qq.com/document/path/97375
+        https://developer.work.weixin.qq.com/document/path/99483
 
         Args:
             **fields: StatisticBody 定义的关键字参数。

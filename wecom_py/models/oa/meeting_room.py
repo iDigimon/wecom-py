@@ -100,9 +100,9 @@ class BookBody(TypedDict, total=False):
     Attributes:
         meeting_room_id: 会议室id，协议字段 meetingroom_id，必填。
         subject: 会议主题。
-        start_time: 查询预定的起始时间，默认为当前时间，必填。
-        end_time: 查询预定的结束时间， 默认为明日0时，必填。
-        booker: 预定人的userid，必填。
+        start_time: 会议室预订开始时间，Unix 时间戳（秒），必填。
+        end_time: 会议室预订结束时间，Unix 时间戳（秒），必填。
+        booker: 预订人的 UserID，必填。
         attendees: 参与人的userid列表。
     """
 

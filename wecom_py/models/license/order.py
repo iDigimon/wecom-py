@@ -137,7 +137,7 @@ class CreateNewOrderJobBody(TypedDict, total=False):
 
     Attributes:
         buy_list: 企业新购信息列表。每次最多传10个，每个jobid最多关联100000个BuyInfo，必填。
-        job_id: 多企业新购任务id：不传：默认创建一个新任务。有传：必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid。
+        job_id: 首次创建多企业新购任务时可省略。继续添加购买信息时传入首次返回的任务 ID，协议字段 jobid。
     """
 
     buy_list: Required[
@@ -180,7 +180,7 @@ class CreateRenewOrderJobBody(TypedDict, total=False):
     Attributes:
         corp_id: 企业id，协议字段 corpid，必填。
         account_list: 续期的账号列表，每次最多1000个。同一个jobid最多关联1000000个基础账号跟1000000个互通账号，必填。
-        job_id: 任务id，若不传则默认创建一个新任务。若指定第一次调用后拿到jobid，可以通过该接口将jobid关联多个userid，协议字段 jobid。
+        job_id: 首次创建续期任务时可省略。继续添加续期成员时传入首次返回的任务 ID，协议字段 jobid。
     """
 
     corp_id: Required[Annotated[str, Field(alias="corpid")]]
@@ -326,7 +326,7 @@ class NewOrderJobResultBody(TypedDict, total=False):
     """获取多企业新购订单提交结果的 JSON 业务字段.
 
     Attributes:
-        job_id: 多企业新购任务id：不传：默认创建一个新任务。有传：必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid，必填。
+        job_id: 查询已提交的多企业新购任务时使用的任务 ID，协议字段 jobid，必填。
     """
 
     job_id: Required[Annotated[str, Field(alias="jobid")]]
@@ -374,7 +374,7 @@ class SubmitNewOrderJobBody(TypedDict, total=False):
     """提交多企业新购订单的 JSON 业务字段.
 
     Attributes:
-        job_id: 多企业新购任务id：不传：默认创建一个新任务。有传：必须为第一次调用后返回的jobid，可以通过该接口将该任务关联多个新企业的购买账号信息，协议字段 jobid，必填。
+        job_id: 创建多企业新购任务时返回的任务 ID，协议字段 jobid，必填。
         buyer_user_id: 下单人，服务商企业内成员的明文userid。该userid必须登录过企业微信，并且企业微信已绑定微信，且必须为服务商企业内具有“购买接口许可”权限的管理员，协议字段 buyer_userid，必填。
     """
 
@@ -386,7 +386,7 @@ class SubmitOrderJobBody(TypedDict, total=False):
     """提交续期订单的 JSON 业务字段.
 
     Attributes:
-        job_id: 任务id，若不传则默认创建一个新任务。若指定第一次调用后拿到jobid，可以通过该接口将jobid关联多个userid，协议字段 jobid，必填。
+        job_id: 创建续期任务时返回的任务 ID，协议字段 jobid，必填。
         buyer_user_id: 下单人，服务商企业内成员的明文userid。该userid必须登录过企业微信，并且企业微信已绑定微信，且必须为服务商企业内具有“购买接口许可”权限的管理员，协议字段 buyer_userid，必填。
         account_duration: 账号购买时长，必填。
     """

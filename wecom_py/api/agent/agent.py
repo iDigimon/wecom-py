@@ -28,7 +28,7 @@ class AgentAPI(WorkAPI):
     ) -> StatusResponse:
         """接口英文名：claim_customized_app.
 
-        该接口用于自建应用迁移成代开发应用。
+        该接口用于将自建应用转为代开发应用或校验应用归属。
 
         https://developer.work.weixin.qq.com/document/path/99617
 
@@ -172,7 +172,7 @@ class AgentAPI(WorkAPI):
     ) -> StatusResponse:
         """接口英文名：migrate_to_customized_app.
 
-        该接口用于自建应用迁移成代开发自建应用。
+        该接口用于将自建应用关联到代开发应用模板。
 
         https://developer.work.weixin.qq.com/document/path/96072
 

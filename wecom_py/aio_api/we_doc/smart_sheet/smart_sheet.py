@@ -662,6 +662,7 @@ class SmartSheetAPI(WorkAPI):
         add_records 和 update_records 至少提供一项。
 
         https://developer.work.weixin.qq.com/document/path/101240
+        https://developer.work.weixin.qq.com/document/path/101241
 
         Args:
             key: 目标智能表格 Webhook 地址中的 key。

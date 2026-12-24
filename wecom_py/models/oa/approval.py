@@ -295,9 +295,9 @@ class ApplyEventBody(TypedDict, total=False):
     Attributes:
         creator_user_id: 申请人userid，此审批申请将以此员工身份提交，申请人需在应用可见范围内，协议字段 creator_userid，必填。
         template_id: 模板id。可在“获取审批申请详情”、“审批状态变化回调通知”中获得，也可在审批模板的模板编辑页面链接中获得。暂不支持通过接口提交[打卡补卡][调班]模板审批单，必填。
-        use_template_approver: 审批人模式：0-通过接口指定审批人、抄送人（此时process参数必填）; 1-使用此模板在管理后台设置的审批流程(需要保证审批流程中没有“申请人自选”节点)，支持条件审批。默认为0。
+        use_template_approver: 传 0 时自行指定审批流程。传 1 时使用管理后台配置的模板流程，模板中不能有“申请人自选”节点，必填。
         choose_department: 提单者提单部门id，不填默认为主部门。
-        process: 自定义审批流程，use_template_approver 为 0 或省略时必填。
+        process: 自定义审批流程。use_template_approver 为 0 时必填。
         apply_data: 表单控件的标识、类型与填写值，须匹配审批模板并提供所有必填控件的值，必填。
         summary_list: 显示在审批消息中的摘要，最多 3 行，必填。
     """
@@ -345,10 +345,10 @@ class GetApprovalInfoBody(TypedDict, total=False):
     """批量获取审批单号的 JSON 业务字段.
 
     Attributes:
-        start_time: 审批单提交的时间范围，开始时间，UNix时间戳，协议字段 starttime，必填。
-        end_time: 审批单提交的时间范围，结束时间，Unix时间戳，协议字段 endtime，必填。
-        new_cursor: 分页查询游标，默认为空串，后续使用返回的new_next_cursor进行分页拉取。
-        size: 每页请求的审批记录数。
+        start_time: 审批单提交时间范围的起点，Unix 时间戳（秒），协议字段 starttime，必填。
+        end_time: 审批单提交时间范围的终点，Unix 时间戳（秒），协议字段 endtime，必填。
+        new_cursor: 分页游标。首次传空字符串，后续传上次返回的 new_next_cursor，必填。
+        size: 每页请求的审批记录数，取值为 1 到 100，必填。
         filters: 筛选条件，可对批量拉取的审批申请设置约束条件，支持设置多个条件。
     """
 

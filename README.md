@@ -4,7 +4,7 @@
 [![Download count](https://img.shields.io/pypi/dm/wecom-py)](https://img.shields.io/pypi/dm/wecom-py)
 [![Supported Python versions](https://img.shields.io/pypi/pyversions/wecom-py.svg)](https://pypi.org/project/wecom-py/)
 
-用 Python 调用企业微信服务端接口，支持同步和异步调用。需要 Python 3.9 或更高版本。
+用 Python 调用企业微信服务端接口、接收回调并发送被动回复。同步和异步调用使用相同的参数和响应模型。需要 Python 3.9 或更高版本。
 
 [完整接口索引](https://github.com/iDigimon/wecom-py/blob/main/API.md) ·
 [通讯录](https://github.com/iDigimon/wecom-py/blob/main/API.md#user) ·
@@ -15,23 +15,27 @@
 [文档](https://github.com/iDigimon/wecom-py/blob/main/API.md#we_doc) ·
 [会议](https://github.com/iDigimon/wecom-py/blob/main/API.md#meeting)
 
-如无法访问 GitHub，可从 [PyPI 下载页](https://pypi.org/project/wecom-py/#files) 获取对应版本的源码包（`.tar.gz`），解压后打开根目录的 `API.md` 查看完整索引。
-
 ## 安装
 
-使用 pip 从 [PyPI](https://pypi.org/project/wecom-py/) 安装。
+本文示例适用于 **wecom-py 1.1.1**。使用 pip 从 [PyPI](https://pypi.org/project/wecom-py/) 安装。
 
 ```sh
-python -m pip install wecom-py
+python -m pip install wecom-py==1.1.1
 ```
 
 如果使用 uv 管理项目依赖，在你的项目目录执行以下命令。
 
 ```sh
-uv add wecom-py
+uv add wecom-py==1.1.1
 ```
 
-安装时使用包名 `wecom-py`，在 Python 中使用 `from wecom_py import Client` 导入客户端。
+安装时使用包名 `wecom-py`，导入时使用 `wecom_py`。下面的命令可以确认当前 Python 环境实际加载的版本。
+
+```sh
+python -c "import wecom_py; print(wecom_py.__version__)"
+```
+
+也可以从 [PyPI 下载页](https://pypi.org/project/wecom-py/#files)获取对应版本的源码包（`.tar.gz`），解压后查看根目录的 `API.md`。
 
 ## 读取通讯录成员
 
@@ -89,7 +93,14 @@ member = asyncio.run(read_member())
 
 ## 按业务选择资源
 
-在[接口索引](https://github.com/iDigimon/wecom-py/blob/main/API.md)中找到要调用的方法。方法路径的最后两段是类名和方法名，前面的部分是相对于 `wecom_py.api` 的模块路径。
+在[接口索引](https://github.com/iDigimon/wecom-py/blob/main/API.md)中按业务查找，也可以搜索中文接口名或 HTTP 路径。方法路径的最后两段是类名和方法名，前面的部分是相对于 `wecom_py.api` 或 `wecom_py.aio_api` 的模块路径。
+
+| 业务 | 同步导入 | 调用 |
+| --- | --- | --- |
+| [成员 ID 列表](https://github.com/iDigimon/wecom-py/blob/main/API.md#user) | `from wecom_py.api.user import UserAPI` | `UserAPI(client).list_id()` |
+| [商品图册](https://github.com/iDigimon/wecom-py/blob/main/API.md#external_contact) | `from wecom_py.api.external_contact.product import ProductAPI` | `ProductAPI(client).get_product_album_list()` |
+| [审批详情](https://github.com/iDigimon/wecom-py/blob/main/API.md#oa) | `from wecom_py.api.oa.approval import ApprovalAPI` | `ApprovalAPI(client).get_approval_detail(sp_no=sp_no)` |
+| [微盘文件](https://github.com/iDigimon/wecom-py/blob/main/API.md#we_drive) | `from wecom_py.api.we_drive.file import FileAPI` | `FileAPI(client).get_file_info(file_id=file_id)` |
 
 例如，查询[客户联系](https://github.com/iDigimon/wecom-py/blob/main/API.md#external_contact)中的商品图册和获客额度，可以用同一个客户端分别调用两个资源。应用需要具备对应权限。
 
@@ -106,6 +117,28 @@ with Client(app_id=os.environ["CORPID"], secret_id=os.environ["APP_SECRET"]) as 
 ```
 
 `page.product_list` 是当前页的商品列表。若 `page.next_cursor` 非空，下次查询时将它传给 `cursor`。通过 `quota.balance` 读取剩余获客额度。
+
+用 `help(ProductAPI.get_product_album_list)` 查看必填字段、条件限制和返回类型。顶层参数按方法签名填写，例如 `user_id` 会转换为协议字段 `userid`。嵌套字典按对应模型的字段填写，未建模的扩展字段保留协议拼写。
+
+## 下载临时素材
+
+将临时素材标识放入环境变量 `MEDIA_ID`。以下示例请求前 1024 个字节，同时读取响应状态和范围，便于判断服务器实际返回的内容。
+
+```python
+import os
+
+from wecom_py import Client
+from wecom_py.api.media import MediaAPI
+
+with Client(app_id=os.environ["CORPID"], secret_id=os.environ["APP_SECRET"]) as client:
+    download = MediaAPI(client).get(
+        media_id=os.environ["MEDIA_ID"], byte_range="bytes=0-1023", with_metadata=True
+    )
+    content = download.content
+    content_range = download.headers.get("Content-Range")
+```
+
+`download.status_code` 为 `206` 时，按 `Content-Range` 确认分段位置。省略 `byte_range` 可请求完整文件。省略 `with_metadata` 时，方法直接返回 `bytes`。上传时使用 `MediaAPI(client).upload(media_type="file", media=...)`，可传字节、二进制文件对象或含文件名的元组，从返回值读取 `media_id`。
 
 ## 发送应用消息
 
@@ -128,25 +161,26 @@ with Client(app_id=os.environ["CORPID"], secret_id=os.environ["APP_SECRET"]) as 
 
 `to_user`、`to_party` 和 `to_tag` 至少传一个。`msg_type` 决定内容字段，例如文本消息传 `text={"content": "你好"}`，图片消息传 `image={"media_id": media_id}`。先组装字典再调用 `send(**body)` 时，可将 `body` 标注为 `wecom_py.models.message.SendBody`，方便编辑器补全字段和检查类型。
 
-发送后可查看 `result.msg_id`。向多人发送时，检查 `result.invalid_user`、`result.invalid_party` 和 `result.invalid_tag`，确认是否有未送达的接收对象。
+发送后可查看 `result.msg_id`。向多人发送时，检查 `result.invalid_user`、`result.invalid_party` 和 `result.invalid_tag`，识别无效的成员、部门和标签。这些字段不能用来判断对方是否已读。
 
 ## 选择调用身份
 
 以下客户端都从 `wecom_py` 导入。请按[接口索引](https://github.com/iDigimon/wecom-py/blob/main/API.md)中列出的凭据和身份限制选择客户端。
 
-从 `0.1.0` 升级时，请去掉以下五个专用客户端类名中的 `Work` 前缀。默认客户端 `Client` 和各客户端的初始化参数保持不变。
-
 | 调用场景 | 客户端 | 初始化参数 |
 | --- | --- | --- |
 | 企业自建应用 | `Client` | `app_id`、`secret_id` |
 | 代开发应用 | `CustomizedClient` | `app_id`、`secret_id`（永久授权码） |
-| 第三方应用 | `ThirdPartyClient` | `suite_id`、`suite_secret`、`suite_ticket` 或 `ticket_store`。代企业调用另需 `auth_corp_id`、`permanent_code` |
+| 第三方应用 | `ThirdPartyClient` | 提供 `suite_id`、`suite_secret`，再从 `suite_ticket` 和 `ticket_store` 中选一项。代企业调用另需 `auth_corp_id`、`permanent_code` |
 | 服务商 | `ProviderClient` | `corp_id`、`provider_secret`。签名订单另需 `pay_key` |
 | 智能机器人 | `BotClient` | `bot_id`、`secret_id` |
-| 智能硬件 | `HardwareClient` | `model_id`、`model_secret`、`model_ticket` 或 `ticket_store`。访问设备另需 `device_sn`、`device_secret` |
+| 智能硬件 | `HardwareClient` | 提供 `model_id`、`model_secret`，再从 `model_ticket` 和 `ticket_store` 中选一项。访问设备另需 `device_sn`、`device_secret` |
 
-- **下游企业**可用上游应用的 `client.for_downstream(corp_id=..., agent_id=...)` 绑定目标应用。在上游连接关闭前使用派生客户端。
+客户端默认在进程内缓存访问令牌。同一身份可以复用客户端。需要直接读取令牌时，自建应用可用 `client.get_access_token()` 或 `await client.aget_access_token()`。第三方应用获取套件令牌用 `get_suite_access_token()`，服务商获取服务商令牌用 `get_provider_access_token()`。常规资源调用会自动取证。
+
+- **下游企业**可用上游应用的 `client.for_downstream(corp_id=..., agent_id=..., business_type=1)` 绑定目标应用。`business_type=1` 表示上下游，默认值 `0` 表示企业或局校互联。在上游连接关闭前使用派生客户端。
 - **群机器人 Webhook** 可使用无应用配置的 `Client()`。从 `wecom_py.api.webhook` 导入 `WebhookAPI`，调用 `WebhookAPI(client).send(...)` 时传入群机器人地址中的 `key`、`msg_type` 和对应消息内容。
+- **智能机器人主动回复**从 `wecom_py.api.ai_bot` 导入 `AiBotAPI`。调用 `AiBotAPI(client).reply(response_code=code, msg_type="markdown", markdown={"content": "已收到"})` 时，`code` 为本次回复的响应码，无需额外传访问令牌。
 
 ## 接收企业微信回调
 
@@ -185,7 +219,7 @@ def receive_text(message: TextMessage) -> TextReply:
     return TextReply(content="已收到你的消息。")
 ```
 
-在服务启动时注册处理函数。每次投递只调用最具体的匹配函数。可用 `Event` 接收未单独注册的已建模应用事件，用 `UnknownEvent` 接收尚未建模的应用事件，用 `Incoming` 兜底。未知字段保留在 `model_extra`，原始明文可从 `raw` 读取。完整列表见[回调与被动回复索引](https://github.com/iDigimon/wecom-py/blob/main/API.md#callback)。
+在服务启动时注册处理函数。每次投递只调用最具体的匹配函数。从 `wecom_py.callback.models` 导入 `Event` 或 `SuiteEvent`，可分别接收未单独注册的已建模应用事件或套件指令。用 `UnknownEvent` 接收能通过基础校验的未知分支，用 `Incoming` 兜底。票据由 SDK 处理。未知字段保留在 `model_extra`，原始明文可从 `raw` 读取。各分支允许的回复类型见[回调与被动回复索引](https://github.com/iDigimon/wecom-py/blob/main/API.md#callback)。
 
 ### 校验地址与分发请求
 
@@ -254,13 +288,17 @@ async def receive_async(query: dict[str, str], body: bytes) -> CallbackResponse:
 
 ### 选择接收身份
 
-| 回调来源 | 独立组件 | 已有客户端 |
+以下入口都需要传入 `token` 和 `encoding_aes_key`。表中列出独立创建组件时还要指定的身份参数。使用已有客户端时，由客户端提供相应的 ID。
+
+| 回调来源 | 独立组件和身份参数 | 已有客户端的实例方法 |
 | --- | --- | --- |
-| 自建应用 | `Callback.for_corp(corp_id=..., ...)` | `Client.callback(...)` |
-| 代开发应用数据 | `Callback.for_corp(role="customized", corp_id=..., ...)` | `CustomizedClient.callback(...)` |
-| 第三方授权企业数据 | `Callback.for_corp(role="third-party", corp_id=..., ...)` | 绑定了 `auth_corp_id` 的 `ThirdPartyClient.callback(...)` |
-| 套件或模板指令 | `Callback.for_suite(suite_id=..., ...)` | `ThirdPartyClient.suite_callback(...)`，代开发模板传 `role="customized"` |
-| 硬件型号票据 | `Callback.for_model(model_id=..., ...)` | `HardwareClient.callback(...)` |
+| 自建应用 | `Callback.for_corp`，传 `corp_id` | `Client.callback` |
+| 代开发应用数据 | `Callback.for_corp`，传 `corp_id` 和 `role="customized"` | `CustomizedClient.callback` |
+| 第三方授权企业数据 | `Callback.for_corp`，传 `corp_id` 和 `role="third-party"` | 绑定了 `auth_corp_id` 的 `ThirdPartyClient.callback` |
+| 套件或模板指令 | `Callback.for_suite`，传 `suite_id` | `ThirdPartyClient.suite_callback` |
+| 硬件型号票据 | `Callback.for_model`，传 `model_id` | `HardwareClient.callback` |
+
+接收代开发模板指令时，`Callback.for_suite` 和 `client.suite_callback` 都要传 `role="customized"`。
 
 使用服务端可信配置选择回调组件。第三方数据地址在验证和投递时可能对应不同的企业 ID，此时将服务商企业 ID 传给 `verify_id`，将授权企业 ID 传给 `corp_id`。不要直接信任请求中声明的租户或接收方。
 
@@ -268,7 +306,7 @@ async def receive_async(query: dict[str, str], body: bytes) -> CallbackResponse:
 
 ### 自动更新 Ticket
 
-将同一份存储交给回调和取证客户端。使用 `ticket_store` 时，省略原来的 `suite_ticket` 或 `model_ticket`。可以在收到首张票据前创建组件。
+分发套件或型号票据时必须配置 `ticket_store`。独立创建回调组件时，传入与取证客户端相同的存储。通过客户端创建时，组件会复用客户端的存储。此时省略 `suite_ticket` 或 `model_ticket`，可以在收到首张票据前创建组件。
 
 ```python
 import os
@@ -292,7 +330,7 @@ commands = client.suite_callback(
 
 [型号票据推送](https://developer.work.weixin.qq.com/document/path/96053)要求在 1 秒内响应。固定成功状态码和正文尚未核实。SDK 在存储确认后默认返回 HTTP 200 和空正文，可通过 `model_ack` 指定正文字节。接入前请在设备型号的测试环境核对应答。
 
-`result.ticket_update` 为 `saved`、`duplicate` 或 `stale`，分别表示已写入、重复或早于已有记录。票据从签发时间起有效 30 分钟。收到新票据不会强制刷新已有访问令牌。需要取证且无有效票据时抛出 `TicketError`。
+处理票据后，`result.ticket_update` 为 `saved`、`duplicate` 或 `stale`，分别表示已写入、重复或早于已有记录。其他回调的该字段为 `None`。票据从签发时间起有效 30 分钟。收到新票据不会强制刷新已有访问令牌。使用票据存储取证且无有效票据时抛出 `TicketError`。
 
 内存存储只在当前进程中有效。多进程服务可实现 `TicketStore` 的 `get` 和 `put`，在同一事务内调用 `record.compare(current)` 并按结果写入。参见[SQLite 共享存储和工单去重示例](https://github.com/iDigimon/wecom-py/blob/main/examples/callback.py)。示例数据库保存票据明文，请限制文件访问权限。
 
@@ -374,15 +412,18 @@ with Client(app_id=os.environ["CORPID"], secret_id=os.environ["APP_SECRET"]) as 
 
 ## 连接和异常处理
 
-同一身份的多次调用可以复用客户端。异步客户端应在同一个事件循环内使用。`with` 和 `async with` 会关闭 SDK 创建的连接。自行传入的 `http_client` 或 `async_http_client` 由调用方关闭。
+同步调用使用 `with` 或 `client.close()`。使用异步资源时，在同一个事件循环中复用客户端，通过 `async with` 或 `await client.aclose()` 释放 SDK 创建的连接。自行传入的 `http_client` 和 `async_http_client` 由调用方关闭。
+
+可从 `wecom_py` 导入 `WorkAPIError`、`WorkNetworkError`、`WorkSystemError` 和 `WorkTransportError`，从 `pydantic` 导入 `ValidationError`。
 
 | 情况 | 如何处理 |
 | --- | --- |
-| 参数或凭据无效 | 遇到 `TypeError`、`ValueError` 或 Pydantic `ValidationError` 时，检查参数类型、必填字段和身份配置。 |
-| 企业微信拒绝请求 | 捕获 `WorkAPIError`，根据 `code` 和 `status_code` 检查授权和可见范围。令牌失效时，客户端会清除对应缓存，下一次调用再获取令牌。 |
+| 参数或凭据无效 | 遇到 `TypeError`、`ValueError` 或 `ValidationError` 时，检查参数类型、必填字段和身份配置。 |
+| 企业微信拒绝请求 | 捕获 `WorkAPIError`，根据 `code` 和 `status_code` 检查授权和可见范围。令牌失效时，客户端只作废与本次请求匹配的缓存记录，下次调用再取证。 |
+| 业务响应格式不符 | 响应字段不符合声明的模型时也可能抛出 `ValidationError`。结合错误中的字段位置检查返回值，写操作应先核实执行结果。 |
 | 超时、网络或服务异常 | 捕获 `WorkNetworkError` 或 `WorkSystemError`，也可用 `WorkTransportError` 统一处理。 |
 
-默认超时为 10 秒，默认关闭重试（`max_retries=0`）。例如，创建客户端时传入 `max_retries=3`，允许重试的 GET、HEAD 请求最多发送 4 次。只有遇到可重试的网络异常或未携带业务错误的 HTTP 502、503、504 响应时，客户端才会重试。
+默认超时为 10 秒，默认关闭重试（`max_retries=0`）。例如，创建客户端时传入 `max_retries=3`，允许重试的 GET、HEAD 请求最多发送 4 次。只有遇到可重试的网络异常或未携带业务错误的 HTTP 502、503、504 响应时，客户端才会重试。POST、一次性登录码兑换和删除成员等有副作用的 GET 不会自动重放。
 
 同步和异步请求都采用指数退避。首次重试前最多等待 0.5 秒，之后上限逐次翻倍，单次最多等待 8 秒。每次等待时长都在 0 到当次上限之间均匀随机选取。异步等待不会阻塞事件循环。
 

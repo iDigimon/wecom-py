@@ -51,7 +51,7 @@ class ResignedAPI(WorkAPI):
     ) -> TransferResultResponse:
         """接口英文名：transfer_result.
 
-        该接口用于查询客户接替状态。
+        该接口用于查询离职成员的客户接替状态。
 
         https://developer.work.weixin.qq.com/document/path/94082
 

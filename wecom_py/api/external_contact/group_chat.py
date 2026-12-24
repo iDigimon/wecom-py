@@ -153,7 +153,7 @@ class GroupChatAPI(WorkAPI):
     ) -> GetNewExternalUserIdResponse:
         """接口英文名：get_new_external_userid.
 
-        该接口用于转换客户群成员external_userid。
+        该接口用于查询客户群成员的新 external_userid。
 
         自建应用暂不支持此接口。
 
@@ -211,7 +211,7 @@ class GroupChatAPI(WorkAPI):
     def get_statistic(self, **fields: Unpack[StatisticBody]) -> StatisticResponse:
         """接口英文名：statistic.
 
-        该接口用于按群主聚合的方式。
+        该接口用于按群主统计客户群数据。
 
         https://developer.work.weixin.qq.com/document/path/92133
 
@@ -247,7 +247,7 @@ class GroupChatAPI(WorkAPI):
     ) -> StatisticGroupByDayResponse:
         """接口英文名：statistic_group_by_day.
 
-        该接口用于按自然日聚合的方式。
+        该接口用于按自然日统计客户群数据。
 
         https://developer.work.weixin.qq.com/document/path/92133
 

@@ -29,12 +29,26 @@ def test_client_exports():
         assert not hasattr(client, "Work" + name)
 
 
+def test_installation_examples():
+    """Keep the pip and uv examples on the version described by the package."""
+    readme = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
+    requirement = f"wecom-py=={wecom_py.__version__}"
+    assert f"python -m pip install {requirement}" in readme.splitlines()
+    assert f"uv add {requirement}" in readme.splitlines()
+
+
 def test_pypi_documentation_links():
     """Check that README links work outside GitHub and match the API headings."""
     root = Path(__file__).resolve().parents[1]
     readme = (root / "README.md").read_text(encoding="utf-8")
     index = (root / "API.md").read_text(encoding="utf-8")
-    modules = set(re.findall(r"^### (\w+)$", index, re.MULTILINE))
+    headings = re.findall(r"^#{2,4} (.+)$", index, re.MULTILINE)
+    anchors = {heading.lower().replace(".", "") for heading in headings}
+    assert len(anchors) == len(headings)
+    for fragment in re.findall(r"\]\(#([^)]+)\)", index):
+        assert fragment in anchors, fragment
+    for fragment in re.findall(r"\]\(README\.md#([^)]+)\)", index):
+        assert f"## {fragment}" in readme.splitlines()
     links = re.findall(r"\]\(([^)]+)\)", readme)
     api_url = "https://github.com/iDigimon/wecom-py/blob/main/API.md"
     assert api_url in links
@@ -43,7 +57,7 @@ def test_pypi_documentation_links():
         assert target.scheme == "https" and target.hostname, link
         if target.path.endswith("/API.md"):
             assert target._replace(fragment="").geturl() == api_url
-            assert not target.fragment or target.fragment in modules, link
+            assert not target.fragment or target.fragment in anchors, link
 
 
 def test_lean_import():

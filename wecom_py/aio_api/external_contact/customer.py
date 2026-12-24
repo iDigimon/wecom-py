@@ -195,7 +195,7 @@ class CustomerAPI(WorkAPI):
     ) -> FromServiceExternalUserIdResponse:
         """接口英文名：from_service_external_userid.
 
-        该接口用于external_userid转换。
+        该接口用于将代开发或第三方应用的客户 ID 转为自建应用的客户 ID。
 
         代开发应用、第三方应用暂不支持此接口。
 
@@ -276,7 +276,7 @@ class CustomerAPI(WorkAPI):
     ) -> GetNewExternalUserIdResponse:
         """接口英文名：get_new_external_userid.
 
-        该接口用于转换external_userid。
+        该接口用于查询客户的新 external_userid。
 
         自建应用暂不支持此接口。
 
@@ -307,7 +307,7 @@ class CustomerAPI(WorkAPI):
     ) -> TransferResultResponse:
         """接口英文名：transfer_result.
 
-        该接口用于查询客户接替状态。
+        该接口用于查询在职成员的客户接替状态。
 
         https://developer.work.weixin.qq.com/document/path/94088
 
@@ -486,7 +486,7 @@ class CustomerAPI(WorkAPI):
     ) -> ToServiceExternalUserIdResponse:
         """接口英文名：to_service_external_userid.
 
-        该接口用于代开发应用external_userid转换。
+        该接口用于将代开发应用的客户 ID 转为服务商第三方应用的客户 ID。
 
         https://developer.work.weixin.qq.com/document/path/95195
 

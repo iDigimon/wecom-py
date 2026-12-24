@@ -35,7 +35,7 @@ class GroupMessageAPI(WorkAPI):
 
         Args:
             **fields: AddMsgTemplateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
-                chat_type: 群发任务的类型，默认为single，表示发送给客户，group表示发送给客户群。
+                chat_type: 群发对象。single 表示客户，group 表示客户群，默认值为 single。
                 external_user_id: 客户的externaluserid列表，仅在chat_type为single时有效，
                     最多可一次指定1万个客户，协议字段 external_userid。
                 chat_id_list: 客户群id列表，仅在chat_type为group时有效，最多可一次指定2000个客户群。
@@ -105,7 +105,7 @@ class GroupMessageAPI(WorkAPI):
 
         Args:
             **fields: GetGroupMsgListV2Body 定义的关键字参数。除必填项和注明条件的字段外均可省略。
-                chat_type: 必填。群发任务的类型，默认为single，表示发送给客户，group表示发送给客户群。
+                chat_type: 必填。查询的群发对象。single 表示客户，group 表示客户群。
                 start_time: 必填。群发任务记录开始时间。
                 end_time: 必填。群发任务记录结束时间。
                 creator: 群发任务创建人企业账号id。

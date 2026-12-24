@@ -176,6 +176,64 @@ def test_resources():
             check_fields(doc, model)
 
 
+def test_index_sources():
+    """Verify every HTTP row against its contract and runtime implementation."""
+    records = {
+        row["resource"].removeprefix("api."): row
+        for row in map(
+            json.loads,
+            (ROOT / "tests/fixtures/contracts.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines(),
+        )
+    }
+    index = (ROOT / "API.md").read_text(encoding="utf-8")
+    roles = {"self-built": "自建", "customized": "代开发", "third-party": "第三方"}
+    section = ""
+    for line in index.splitlines():
+        if line.startswith(("### ", "#### ")):
+            section = line.split(maxsplit=1)[1]
+        if not re.search(r"`(?:GET|POST) /cgi-bin/", line):
+            continue
+        docs, resource, auth, denied, result, request = line[2:-2].split(" | ")
+        name = resource.split("`")[1]
+        row = records.pop(name)
+        module, cls, method = name.rsplit(".", 2)
+        assert section == module
+        owner = getattr(import_module("wecom_py.api." + module), cls)
+        implementation = inspect.unwrap(getattr(owner, method))
+        path = implementation.__module__.replace(".", "/") + ".py"
+        lines, first = inspect.getsourcelines(implementation)
+        number = next(
+            n
+            for n, text in enumerate(lines, first)
+            if text.lstrip().startswith(f"def {method}(")
+        )
+        assert resource == f"[`{name}`]({path}#L{number})"
+        assert auth == row["auth"]
+        assert denied == ("、".join(roles[key] for key in row["unsupported"]) or "—")
+        assert request == f"`{row['method']} {row['path']}`"
+        assert f"[{row['title']}]({row['source_url']})" in docs
+        for label, page in row.get("related_docs", {}).items():
+            url = f"https://developer.work.weixin.qq.com/document/path/{page}"
+            assert f"[{label}]({url})" in docs
+            assert url in inspect.getdoc(implementation)
+
+        annotation = get_type_hints(implementation)["return"]
+        if annotation is bytes:
+            assert result == "`bytes`"
+            continue
+        choices = get_args(annotation) or (annotation,)
+        (model,) = [choice for choice in choices if choice is not bytes]
+        path = model.__module__.replace(".", "/") + ".py"
+        prefix = f"[`{row['response']}`]({path}#L"
+        assert result.startswith(prefix) and result.endswith(")")
+        number = int(result[len(prefix) : -1])
+        source = (ROOT / path).read_text(encoding="utf-8").splitlines()
+        assert re.match(rf"class {model.__name__}\b", source[number - 1])
+    assert not records
+
+
 def test_list_operations():
     """Keep list operations on their business resource with their original names."""
     for package in ("api", "aio_api"):

@@ -78,7 +78,13 @@ class Recorder:
             assert params == {"type": "file"}
             assert b"filelength=5" in request.content and b"hello" in request.content
             return httpx.Response(200, json={"media_id": "example"})
-        assert path == "/cgi-bin/media/get" and params == {"media_id": "example"}
+        assert path == "/cgi-bin/media/get"
+        if params == {"media_id": "sample"}:
+            assert request.headers["Range"] == "bytes=0-1023"
+            return httpx.Response(
+                206, headers={"Content-Range": "bytes 0-1023/2048"}, content=b"x" * 1024
+            )
+        assert params == {"media_id": "example"}
         if "Range" in request.headers:
             assert request.headers["Range"] == "bytes=0-4"
             return httpx.Response(
@@ -211,6 +217,7 @@ def test_examples(monkeypatch, tmp_path):
         USER_ID="member",
         AGENT_ID="1",
         MESSAGE_TEXT="example",
+        MEDIA_ID="sample",
     ).items():
         monkeypatch.setenv(key, value)
     monkeypatch.setattr(
@@ -241,7 +248,7 @@ def test_examples(monkeypatch, tmp_path):
         flags=re.M | re.S,
     )
     snippets = re.findall(r"^```python\n(.*?)^```", examples, re.M | re.S)
-    assert len(snippets) == 5
+    assert len(snippets) == 6
     for index, source in enumerate(snippets):
         path = tmp_path / f"example_{index}.py"
         path.write_text(source, encoding="utf-8")
@@ -259,12 +266,18 @@ def test_examples(monkeypatch, tmp_path):
             assert namespace["page"].product_list == []
             assert namespace["page"].next_cursor == "next"
             assert namespace["quota"].balance == 0
+        elif "download" in namespace:
+            assert namespace["download"].status_code == 206
+            assert namespace["content"] == b"x" * 1024
+            assert namespace["content_range"] == "bytes 0-1023/2048"
         else:
             assert namespace["result"].msg_id == "delivered"
     assert trace.paths == ["/cgi-bin/gettoken", "/cgi-bin/user/get"] * 4 + [
         "/cgi-bin/gettoken",
         "/cgi-bin/externalcontact/get_product_album_list",
         "/cgi-bin/externalcontact/customer_acquisition_quota",
+        "/cgi-bin/gettoken",
+        "/cgi-bin/media/get",
         "/cgi-bin/gettoken",
         "/cgi-bin/message/send",
         "/cgi-bin/gettoken",

@@ -35,6 +35,7 @@ class TagAPI(WorkAPI):
         该接口用于添加企业客户或班级标签。
 
         https://developer.work.weixin.qq.com/document/path/92305
+        https://developer.work.weixin.qq.com/document/path/92117
 
         Args:
             **fields: AddCorpTagBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
@@ -70,7 +71,7 @@ class TagAPI(WorkAPI):
         Args:
             **fields: AddStrategyTagBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
                 strategy_id: 必填。规则组id。
-                group_id: 要查询的标签组id，返回该标签组以及其下的所有标签信息。
+                group_id: 要添加标签的已有标签组 ID。指定后忽略 group_name 和标签组的 order。
                 group_name: 标签组名称，最长为30个字符。
                 order: 标签组次序值。order值大的排序靠前。有效的值范围是[0, 2^32)。
                 tag: 客户标签信息。每项须含 name。
@@ -97,11 +98,12 @@ class TagAPI(WorkAPI):
         tag_id 和 group_id 至少提供一项。
 
         https://developer.work.weixin.qq.com/document/path/92305
+        https://developer.work.weixin.qq.com/document/path/92117
 
         Args:
             **fields: DelCorpTagBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
-                tag_id: 要查询的标签id，如果不填则获取该学校的所有班级标签，目前暂不支持标签组id。
-                group_id: 标签组id。
+                tag_id: 要删除的标签 ID 列表。
+                group_id: 要删除的标签组 ID 列表。
                 agent_id: 企业应用标识，协议字段 agentid。
 
         Returns:
@@ -133,8 +135,8 @@ class TagAPI(WorkAPI):
 
         Args:
             **fields: DelStrategyTagBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
-                tag_id: 要查询的标签id。
-                group_id: 要查询的标签组id，返回该标签组以及其下的所有标签信息。
+                tag_id: 要删除的标签 ID 列表。
+                group_id: 要删除的标签组 ID 列表。
 
         Returns:
             StatusResponse 对象，保留微信返回的业务字段。
@@ -158,6 +160,7 @@ class TagAPI(WorkAPI):
         该接口用于编辑企业客户或班级标签。
 
         https://developer.work.weixin.qq.com/document/path/92305
+        https://developer.work.weixin.qq.com/document/path/92117
 
         Args:
             **fields: EditCorpTagBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
@@ -217,11 +220,12 @@ class TagAPI(WorkAPI):
         该接口用于获取企业客户或班级标签库。
 
         https://developer.work.weixin.qq.com/document/path/92305
+        https://developer.work.weixin.qq.com/document/path/92117
 
         Args:
             **fields: GetCorpTagListBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
-                tag_id: 要查询的标签id，如果不填则获取该学校的所有班级标签，目前暂不支持标签组id。
-                group_id: 标签组id。
+                tag_id: 要查询的标签 ID 列表。未指定筛选条件时返回全部标签。
+                group_id: 仅企业客户标签支持。按标签组 ID 列表筛选，传入后忽略 tag_id。
 
         Returns:
             GetCorpTagListResponse 对象，保留微信返回的业务字段。

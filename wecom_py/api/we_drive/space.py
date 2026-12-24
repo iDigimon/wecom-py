@@ -56,7 +56,7 @@ class SpaceAPI(WorkAPI):
     ) -> NewSpaceInfoResponse:
         """接口英文名：new_space_info.
 
-        该接口用于获取空间信息。
+        该接口用于获取微盘空间成员、权限及安全设置。
 
         https://developer.work.weixin.qq.com/document/path/97878
 
@@ -105,7 +105,7 @@ class SpaceAPI(WorkAPI):
     def get_space_info(self, **fields: Unpack[SpaceInfoBody]) -> SpaceInfoResponse:
         """接口英文名：space_info.
 
-        该接口用于获取空间信息。
+        该接口用于查询微盘空间信息及成员权限。
 
         https://developer.work.weixin.qq.com/document/path/93026
 

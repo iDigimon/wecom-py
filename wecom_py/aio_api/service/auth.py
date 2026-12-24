@@ -81,7 +81,7 @@ class AuthAPI(WorkAPI):
     async def get_auth_info(self) -> GetAuthInfoResponse:
         """接口英文名：get_auth_info.
 
-        该接口用于查询授权企业的应用授权信息。
+        该接口用于查询企业授权信息及微信插件关注二维码。
 
         https://developer.work.weixin.qq.com/document/path/90604
 
@@ -103,7 +103,7 @@ class AuthAPI(WorkAPI):
     async def get_auth_info_v2(self) -> GetAuthInfoV2Response:
         """接口英文名：get_auth_info.
 
-        该接口用于查询授权企业的应用授权信息。
+        该接口用于查询企业授权信息（V2，不获取插件二维码）。
 
         https://developer.work.weixin.qq.com/document/path/100779
 
@@ -285,6 +285,7 @@ class AuthAPI(WorkAPI):
         该接口用于获取第三方应用或代开发模板的调用凭据。
 
         https://developer.work.weixin.qq.com/document/path/90600
+        https://developer.work.weixin.qq.com/document/path/97162
 
         Returns:
             SuiteTokenResponse 对象，保留微信返回的业务字段。
