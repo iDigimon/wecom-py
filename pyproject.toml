@@ -40,6 +40,7 @@ Repository = "https://github.com/iDigimon/wecom-py"
 Issues = "https://github.com/iDigimon/wecom-py/issues"
 
 [dependency-groups]
+coverage = ["coverage>=7.18 ; python_version >= '3.11'"]
 dev = ["packaging>=23", "pytest>=8", "ruff>=0.11,<1"]
 typing = ["pyright==1.1.414"]
 

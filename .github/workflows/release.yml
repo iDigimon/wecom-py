@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   validate:
-    uses: ./.github/workflows/ci.yml
+    uses: ./.github/workflows/tests.yml
 
   build:
     needs: validate

@@ -1,8 +1,15 @@
 # wecom-py
 
+[![CI][ci-image]][ci-url]
+[![Codecov][cov-image]][cov-url]
 [![PyPI version](https://badge.fury.io/py/wecom-py.svg)](https://badge.fury.io/py/wecom-py)
 [![Download count](https://img.shields.io/pypi/dm/wecom-py)](https://img.shields.io/pypi/dm/wecom-py)
 [![Supported Python versions](https://img.shields.io/pypi/pyversions/wecom-py.svg)](https://pypi.org/project/wecom-py/)
+
+[ci-image]: https://github.com/iDigimon/wecom-py/actions/workflows/ci.yml/badge.svg
+[ci-url]: https://github.com/iDigimon/wecom-py/actions/workflows/ci.yml
+[cov-image]: https://codecov.io/gh/iDigimon/wecom-py/branch/main/graph/badge.svg
+[cov-url]: https://codecov.io/gh/iDigimon/wecom-py
 
 用 Python 调用企业微信服务端接口、接收回调并发送被动回复。选择客户端身份后，直接从实例调用该身份可用的方法。同步和异步调用使用相同的业务参数和响应模型。需要 Python 3.9 或更高版本。
 
