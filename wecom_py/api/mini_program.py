@@ -35,6 +35,7 @@ class MiniProgramAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/miniprogram/jscode2session",
+            allow_retry=False,
             params=JsCodeToSessionParams(js_code=js_code).to_payload(),
             result_processor=response_parser(JsCodeToSessionResponse),
         )

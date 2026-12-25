@@ -1,9 +1,11 @@
 """学生缴费与订单的数据模型."""
 
-from pydantic import Field
+from typing import Optional
+
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, StatusResponse
+from ...core.models import JSONObject, StatusResponse
 
 
 class GetPaymentResultBody(TypedDict, total=False):
@@ -25,9 +27,9 @@ class GetPaymentResultResponse(StatusResponse):
         payment_result: 学生付款信息列表，详情见PayInfo说明。
     """
 
-    project_name: JSONValue = Field(None, description="project_name")
-    amount: JSONValue = Field(None, description="amount")
-    payment_result: JSONValue = Field(
+    project_name: Optional[str] = Field(None, description="project_name")
+    amount: Optional[StrictInt] = Field(None, description="amount")
+    payment_result: Optional[list[JSONObject]] = Field(
         None, description="学生付款信息列表，详情见PayInfo说明"
     )
 
@@ -52,5 +54,5 @@ class GetTradeResponse(StatusResponse):
         pay_time: 交易时间。
     """
 
-    transaction_id: JSONValue = Field(None, description="微信交易单号")
-    pay_time: JSONValue = Field(None, description="交易时间")
+    transaction_id: Optional[str] = Field(None, description="微信交易单号")
+    pay_time: Optional[StrictInt] = Field(None, description="交易时间")

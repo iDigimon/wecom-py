@@ -16,7 +16,15 @@ import httpx
 import pytest
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-from wecom_py import Client, CustomizedClient, HardwareClient, ThirdPartyClient
+from wecom_py import (
+    AsyncHardwareClient,
+    AsyncThirdPartyClient,
+    Client,
+    CustomizedClient,
+    HardwareClient,
+    ThirdPartyClient,
+    TokenManager,
+)
 from wecom_py.callback import Callback, MemoryTicketStore, TicketRecord, models, replies
 from wecom_py.exceptions import (
     CallbackConfigError,
@@ -427,20 +435,24 @@ def test_client_factories():
     body, query = packet(BODIES["message.text"])
     challenge, args = packet(b"url check", "provider")
     echo = ET.fromstring(challenge).findtext("Encrypt")
-    for cls in (Client, CustomizedClient):
-        with cls(app_id="corp") as client:
+    with Client(corp_id="corp") as receiver:
+        assert receiver.callback(**CONFIG).dispatch(body, **query).body == b""
+    for application in (
+        Client(corp_id="corp", secret="example"),
+        CustomizedClient(corp_id="corp", permanent_code="grant"),
+    ):
+        with application as client:
             assert client.callback(**CONFIG).dispatch(body, **query).body == b""
             downstream = client.for_downstream(
                 corp_id="other", agent_id=1, business_type=1
             )
-            with pytest.raises(CallbackConfigError):
-                downstream.callback(**CONFIG)
+            assert not hasattr(downstream, "callback")
     with ThirdPartyClient(
         suite_id="suite",
         suite_secret="unused",
-        auth_corp_id="corp",
         ticket_store=MemoryTicketStore(),
-    ) as client:
+    ) as suite:
+        client = suite.for_corp(auth_corp_id="corp", permanent_code="grant")
         cb = client.callback(**CONFIG, verify_id="provider")
         assert cb.verify_url(echostr=echo, **args) == b"url check"
         assert cb.dispatch(body, **query).body == b""
@@ -466,10 +478,11 @@ def test_personal_third_party(monkeypatch):
     monkeypatch.setattr("time.time", lambda: NOW)
     backend = MemoryTicketStore()
     with ThirdPartyClient(
-        suite_id="suite", suite_secret="test", auth_corp_id="corp", ticket_store=backend
-    ) as client:
+        suite_id="suite", suite_secret="test", ticket_store=backend
+    ) as suite_client:
+        client = suite_client.for_corp(auth_corp_id="corp", permanent_code="grant")
         app = client.callback(**CONFIG, personal=True)
-        suite = client.suite_callback(**CONFIG, personal=True)
+        suite = suite_client.suite_callback(**CONFIG, personal=True)
         with pytest.raises(CallbackConfigError):
             client.callback(**CONFIG, personal=True, verify_id="provider")
     with pytest.raises(CallbackConfigError):
@@ -533,6 +546,7 @@ def test_ticket_updates(monkeypatch):
     now = [NOW]
     monkeypatch.setattr("time.time", lambda: now[0])
     monkeypatch.setattr("wecom_py._session.time", lambda: now[0])
+    monkeypatch.setattr("wecom_py.core.session.time", lambda: now[0])
     reads = []
     writes = []
     requests = []
@@ -583,11 +597,40 @@ def test_ticket_updates(monkeypatch):
             200, json={kind + "_access_token": "issued", "expires_in": 30}
         )
 
-    from wecom_py.aio_api.open_hw.model import ModelAPI as AsyncModelAPI
-    from wecom_py.aio_api.service.auth import AuthAPI as AsyncAuthAPI
-    from wecom_py.api.open_hw.model import ModelAPI
-
     store = Store()
+    manager = TokenManager()
+
+    async def read_tickets():
+        """Read fresh tickets on worker threads with native asynchronous transport."""
+        async with (
+            httpx.AsyncClient(
+                transport=httpx.MockTransport(handle), trust_env=False
+            ) as http,
+            AsyncThirdPartyClient(
+                suite_id="suite",
+                suite_secret="secret",
+                ticket_store=store,
+                token_manager=manager,
+                http_client=http,
+            ) as suite,
+            AsyncHardwareClient(
+                model_id="model",
+                model_secret="secret",
+                ticket_store=store,
+                token_manager=manager,
+                http_client=http,
+            ) as hardware,
+        ):
+            assert await suite.get_suite_access_token() == "issued"
+            assert (
+                requests[-1] == ("suite", "new") and reads[-1] != threading.get_ident()
+            )
+            await suite.service.auth.get_suite_token()
+            assert reads[-1] != threading.get_ident()
+            await hardware.open_hw.model.get_model_token()
+            assert reads[-1] != threading.get_ident()
+            assert requests[-1] == ("model", "test-ticket")
+
     pool = httpx.Client(transport=httpx.MockTransport(handle), trust_env=False)
     with (
         pool,
@@ -595,12 +638,14 @@ def test_ticket_updates(monkeypatch):
             suite_id="suite",
             suite_secret="secret",
             ticket_store=store,
+            token_manager=manager,
             http_client=pool,
         ) as app,
         HardwareClient(
             model_id="model",
             model_secret="secret",
             ticket_store=store,
+            token_manager=manager,
             http_client=pool,
         ) as hw,
     ):
@@ -609,7 +654,7 @@ def test_ticket_updates(monkeypatch):
         with pytest.raises(TicketError):
             app.get_suite_access_token()
         with pytest.raises(TicketError):
-            ModelAPI(hw).get_model_token()
+            hw.open_hw.model.get_model_token()
         assert not requests
         body, query = packet(BODIES["suite.suite_ticket"], "suite")
         assert cb.dispatch(body, **query).ticket_update == "saved"
@@ -629,18 +674,11 @@ def test_ticket_updates(monkeypatch):
             ("suite", "test-ticket")
         ]
         now[0] += 20
-        assert asyncio.run(app.aget_suite_access_token()) == "issued"
-        assert requests[-1] == ("suite", "new") and reads[-1] != threading.get_ident()
-        asyncio.run(AsyncAuthAPI(app).get_suite_token())
-        assert reads[-1] != threading.get_ident()
         data, sign = packet(BODIES["model.model_ticket"], "model")
         assert model.dispatch(data, **sign).ticket_update == "saved"
-        assert ModelAPI(hw).get_model_token().model_access_token == "issued"
-        asyncio.run(AsyncModelAPI(hw).get_model_token())
-        assert reads[-1] != threading.get_ident() and requests[-1] == (
-            "model",
-            "test-ticket",
-        )
+        assert hw.open_hw.model.get_model_token().model_access_token == "issued"
+        asyncio.run(read_tickets())
+        assert app.get_suite_access_token() == "issued" and len(requests) == 5
         now[0] = NOW + 1800
         assert store.get("model_ticket", "model") is None
         assert store.get("suite_ticket", "suite").value == "new"

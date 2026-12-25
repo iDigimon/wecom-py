@@ -1,11 +1,11 @@
 """企业微信 report.patrol 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, StatusResponse
+from ...core.models import JSONObject, StatusResponse
 
 
 class CategoryStatisticBody(TypedDict, total=False):
@@ -25,7 +25,9 @@ class CategoryStatisticResponse(StatusResponse):
         dashboard_list: 分类统计看板列表。
     """
 
-    dashboard_list: JSONValue = Field(None, description="dashboard_list")
+    dashboard_list: Optional[list[JSONObject]] = Field(
+        None, description="dashboard_list"
+    )
 
 
 class GetCorpStatusBody(TypedDict, total=False):
@@ -50,12 +52,12 @@ class GetCorpStatusResponse(StatusResponse):
         total_solved: 累计办结。
     """
 
-    processing: JSONValue = Field(None, description="办理中")
-    added_today: JSONValue = Field(None, description="今日上报")
-    solved_today: JSONValue = Field(None, description="今日办结")
-    total_case: JSONValue = Field(None, description="累计上报")
-    to_be_assigned: JSONValue = Field(None, description="待分配")
-    total_solved: JSONValue = Field(None, description="累计办结")
+    processing: Optional[StrictInt] = Field(None, description="办理中")
+    added_today: Optional[StrictInt] = Field(None, description="今日上报")
+    solved_today: Optional[StrictInt] = Field(None, description="今日办结")
+    total_case: Optional[StrictInt] = Field(None, description="累计上报")
+    to_be_assigned: Optional[StrictInt] = Field(None, description="待分配")
+    total_solved: Optional[StrictInt] = Field(None, description="累计办结")
 
 
 class GetGridInfoResponse(StatusResponse):
@@ -65,7 +67,7 @@ class GetGridInfoResponse(StatusResponse):
         grid_list: 业务网格列表。
     """
 
-    grid_list: JSONValue = Field(None, description="grid_list")
+    grid_list: Optional[list[JSONObject]] = Field(None, description="grid_list")
 
 
 class GetOrderInfoBody(TypedDict, total=False):
@@ -85,7 +87,7 @@ class GetOrderInfoResponse(StatusResponse):
         order_info: 上报工单详情。
     """
 
-    order_info: JSONValue = Field(None, description="order_info")
+    order_info: Optional[JSONObject] = Field(None, description="order_info")
 
 
 class GetOrderListBody(TypedDict, total=False):
@@ -112,10 +114,10 @@ class GetOrderListResponse(StatusResponse):
         order_list: 满足查询条件的工单列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None, description="获取下一页数据的凭据，为空字符串代表是最后一页"
     )
-    order_list: JSONValue = Field(None, description="order_list")
+    order_list: Optional[list[JSONObject]] = Field(None, description="order_list")
 
 
 class GetUserStatusBody(TypedDict, total=False):
@@ -137,6 +139,6 @@ class GetUserStatusResponse(StatusResponse):
         solved_today: 今日办结。
     """
 
-    processing: JSONValue = Field(None, description="办理中")
-    added_today: JSONValue = Field(None, description="今日上报")
-    solved_today: JSONValue = Field(None, description="今日办结")
+    processing: Optional[StrictInt] = Field(None, description="办理中")
+    added_today: Optional[StrictInt] = Field(None, description="今日上报")
+    solved_today: Optional[StrictInt] = Field(None, description="今日办结")

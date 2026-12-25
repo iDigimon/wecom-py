@@ -1,9 +1,11 @@
 """家长添加老师的规则的数据模型."""
 
-from pydantic import Field
+from typing import Optional, Union
+
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue, StatusResponse
+from ...core.models import JSONObject, StatusResponse
 
 
 class AddFollowRuleBody(TypedDict, total=False):
@@ -25,7 +27,7 @@ class AddFollowRuleResponse(StatusResponse):
         rule_id: 添加的规则id。
     """
 
-    rule_id: JSONValue = Field(None, description="添加的规则id")
+    rule_id: Optional[Union[StrictInt, str]] = Field(None, description="添加的规则id")
 
 
 class DelFollowRuleBody(TypedDict, total=False):
@@ -59,6 +61,6 @@ class ListFollowRuleResponse(StatusResponse):
         follow_rule: 企业关注者（家长）可以添加企业成员（老师）好友的规则。
     """
 
-    follow_rule: JSONValue = Field(
+    follow_rule: Optional[list[JSONObject]] = Field(
         None, description="企业关注者（家长）可以添加企业成员（老师）好友的规则"
     )

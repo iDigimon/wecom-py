@@ -37,6 +37,7 @@ class AgentAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/school/agent/get_allow_scope",
+            allow_retry=True,
             params=AgentIdParams(agent_id=agent_id).to_payload(),
             result_processor=response_parser(GetAllowScopeResponse),
         )

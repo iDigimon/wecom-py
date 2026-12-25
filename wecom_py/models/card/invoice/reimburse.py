@@ -1,11 +1,11 @@
 """企业微信 card.invoice.reimburse 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ....core.models import JSONValue, RequestFields
+from ....core.models import JSONObject, RequestFields
 from ....core.models import StatusResponse as StatusResponse
 
 
@@ -47,14 +47,14 @@ class GetInvoiceInfoResponse(StatusResponse):
         user_info: 用户资料。
     """
 
-    card_id: JSONValue = Field(None, description="card_id")
-    begin_time: JSONValue = Field(None, description="begin_time")
-    end_time: JSONValue = Field(None, description="end_time")
-    open_id: JSONValue = Field(None, alias="openid", description="openid")
-    type: JSONValue = Field(None, description="type")
-    payee: JSONValue = Field(None, description="payee")
-    detail: JSONValue = Field(None, description="detail")
-    user_info: JSONValue = Field(None, description="user_info")
+    card_id: Optional[str] = Field(None, description="card_id")
+    begin_time: Optional[StrictInt] = Field(None, description="begin_time")
+    end_time: Optional[StrictInt] = Field(None, description="end_time")
+    open_id: Optional[str] = Field(None, alias="openid", description="openid")
+    type: Optional[str] = Field(None, description="type")
+    payee: Optional[str] = Field(None, description="payee")
+    detail: Optional[str] = Field(None, description="detail")
+    user_info: Optional[JSONObject] = Field(None, description="user_info")
 
 
 class GetInvoiceInfoBatchBody(TypedDict, total=False):
@@ -74,7 +74,7 @@ class GetInvoiceInfoBatchResponse(StatusResponse):
         item_list: 发票列表。
     """
 
-    item_list: JSONValue = Field(None, description="item_list")
+    item_list: Optional[list[JSONObject]] = Field(None, description="item_list")
 
 
 class UpdateInvoiceStatusBody(TypedDict, total=False):

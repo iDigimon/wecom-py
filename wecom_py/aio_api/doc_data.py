@@ -4,7 +4,7 @@
 from typing_extensions import Unpack
 
 from .._field_names import wire_body
-from ..core.models import JSONValue, validate_json_object
+from ..core.models import JSONValue
 from ..core.responses import response_parser
 from ..models.doc_data import (
     GetAuthInfoResponse,
@@ -39,7 +39,7 @@ class DocDataAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/docdata/get_auth_info",
-            json=validate_json_object(fields),
+            json=self._extension_body(fields),
             unsupported=("self-built", "customized"),
             result_processor=response_parser(GetAuthInfoResponse),
         )

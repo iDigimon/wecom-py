@@ -5,7 +5,25 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import BinaryFlag, IntOption, JSONObject, JSONValue, StatusResponse
+from ..core.models import (
+    BaseResponse,
+    BinaryFlag,
+    IntOption,
+    JSONObject,
+    StatusResponse,
+)
+
+
+class ExternalUserIdMapping(BaseResponse):
+    """客户或客户群成员的标识转换结果.
+
+    Attributes:
+        external_user_id: 原外部联系人标识，协议字段 external_userid。
+        new_external_user_id: 新标识，协议字段 new_external_userid。
+    """
+
+    external_user_id: str = Field(alias="external_userid")
+    new_external_user_id: str = Field(alias="new_external_userid")
 
 
 class ExternalUserIdToPendingIdBody(TypedDict, total=False):
@@ -20,23 +38,31 @@ class ExternalUserIdToPendingIdBody(TypedDict, total=False):
     external_user_id: Required[Annotated[list[str], Field(alias="external_userid")]]
 
 
-class ExternalUserIdToPendingIdResponse(StatusResponse):
-    """external_userid查询pending_id的返回字段.
+class PendingIdMapping(BaseResponse):
+    """客户标识对应的临时标识.
 
     Attributes:
         external_user_id: 该企业的外部联系人ID，协议字段 external_userid。
         pending_id: 该微信账号还未成为企业客户时，unionid_to_external_userid接口返回的临时外部联系人ID。
-        result: 逐个客户的标识转换结果。
     """
 
-    external_user_id: JSONValue = Field(
+    external_user_id: Optional[str] = Field(
         None, alias="external_userid", description="该企业的外部联系人ID"
     )
-    pending_id: JSONValue = Field(
+    pending_id: Optional[str] = Field(
         None,
         description="该微信账号还未成为企业客户时，unionid_to_external_userid接口返回的临时外部联系人ID",
     )
-    result: Optional[list[JSONObject]] = Field(
+
+
+class ExternalUserIdToPendingIdResponse(StatusResponse):
+    """external_userid查询pending_id的返回字段.
+
+    Attributes:
+        result: 逐个客户的标识转换结果。
+    """
+
+    result: Optional[list[PendingIdMapping]] = Field(
         None, description="逐个客户的标识转换结果"
     )
 
@@ -70,7 +96,7 @@ class ChatIdResponse(StatusResponse):
     """
 
     items: Optional[list[JSONObject]] = Field(None, description="转换结果")
-    invalid_chat_id_list: JSONValue = Field(
+    invalid_chat_id_list: Optional[list[str]] = Field(
         None,
         description="无法转换的群ID，包含不合法的群ID以及群主不在应用可见范围内的群ID",
     )
@@ -120,23 +146,31 @@ class ExternalTagIdBody(TypedDict, total=False):
     ]
 
 
-class ExternalTagIdResponse(StatusResponse):
-    """客户标签ID的转换的返回字段.
+class TagIdMapping(BaseResponse):
+    """客户标签或标签组的新旧标识.
 
     Attributes:
         external_tag_id: 企业侧客户标签标识，协议字段 external_tagid。
         open_external_tag_id: 开放标识体系下的客户标签标识，协议字段 open_external_tagid。
+    """
+
+    external_tag_id: Optional[str] = Field(
+        None, alias="external_tagid", description="external_tagid"
+    )
+    open_external_tag_id: Optional[str] = Field(
+        None, alias="open_external_tagid", description="open_external_tagid"
+    )
+
+
+class ExternalTagIdResponse(StatusResponse):
+    """客户标签ID的转换的返回字段.
+
+    Attributes:
         items: 客户标签及标签组的转换结果。
         invalid_external_tag_id_list: 无法转换的标签标识列表，协议字段 invalid_external_tagid_list。
     """
 
-    external_tag_id: JSONValue = Field(
-        None, alias="external_tagid", description="external_tagid"
-    )
-    open_external_tag_id: JSONValue = Field(
-        None, alias="open_external_tagid", description="open_external_tagid"
-    )
-    items: Optional[list[JSONObject]] = Field(
+    items: Optional[list[TagIdMapping]] = Field(
         None, description="客户标签及标签组的转换结果"
     )
     invalid_external_tag_id_list: Optional[list[str]] = Field(
@@ -156,21 +190,29 @@ class OpenKfIdBody(TypedDict, total=False):
     ]
 
 
-class OpenKfIdResponse(StatusResponse):
-    """微信客服ID的转换的返回字段.
+class CustomerServiceIdMapping(BaseResponse):
+    """客服账号的新旧标识.
 
     Attributes:
         open_kf_id: 客服账号标识，协议字段 open_kfid。
         new_open_kf_id: 转换后的客服账号标识，协议字段 new_open_kfid。
+    """
+
+    open_kf_id: Optional[str] = Field(None, alias="open_kfid", description="open_kfid")
+    new_open_kf_id: Optional[str] = Field(
+        None, alias="new_open_kfid", description="new_open_kfid"
+    )
+
+
+class OpenKfIdResponse(StatusResponse):
+    """微信客服ID的转换的返回字段.
+
+    Attributes:
         items: 客服账号标识的转换结果。
         invalid_open_kf_id_list: 无法转换的客服账号列表，协议字段 invalid_open_kfid_list。
     """
 
-    open_kf_id: JSONValue = Field(None, alias="open_kfid", description="open_kfid")
-    new_open_kf_id: JSONValue = Field(
-        None, alias="new_open_kfid", description="new_open_kfid"
-    )
-    items: Optional[list[JSONObject]] = Field(
+    items: Optional[list[CustomerServiceIdMapping]] = Field(
         None, description="客服账号标识的转换结果"
     )
     invalid_open_kf_id_list: Optional[list[str]] = Field(

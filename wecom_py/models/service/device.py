@@ -1,11 +1,11 @@
 """服务商设备与绑定信息的数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, StatusResponse, max_utf8_bytes
+from ...core.models import JSONObject, StatusResponse, max_utf8_bytes
 
 
 class AddDeviceBody(TypedDict, total=False):
@@ -27,7 +27,7 @@ class AddDeviceResponse(StatusResponse):
         device_info: 硬件设备信息。
     """
 
-    device_info: JSONValue = Field(None, description="device_info")
+    device_info: Optional[JSONObject] = Field(None, description="device_info")
 
 
 class DelDeviceBody(TypedDict, total=False):
@@ -70,8 +70,8 @@ class GetDeviceAuthInfoResponse(StatusResponse):
         device_info: 硬件设备信息。
     """
 
-    auth_corp_info: JSONValue = Field(None, description="auth_corp_info")
-    device_info: JSONValue = Field(None, description="device_info")
+    auth_corp_info: Optional[JSONObject] = Field(None, description="auth_corp_info")
+    device_info: Optional[JSONObject] = Field(None, description="device_info")
 
 
 class ListDeviceBody(TypedDict, total=False):
@@ -93,7 +93,7 @@ class ListDeviceResponse(StatusResponse):
         device_list: 设备信息列表。
     """
 
-    device_list: JSONValue = Field(None, description="设备信息列表")
+    device_list: Optional[list[JSONObject]] = Field(None, description="设备信息列表")
 
 
 class ResetSecretNoBody(TypedDict, total=False):

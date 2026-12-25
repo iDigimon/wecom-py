@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONValue, RequestFields
+from ...core.models import IntOption, JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -54,7 +54,7 @@ class GetResponse(StatusResponse):
 
     type: Optional[int] = Field(None, description="功能设置属性类型")
     value: Optional[str] = Field(None, description="功能设置属性值")
-    option: JSONValue = Field(None, description="option")
+    option: Optional[JSONObject] = Field(None, description="option")
 
 
 class UpdateBody(TypedDict, total=False):

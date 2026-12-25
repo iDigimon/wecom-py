@@ -65,9 +65,10 @@ class AdvancedApiAPI(WorkAPI):
                     必须为服务商企业内具有“购买高级接口”或者“高级接口管理”权限的成员。最终也支持由其他人支付，协议字段 buyer_userid。
                 advanced_api_type: 购买的高级接口类型。1：会话内容数据接口 2：文件内容存档接口。
                 order_type: 订单类型。0-新购、1-增购、2-续期、3-升级。企业未购买过，默认新购。文件内容存档接口暂不支持升级类型订单。
-                chat_archive_api: advanced_api_type 为 1 时必填。会话内容存档的购买配置。
-                    可传 edition、old_edition、purchase_count 等。
-                doc_archive_api: advanced_api_type 为 2 时必填。按文件内容存档订单协议填写，嵌套键保持原名。
+                chat_archive_api: advanced_api_type 为 1 时必填。版本为 2 或 3，升级仅支持 3。
+                    新购、增购和升级须指定 purchase_count。须含 edition。
+                doc_archive_api: advanced_api_type 为 2 时必填。
+                    新购和增购须指定 purchase_count，续期可省略人数。可传 purchase_count、take_effect_time。
 
         Returns:
             CreateOrderResponse 对象，保留微信返回的业务字段。

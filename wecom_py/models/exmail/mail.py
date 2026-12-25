@@ -1,11 +1,11 @@
 """企业微信 exmail.mail 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, StatusResponse
+from ...core.models import StatusResponse
 
 
 class GetNewCountBody(TypedDict, total=False):
@@ -25,4 +25,4 @@ class GetNewCountResponse(StatusResponse):
         count: 成员邮箱中邮件未读数。
     """
 
-    count: JSONValue = Field(None, description="成员邮箱中邮件未读数")
+    count: Optional[StrictInt] = Field(None, description="成员邮箱中邮件未读数")

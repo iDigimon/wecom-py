@@ -4,13 +4,12 @@ from dataclasses import dataclass
 from typing import Annotated, Literal, Optional
 
 import httpx
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
 from ..core.models import (
     IntOption,
     JSONObject,
-    JSONValue,
     StatusResponse,
     max_utf8_bytes,
 )
@@ -49,7 +48,7 @@ class GetUploadByUrlResultResponse(StatusResponse):
         detail: 结果明细。
     """
 
-    status: JSONValue = Field(None, description="任务状态")
+    status: Optional[StrictInt] = Field(None, description="任务状态")
     detail: Optional[JSONObject] = Field(None, description="结果明细")
 
 
@@ -78,7 +77,7 @@ class UploadByUrlResponse(StatusResponse):
         job_id: 任务id，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(None, alias="jobid", description="任务id")
+    job_id: Optional[str] = Field(None, alias="jobid", description="任务id")
 
 
 class UploadImgResponse(StatusResponse):
@@ -88,4 +87,4 @@ class UploadImgResponse(StatusResponse):
         url: 上传后得到的图片URL。
     """
 
-    url: JSONValue = Field(None, description="上传后得到的图片URL")
+    url: Optional[str] = Field(None, description="上传后得到的图片URL")

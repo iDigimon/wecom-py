@@ -15,9 +15,11 @@ from ..models.query import (
     UserIdParams,
 )
 from ..models.user import (
+    AuthorizedListIdResponse,
     BatchDeleteRequestBody,
     CheckMemberAuthBody,
     CheckMemberAuthResponse,
+    ContactListIdResponse,
     ConvertToOpenIdRequestBody,
     ConvertToOpenIdResponse,
     ConvertToUserIdRequestBody,
@@ -107,6 +109,7 @@ class UserAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/user/batchdelete",
+            identities=("contacts", "third-party"),
             json=self._checked_body(
                 BatchDeleteRequestBody, {"user_id_list": user_id_list, **fields}
             ),
@@ -255,6 +258,7 @@ class UserAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/user/create",
+            identities=("contacts", "third-party"),
             json=self._checked_body(
                 CreateRequestBody,
                 {"user_id": user_id, "name": name, **fields},
@@ -287,6 +291,7 @@ class UserAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/user/delete",
+            identities=("contacts", "third-party"),
             params=UserIdParams(user_id=user_id).to_payload(),
             allow_retry=False,
             unsupported=("customized",),
@@ -314,6 +319,7 @@ class UserAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/user/get",
+            allow_retry=True,
             params=BoundedUserIdParams(user_id=user_id).to_payload(),
             result_processor=response_parser(GetResponse),
         )
@@ -451,6 +457,7 @@ class UserAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/user/list",
+            allow_retry=True,
             params=MemberDepartmentParams(department_id=department_id).to_payload(),
             result_processor=response_parser(ListResponse),
         )
@@ -460,6 +467,10 @@ class UserAPI(WorkAPI):
 
         该接口用于获取成员ID列表。
 
+        通讯录同步凭据返回 userid，第三方应用需要通讯录编辑授权，返回 open_userid。
+        同一成员可能属于多个部门。下一页的游标为空时，已读取全部关系。
+
+        https://developer.work.weixin.qq.com/document/path/96067
         https://developer.work.weixin.qq.com/document/path/96021
 
         Args:
@@ -468,7 +479,7 @@ class UserAPI(WorkAPI):
                 limit: 分页，预期请求的数据量，取值范围 1 ~ 10000。
 
         Returns:
-            ListIdResponse 对象，保留微信返回的业务字段。
+            通讯录同步返回 ContactListIdResponse，第三方授权企业返回 AuthorizedListIdResponse。
 
         Raises:
             WorkAPIError: 企业微信拒绝本次操作。
@@ -477,8 +488,13 @@ class UserAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/user/list_id",
+            identities=("contacts", "third-party"),
             json=wire_body(ListIdBody, fields),
-            result_processor=response_parser(ListIdResponse),
+            result_processor=response_parser(
+                AuthorizedListIdResponse
+                if self.client.role == "third-party"
+                else ContactListIdResponse
+            ),
         )
 
     def list_member_auth(
@@ -590,6 +606,7 @@ class UserAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/user/simplelist",
+            allow_retry=True,
             params=MemberDepartmentParams(department_id=department_id).to_payload(),
             result_processor=response_parser(SimpleListResponse),
         )
@@ -616,6 +633,7 @@ class UserAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/user/tfa_succ",
+            identities=("self-built", "contacts"),
             json=self._checked_body(TfaSuccBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
@@ -672,6 +690,7 @@ class UserAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/user/update",
+            identities=("contacts", "third-party"),
             json=self._checked_body(UpdateRequestBody, {"user_id": user_id, **fields}),
             unsupported=("customized",),
             result_processor=response_parser(StatusResponse),

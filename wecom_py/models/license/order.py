@@ -1,11 +1,16 @@
 """接口许可订单、续期与支付任务的数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
-from pydantic import AfterValidator, Field
+from pydantic import AfterValidator, Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONValue, RequestFields, StatusResponse
+from ...core.models import (
+    IntOption,
+    JSONObject,
+    RequestFields,
+    StatusResponse,
+)
 
 
 class AccountCount(RequestFields, total=False):
@@ -154,12 +159,12 @@ class CreateNewOrderJobResponse(StatusResponse):
         invalid_list: 不合法的新购信息列表，详见**InvalidInfo。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None,
         alias="jobid",
         description="多企业新购任务id，当请求包中未指定jobid时，会生成一个新的jobid返回",
     )
-    invalid_list: JSONValue = Field(
+    invalid_list: Optional[list[JSONObject]] = Field(
         None, description="不合法的新购信息列表，详见**InvalidInfo"
     )
 
@@ -171,7 +176,7 @@ class CreateNewOrderResponse(StatusResponse):
         order_id: 订单号。
     """
 
-    order_id: JSONValue = Field(None, description="订单号")
+    order_id: Optional[str] = Field(None, description="订单号")
 
 
 class CreateRenewOrderJobBody(TypedDict, total=False):
@@ -196,12 +201,14 @@ class CreateRenewOrderJobResponse(StatusResponse):
         invalid_account_list: 不合法的续期账号列表。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None,
         alias="jobid",
         description="任务id，请求包中未指定jobid时，会生成一个新的jobid返回",
     )
-    invalid_account_list: JSONValue = Field(None, description="不合法的续期账号列表")
+    invalid_account_list: Optional[list[JSONObject]] = Field(
+        None, description="不合法的续期账号列表"
+    )
 
 
 class GetOrderBody(TypedDict, total=False):
@@ -221,7 +228,7 @@ class GetOrderResponse(StatusResponse):
         order: 订单详情。
     """
 
-    order: JSONValue = Field(None, description="订单详情")
+    order: Optional[JSONObject] = Field(None, description="订单详情")
 
 
 class GetUnionOrderBody(TypedDict, total=False):
@@ -248,12 +255,12 @@ class GetUnionOrderResponse(StatusResponse):
         buy_list: 多企业购买信息**列表**，详见**BuyInfo。
     """
 
-    order: JSONValue = Field(None, description="订单详情，详见**OrderInfo")
-    has_more: JSONValue = Field(None, description="是否有更多")
-    next_cursor: JSONValue = Field(
+    order: Optional[JSONObject] = Field(None, description="订单详情，详见**OrderInfo")
+    has_more: Optional[StrictInt] = Field(None, description="是否有更多")
+    next_cursor: Optional[str] = Field(
         None, description="分页游标，下次请求时填写到 cursor 以获取之后分页的记录"
     )
-    buy_list: JSONValue = Field(
+    buy_list: Optional[list[JSONObject]] = Field(
         None, description="多企业购买信息**列表**，详见**BuyInfo"
     )
 
@@ -281,11 +288,11 @@ class ListOrderAccountResponse(StatusResponse):
         account_list: 账号列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None, description="分页游标，再下次请求时填写以获取之后分页的记录"
     )
-    has_more: JSONValue = Field(None, description="是否有更多")
-    account_list: JSONValue = Field(None, description="账号列表")
+    has_more: Optional[StrictInt] = Field(None, description="是否有更多")
+    account_list: Optional[list[JSONObject]] = Field(None, description="账号列表")
 
 
 class ListOrderBody(TypedDict, total=False):
@@ -315,11 +322,11 @@ class ListOrderResponse(StatusResponse):
         order_list: 订单列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None, description="分页游标，再下次请求时填写以获取之后分页的记录"
     )
-    has_more: JSONValue = Field(None, description="是否有更多")
-    order_list: JSONValue = Field(None, description="订单列表")
+    has_more: Optional[StrictInt] = Field(None, description="是否有更多")
+    order_list: Optional[list[JSONObject]] = Field(None, description="订单列表")
 
 
 class NewOrderJobResultBody(TypedDict, total=False):
@@ -341,9 +348,11 @@ class NewOrderJobResultResponse(StatusResponse):
         fail_list: 下单失败的企业及原因。
     """
 
-    status: JSONValue = Field(None, description="订单创建结果")
-    order_id: JSONValue = Field(None, description="订单号")
-    fail_list: JSONValue = Field(None, description="下单失败的企业及原因")
+    status: Optional[StrictInt] = Field(None, description="订单创建结果")
+    order_id: Optional[str] = Field(None, description="订单号")
+    fail_list: Optional[list[JSONObject]] = Field(
+        None, description="下单失败的企业及原因"
+    )
 
 
 class PayJobResultBody(TypedDict, total=False):
@@ -364,8 +373,8 @@ class PayJobResultResponse(StatusResponse):
         pay_job_result: 支付结果的信息，仅在支付失败时返回，详见**PayJobResult。
     """
 
-    status: JSONValue = Field(None, description="支付任务结果")
-    pay_job_result: JSONValue = Field(
+    status: Optional[StrictInt] = Field(None, description="支付任务结果")
+    pay_job_result: Optional[JSONObject] = Field(
         None, description="支付结果的信息，仅在支付失败时返回，详见**PayJobResult"
     )
 
@@ -403,7 +412,7 @@ class SubmitOrderJobResponse(StatusResponse):
         order_id: 订单号。
     """
 
-    order_id: JSONValue = Field(None, description="订单号")
+    order_id: Optional[str] = Field(None, description="订单号")
 
 
 class SubmitPayJobBody(TypedDict, total=False):
@@ -425,4 +434,4 @@ class SubmitPayJobResponse(StatusResponse):
         job_id: 支付任务的jobid，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(None, alias="jobid", description="支付任务的jobid")
+    job_id: Optional[str] = Field(None, alias="jobid", description="支付任务的jobid")

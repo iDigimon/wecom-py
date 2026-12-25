@@ -1,6 +1,7 @@
 """应用和群聊消息的内容对象，嵌套字段保持协议拼写."""
 
-from typing import Literal
+import re
+from typing import Any, Literal, Mapping
 
 from typing_extensions import Required
 
@@ -301,7 +302,7 @@ class CardOption(RequestFields, total=False):
     Attributes:
         id: 必填。回调返回的选项标识。
         text: 必填。展示文案。
-        is_checked: 投票选择型卡片中该选项是否默认选中。
+        is_checked: 发送投票选择题时必填，表示该选项是否默认选中。
     """
 
     id: Required[str]
@@ -364,13 +365,13 @@ class TemplateCard(CardContent, total=False):
 
     Attributes:
         card_type: 必填。卡片类型，分别对应文本通知、图文展示、按钮交互、投票选择和多项选择。
-        task_id: 交互型卡片或使用 action_menu 时必填，同一应用内唯一。
+        task_id: 发送交互型卡片或使用 action_menu 时必填，同一应用内唯一。
         action_menu: 更多操作菜单。
         button_selection: 按钮交互型卡片使用的选择器。
-        button_list: 交互按钮，最多 6 个。
-        checkbox: 投票选择题。
-        select_list: 多项选择型卡片的选择器，最多 3 个。
-        submit_button: 提交按钮。
+        button_list: 发送按钮交互型卡片时必填，提供 1 到 6 个按钮。
+        checkbox: 发送投票型卡片时必填，提供 1 至 20 个选项。
+        select_list: 发送多项选择型卡片时提供 1 至 3 个选择器，每题 1 至 10 个选项。
+        submit_button: 发送投票型和多项选择型卡片时必填，须有 text 和 key。
         replace_text: 更新后替换按钮的文案。
     """
 
@@ -391,3 +392,84 @@ class TemplateCard(CardContent, total=False):
     select_list: list[CardSelection]
     submit_button: CardButton
     replace_text: str
+
+
+def _check_selection_card(card: Mapping[str, Any]) -> None:
+    """检查发送投票或多项选择型卡片时的题目、选项和提交按钮.
+
+    Args:
+        card: 已完成类型校验的选择型卡片。
+
+    Raises:
+        ValueError: 提交按钮、题目或选项不符合该卡片的要求。
+    """
+    submit = card.get("submit_button", {})
+    key = submit.get("key", "")
+    if (
+        not submit.get("text", "").strip()
+        or not key.strip()
+        or len(key.encode()) > 1024
+    ):
+        raise ValueError("A submit button requires text and a key of 1 to 1024 bytes")
+    vote = card["card_type"] == "vote_interaction"
+    if vote:
+        if "checkbox" not in card:
+            raise ValueError("A vote requires checkbox")
+        questions = [card["checkbox"]]
+    else:
+        questions = card.get("select_list", [])
+        if not 1 <= len(questions) <= 3:
+            raise ValueError("Expected 1 to 3 selectors")
+    keys = set()
+    for question in questions:
+        key = question["question_key"]
+        if not key.strip() or len(key.encode()) > 1024 or key in keys:
+            raise ValueError("Expected distinct question keys of 1 to 1024 bytes")
+        keys.add(key)
+        options = question["option_list"]
+        if not 1 <= len(options) <= (20 if vote else 10):
+            raise ValueError("Invalid number of options")
+        ids = set()
+        for option in options:
+            item = option["id"]
+            if not item.strip() or len(item.encode()) > 128 or item in ids:
+                raise ValueError("Expected distinct option IDs of 1 to 128 bytes")
+            ids.add(item)
+            if not option["text"].strip() or (vote and "is_checked" not in option):
+                raise ValueError("Expected option text and is_checked for a vote")
+
+
+def _check_interactive_card(card: Mapping[str, Any]) -> None:
+    """检查发送应用消息时交互型卡片的必填内容和点击动作.
+
+    Args:
+        card: 类型已经过 TemplateCard 校验的卡片。
+
+    Raises:
+        ValueError: 缺少标题、任务标识不合法、按钮或选择项不符合要求。
+    """
+    kind = card["card_type"]
+    if kind not in ("button_interaction", "vote_interaction", "multiple_interaction"):
+        return
+    if not card.get("main_title", {}).get("title", "").strip():
+        raise ValueError("An interactive card requires main_title.title")
+    if not re.fullmatch(r"[a-zA-Z0-9_@-]{1,128}", card.get("task_id", "")):
+        raise ValueError("Invalid interactive card task_id")
+    if kind != "button_interaction":
+        _check_selection_card(card)
+        return
+    buttons = card.get("button_list", [])
+    if not 1 <= len(buttons) <= 6:
+        raise ValueError("A button card requires 1 to 6 buttons")
+    keys = set()
+    for button in buttons:
+        if not button["text"].strip():
+            raise ValueError("A button requires text")
+        if button.get("type", 0) == 1:
+            if not button.get("url", "").strip():
+                raise ValueError("A link button requires a URL")
+            continue
+        key = button.get("key", "")
+        if not key.strip() or len(key.encode("utf-8")) > 1024 or key in keys:
+            raise ValueError("Expected distinct button keys of 1 to 1024 bytes")
+        keys.add(key)

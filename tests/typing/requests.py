@@ -29,6 +29,12 @@ def messages(api: MessageAPI, bot: WebhookAPI, body: SendBody) -> None:
         to_user="member", agent_id=1, msg_type="text", text={"content": "Hello"}, safe=0
     )
     assert_type(result, SendResponse)
+    notice = api.send(
+        to_user="member",
+        msg_type="miniprogram_notice",
+        mini_program_notice={"appid": "app", "title": "会议提醒"},
+    )
+    assert_type(notice, SendResponse)
     api.send(
         agent_id=1,
         to_tag="10",
@@ -56,6 +62,12 @@ async def async_messages(api: AsyncMessageAPI, bot: AsyncWebhookAPI) -> None:
         to_party="1", agent_id=1, msg_type="image", image={"media_id": "m"}
     )
     assert_type(reply, SendResponse)
+    notice = await api.send(
+        to_user="member",
+        msg_type="miniprogram_notice",
+        mini_program_notice={"appid": "app", "title": "会议提醒"},
+    )
+    assert_type(notice, SendResponse)
     status = await bot.send(
         key="example", msg_type="text", text={"content": "Hi", "mentioned_list": ["id"]}
     )

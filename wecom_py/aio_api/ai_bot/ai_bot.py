@@ -39,6 +39,7 @@ class AiBotAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/aibot/get_compat_sync",
+            allow_retry=True,
             credential="bot",
             result_processor=response_parser(GetCompatSyncResponse),
         )
@@ -60,6 +61,7 @@ class AiBotAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/aibot/get_token",
+            identities=("bot",),
             json=client._bot_signature(),
             credential=None,
             result_processor=response_parser(BotTokenResponse),
@@ -94,6 +96,8 @@ class AiBotAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/aibot/response",
+            token_param="response_code",
+            identities=("bot",),
             params=ResponseCodeParams(response_code=response_code).to_payload(),
             json=self._checked_body(ResponseBody, fields, content_key="msg_type"),
             credential=None,

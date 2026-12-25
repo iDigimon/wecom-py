@@ -8,7 +8,6 @@ from typing_extensions import Required, TypedDict
 from ...core.models import (
     IntOption,
     JSONObject,
-    JSONValue,
     RequestFields,
     StatusResponse,
     UInt32,
@@ -96,7 +95,7 @@ class GetFileOperRecordResponse(StatusResponse):
         None,
         description="仅has_more值为true时返回该字段，下一次调用将该值填到cursor字段，以实现分页查询",
     )
-    record_list: JSONValue = Field(None, description="record_list")
+    record_list: Optional[list[JSONObject]] = Field(None, description="record_list")
 
 
 class GetScreenOperRecordBody(TypedDict, total=False):
@@ -135,4 +134,4 @@ class GetScreenOperRecordResponse(StatusResponse):
         None,
         description="仅has_more值为true时返回该字段，下一次调用将该值填到cursor字段，以实现分页查询",
     )
-    record_list: JSONValue = Field(None, description="record_list")
+    record_list: Optional[list[JSONObject]] = Field(None, description="record_list")

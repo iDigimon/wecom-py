@@ -23,12 +23,15 @@ class ModelAPI(WorkAPI):
             ModelTokenResponse 对象，保留微信返回的业务字段。
 
         Raises:
+            RuntimeError: 客户端已经关闭。
+            TicketError: 型号票据为空白、已过期或无法读取。
             WorkAPIError: 企业微信拒绝本次操作。
         """
         client = self.client._require_role("hardware")
         return self._request(
             "POST",
             "/cgi-bin/openhw/get_model_token",
+            identities=("hardware", "device"),
             json=client._model_credentials(),
             credential=None,
             result_processor=response_parser(ModelTokenResponse),

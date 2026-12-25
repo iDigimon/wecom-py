@@ -1,14 +1,15 @@
 """企业通讯录成员的数据模型."""
 
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Generic, Literal, Optional, Union
 
-from pydantic import Field
-from typing_extensions import Required, TypedDict
+from pydantic import AfterValidator, Field, StrictBool, StrictInt
+from typing_extensions import Required, TypedDict, TypeVar
 
 from ..core.models import (
+    BaseResponse,
     BinaryFlag,
     IntOption,
-    JSONValue,
+    JSONObject,
     RequestFields,
     StatusResponse,
     max_utf8_bytes,
@@ -38,13 +39,15 @@ class InviteResponse(StatusResponse):
         invalid_tag: 非法标签列表，协议字段 invalidtag。
     """
 
-    invalid_user: JSONValue = Field(
+    invalid_user: Optional[list[str]] = Field(
         None, alias="invaliduser", description="非法成员列表"
     )
-    invalid_party: JSONValue = Field(
+    invalid_party: Optional[list[StrictInt]] = Field(
         None, alias="invalidparty", description="非法部门列表"
     )
-    invalid_tag: JSONValue = Field(None, alias="invalidtag", description="非法标签列表")
+    invalid_tag: Optional[list[StrictInt]] = Field(
+        None, alias="invalidtag", description="非法标签列表"
+    )
 
 
 class OpenUserIdToUserIdBody(TypedDict, total=False):
@@ -69,8 +72,10 @@ class OpenUserIdToUserIdResponse(StatusResponse):
         invalid_open_user_id_list: 不合法的open_userid列表，协议字段 invalid_open_userid_list。
     """
 
-    user_id_list: JSONValue = Field(None, alias="userid_list", description="明文userid")
-    invalid_open_user_id_list: JSONValue = Field(
+    user_id_list: Optional[list[JSONObject]] = Field(
+        None, alias="userid_list", description="明文userid"
+    )
+    invalid_open_user_id_list: Optional[list[str]] = Field(
         None, alias="invalid_open_userid_list", description="不合法的open_userid列表"
     )
 
@@ -95,10 +100,10 @@ class UserIdToOpenUserIdResponse(StatusResponse):
         invalid_user_id_list: 转换失败的userid列表，协议字段 invalid_userid_list。
     """
 
-    open_user_id_list: JSONValue = Field(
+    open_user_id_list: Optional[list[JSONObject]] = Field(
         None, alias="open_userid_list", description="该服务商第三方应用下的成员ID"
     )
-    invalid_user_id_list: JSONValue = Field(
+    invalid_user_id_list: Optional[list[str]] = Field(
         None, alias="invalid_userid_list", description="转换失败的userid列表"
     )
 
@@ -218,7 +223,9 @@ class CheckMemberAuthResponse(StatusResponse):
         is_member_auth: 成员授权模式下，该成员已授权。
     """
 
-    is_member_auth: JSONValue = Field(None, description="成员授权模式下，该成员已授权")
+    is_member_auth: Optional[Union[StrictBool, StrictInt]] = Field(
+        None, description="成员授权模式下，该成员已授权"
+    )
 
 
 class ConvertToOpenIdResponse(StatusResponse):
@@ -228,7 +235,7 @@ class ConvertToOpenIdResponse(StatusResponse):
         open_id: 企业微信成员userid对应的openid，协议字段 openid。
     """
 
-    open_id: JSONValue = Field(
+    open_id: Optional[str] = Field(
         None, alias="openid", description="企业微信成员userid对应的openid"
     )
 
@@ -240,7 +247,7 @@ class ConvertToUserIdResponse(StatusResponse):
         user_id: 成员标识，协议字段 userid。
     """
 
-    user_id: JSONValue = Field(
+    user_id: Optional[str] = Field(
         None, alias="userid", description="该openid在企业微信对应的成员userid"
     )
 
@@ -298,7 +305,7 @@ class CreateResponse(StatusResponse):
         created_department_list: 因填写不存在的部门，新增的部门列表。
     """
 
-    created_department_list: JSONValue = Field(
+    created_department_list: Optional[JSONObject] = Field(
         None, description="因填写不存在的部门，新增的部门列表"
     )
 
@@ -332,54 +339,58 @@ class GetResponse(StatusResponse):
         external_profile: 成员对外属性，字段详情见对外属性。
     """
 
-    user_id: JSONValue = Field(None, alias="userid", description="成员UserID")
-    name: JSONValue = Field(None, description="成员名称")
-    department: JSONValue = Field(
+    user_id: Optional[str] = Field(None, alias="userid", description="成员UserID")
+    name: Optional[str] = Field(None, description="成员名称")
+    department: Optional[list[StrictInt]] = Field(
         None, description="成员所属部门id列表，仅返回该应用有查看权限的部门id"
     )
-    order: JSONValue = Field(None, description="部门内的排序值，默认为0")
-    position: JSONValue = Field(None, description="职务信息")
-    mobile: JSONValue = Field(
+    order: Optional[list[StrictInt]] = Field(
+        None, description="部门内的排序值，默认为0"
+    )
+    position: Optional[str] = Field(None, description="职务信息")
+    mobile: Optional[str] = Field(
         None, description="手机号码，代开发自建应用需要管理员授权且成员oauth2授权获取"
     )
-    gender: JSONValue = Field(None, description="性别")
-    email: JSONValue = Field(
+    gender: Optional[str] = Field(None, description="性别")
+    email: Optional[str] = Field(
         None, description="邮箱，代开发自建应用需要管理员授权且成员oauth2授权获取"
     )
-    biz_mail: JSONValue = Field(
+    biz_mail: Optional[str] = Field(
         None, description="企业邮箱，代开发自建应用需要管理员授权且成员oauth2授权获取"
     )
-    is_leader_in_dept: JSONValue = Field(
+    is_leader_in_dept: Optional[list[StrictInt]] = Field(
         None, description="表示在所在的部门内是否为部门负责人，数量与department一致"
     )
-    direct_leader: JSONValue = Field(
+    direct_leader: Optional[list[str]] = Field(
         None,
         description="直属上级UserID，返回在应用可见范围内的直属上级列表，最多有1个直属上级",
     )
-    avatar: JSONValue = Field(None, description="头像url")
-    thumb_avatar: JSONValue = Field(None, description="头像缩略图url")
-    telephone: JSONValue = Field(None, description="座机")
-    alias: JSONValue = Field(None, description="别名")
-    address: JSONValue = Field(None, description="地址")
-    open_user_id: JSONValue = Field(None, alias="open_userid", description="全局唯一")
-    main_department: JSONValue = Field(
+    avatar: Optional[str] = Field(None, description="头像url")
+    thumb_avatar: Optional[str] = Field(None, description="头像缩略图url")
+    telephone: Optional[str] = Field(None, description="座机")
+    alias: Optional[str] = Field(None, description="别名")
+    address: Optional[str] = Field(None, description="地址")
+    open_user_id: Optional[str] = Field(
+        None, alias="open_userid", description="全局唯一"
+    )
+    main_department: Optional[StrictInt] = Field(
         None, description="主部门，仅当应用对主部门有查看权限时返回"
     )
-    ext_attr: JSONValue = Field(
+    ext_attr: Optional[JSONObject] = Field(
         None, alias="extattr", description="扩展属性，字段详见成员扩展属性"
     )
-    status: JSONValue = Field(
+    status: Optional[StrictInt] = Field(
         None, description="激活状态: 1=已激活，2=已禁用，4=未激活，5=退出企业"
     )
-    qr_code: JSONValue = Field(
+    qr_code: Optional[str] = Field(
         None,
         description="员工个人二维码，扫描可添加为外部联系人(注意返回的是一个url，可在浏览器上打开该url以展示二维码)",
     )
-    external_position: JSONValue = Field(
+    external_position: Optional[str] = Field(
         None,
         description="对外职务，如果设置了该值，则以此作为对外展示的职务，否则以position来展示",
     )
-    external_profile: JSONValue = Field(
+    external_profile: Optional[JSONObject] = Field(
         None, description="成员对外属性，字段详情见对外属性"
     )
 
@@ -403,7 +414,24 @@ class GetUserIdByEmailResponse(StatusResponse):
         user_id: 成员标识，协议字段 userid。
     """
 
-    user_id: JSONValue = Field(None, alias="userid", description="成员UserID")
+    user_id: Optional[str] = Field(None, alias="userid", description="成员UserID")
+
+
+def _check_mobile_length(value: str) -> str:
+    """按协议字节数校验用于查询成员的手机号.
+
+    Args:
+        value: 调用方填写的手机号码。
+
+    Returns:
+        未经改写的原始手机号码。
+
+    Raises:
+        ValueError: 手机号的 UTF-8 长度不在 5 至 32 字节之间。
+    """
+    if not 5 <= len(value.encode("utf-8")) <= 32:
+        raise ValueError("Expected a mobile number of 5 to 32 UTF-8 bytes")
+    return value
 
 
 class GetUserIdBody(TypedDict, total=False):
@@ -413,7 +441,7 @@ class GetUserIdBody(TypedDict, total=False):
         mobile: 用户在企业微信通讯录中的手机号码。长度为5~32个字节，必填。
     """
 
-    mobile: Required[Annotated[str, max_utf8_bytes(32)]]
+    mobile: Required[Annotated[str, AfterValidator(_check_mobile_length)]]
 
 
 class GetUserIdResponse(StatusResponse):
@@ -423,7 +451,7 @@ class GetUserIdResponse(StatusResponse):
         user_id: 成员标识，协议字段 userid。
     """
 
-    user_id: JSONValue = Field(None, alias="userid", description="成员UserID")
+    user_id: Optional[str] = Field(None, alias="userid", description="成员UserID")
 
 
 class GetUserInfoResponse(StatusResponse):
@@ -433,7 +461,7 @@ class GetUserInfoResponse(StatusResponse):
         user_id: 成员标识，协议字段 UserId。
     """
 
-    user_id: JSONValue = Field(None, alias="UserId", description="成员UserID")
+    user_id: Optional[str] = Field(None, alias="UserId", description="成员UserID")
 
 
 class ListIdBody(TypedDict, total=False):
@@ -448,18 +476,59 @@ class ListIdBody(TypedDict, total=False):
     limit: Annotated[int, Field(le=10000, ge=1)]
 
 
-class ListIdResponse(StatusResponse):
-    """获取成员ID列表的返回字段.
+class DepartmentUser(BaseResponse):
+    """通过通讯录同步凭据读取的成员与部门关系.
+
+    Attributes:
+        user_id: 企业内成员标识，协议字段 userid。
+        department: 该条关系对应的部门 ID。
+    """
+
+    user_id: str = Field(alias="userid", min_length=1)
+    department: int = Field(strict=True)
+
+
+class AuthorizedDepartmentUser(BaseResponse):
+    """第三方应用通过通讯录编辑授权读取的成员与部门关系.
+
+    Attributes:
+        open_user_id: 授权成员标识，协议字段 open_userid。
+        department: 该条关系对应的部门 ID。
+    """
+
+    open_user_id: str = Field(alias="open_userid", min_length=1)
+    department: int = Field(strict=True)
+
+
+_Relation = TypeVar(
+    "_Relation",
+    covariant=True,
+    bound=Union[DepartmentUser, AuthorizedDepartmentUser],
+    default=Union[DepartmentUser, AuthorizedDepartmentUser],
+)
+
+
+class ListIdResponse(StatusResponse, Generic[_Relation]):
+    """获取成员与部门关系的一页结果.
 
     Attributes:
         next_cursor: 分页游标，下次请求时填写以获取之后分页的记录。
-        dept_user: 用户-部门关系列表。
+        dept_user: 每条记录表示一个部门归属，同一成员可以出现多次。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None, description="分页游标，下次请求时填写以获取之后分页的记录"
     )
-    dept_user: JSONValue = Field(None, description="用户-部门关系列表")
+    # 使用 JSON 数组的原生校验器，避免 Sequence 的包装器丢失按别名校验的设置。
+    dept_user: list[_Relation]
+
+
+class ContactListIdResponse(ListIdResponse[DepartmentUser]):
+    """通讯录同步凭据返回的成员与部门关系."""
+
+
+class AuthorizedListIdResponse(ListIdResponse[AuthorizedDepartmentUser]):
+    """第三方授权企业返回的成员与部门关系."""
 
 
 class ListMemberAuthBody(TypedDict, total=False):
@@ -482,11 +551,13 @@ class ListMemberAuthResponse(StatusResponse):
         member_auth_list: 成员授权列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="当前数据最后一个key值，如果下次调用带上该值则从该key值往后拉，用于实现分页拉取，返回空字符串代表已经是最后一页",
     )
-    member_auth_list: JSONValue = Field(None, description="成员授权列表")
+    member_auth_list: Optional[list[JSONObject]] = Field(
+        None, description="成员授权列表"
+    )
 
 
 class ListResponse(StatusResponse):
@@ -496,7 +567,9 @@ class ListResponse(StatusResponse):
         user_list: 成员列表，协议字段 userlist。
     """
 
-    user_list: JSONValue = Field(None, alias="userlist", description="成员列表")
+    user_list: Optional[list[JSONObject]] = Field(
+        None, alias="userlist", description="成员列表"
+    )
 
 
 class ListSelectedTicketUserBody(TypedDict, total=False):
@@ -519,20 +592,20 @@ class ListSelectedTicketUserResponse(StatusResponse):
         total: 用户选择的总人数。
     """
 
-    operator_open_user_id: JSONValue = Field(
+    operator_open_user_id: Optional[str] = Field(
         None, alias="operator_open_userid", description="选人用户的open_userid"
     )
-    open_user_id_list: JSONValue = Field(
+    open_user_id_list: Optional[list[str]] = Field(
         None,
         alias="open_userid_list",
         description="此次选人操作中，在应用可见范围内的open_userid列表",
     )
-    unauth_open_user_id_list: JSONValue = Field(
+    unauth_open_user_id_list: Optional[list[str]] = Field(
         None,
         alias="unauth_open_userid_list",
         description="此次选人操作中，不在应用可见范围内的open_userid列表",
     )
-    total: JSONValue = Field(None, description="用户选择的总人数")
+    total: Optional[StrictInt] = Field(None, description="用户选择的总人数")
 
 
 class SimpleListResponse(StatusResponse):
@@ -542,7 +615,9 @@ class SimpleListResponse(StatusResponse):
         user_list: 成员列表，协议字段 userlist。
     """
 
-    user_list: JSONValue = Field(None, alias="userlist", description="成员列表")
+    user_list: Optional[list[JSONObject]] = Field(
+        None, alias="userlist", description="成员列表"
+    )
 
 
 class TfaSuccBody(TypedDict, total=False):

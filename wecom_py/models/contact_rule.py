@@ -1,11 +1,11 @@
 """企业微信 contact_rule 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue, RequestFields
+from ..core.models import JSONObject, RequestFields
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -56,7 +56,7 @@ class CreateResponse(StatusResponse):
         rule_ids: 创建成功后生成的规则 ID 列表，与请求 `rules` 顺序对应。
     """
 
-    rule_ids: JSONValue = Field(
+    rule_ids: Optional[list[StrictInt]] = Field(
         None, description="创建成功后生成的规则 ID 列表，与请求 `rules` 顺序对应"
     )
 
@@ -78,7 +78,7 @@ class ListResponse(StatusResponse):
         rules: 通讯录隐藏规则列表。
     """
 
-    rules: JSONValue = Field(None, description="通讯录隐藏规则列表")
+    rules: Optional[list[JSONObject]] = Field(None, description="通讯录隐藏规则列表")
 
 
 class UpdateBody(TypedDict, total=False):
@@ -98,4 +98,4 @@ class UpdateResponse(StatusResponse):
         rules: 要修改的规则列表，最多支持 100 条。
     """
 
-    rules: JSONValue = Field(None, description="rules")
+    rules: Optional[list[JSONObject]] = Field(None, description="rules")

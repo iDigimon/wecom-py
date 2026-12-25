@@ -2,10 +2,10 @@
 
 from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue, StatusResponse, max_utf8_bytes
+from ...core.models import JSONObject, StatusResponse, max_utf8_bytes
 
 
 class GetLoginInfoBody(TypedDict, total=False):
@@ -29,18 +29,18 @@ class GetLoginInfoResponse(StatusResponse):
         auth_info: 该管理员拥有的通讯录权限，当登录用户为管理员时返回。
     """
 
-    user_type: JSONValue = Field(
+    user_type: Optional[StrictInt] = Field(
         None,
         alias="usertype",
         description="登录用户的类型：1.创建者 2.内部系统管理员 3.外部系统管理员 4.分级管理员 5.成员",
     )
-    user_info: JSONValue = Field(None, description="登录用户的信息")
-    corp_info: JSONValue = Field(None, description="授权方企业信息")
-    agent: JSONValue = Field(
+    user_info: Optional[JSONObject] = Field(None, description="登录用户的信息")
+    corp_info: Optional[JSONObject] = Field(None, description="授权方企业信息")
+    agent: Optional[list[JSONObject]] = Field(
         None,
         description="该管理员在该提供商中能使用的应用列表，当登录用户为管理员时返回",
     )
-    auth_info: JSONValue = Field(
+    auth_info: Optional[JSONObject] = Field(
         None, description="该管理员拥有的通讯录权限，当登录用户为管理员时返回"
     )
 
@@ -57,9 +57,13 @@ class GetUserInfo3rdResponse(StatusResponse):
         open_id: 非企业成员对当前服务商的唯一标识，协议字段 OpenId。
     """
 
-    corp_id: JSONValue = Field(None, alias="CorpId", description="用户所属企业的corpid")
-    user_id: JSONValue = Field(None, alias="UserId", description="用户在企业内的UserID")
-    device_id: JSONValue = Field(
+    corp_id: Optional[str] = Field(
+        None, alias="CorpId", description="用户所属企业的corpid"
+    )
+    user_id: Optional[str] = Field(
+        None, alias="UserId", description="用户在企业内的UserID"
+    )
+    device_id: Optional[str] = Field(
         None,
         alias="DeviceId",
         description="手机设备号(由企业微信在安装时随机生成，删除重装会改变，升级不受影响)",

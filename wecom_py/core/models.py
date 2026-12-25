@@ -88,13 +88,13 @@ class BaseRequest(BaseModel):
         model_config: Validation and field naming rules.
     """
 
+    # 模块按需导入，模型在导入时构建，避免多个线程在首次请求时并发重建校验器。
     model_config = ConfigDict(
         validate_by_name=True,
         strict=True,
         extra="forbid",
         allow_inf_nan=False,
         hide_input_in_errors=True,
-        defer_build=True,
     )
 
     def to_payload(self) -> JSONObject:
@@ -118,7 +118,6 @@ class BaseResponse(BaseModel):
         extra="allow",
         hide_input_in_errors=True,
         serialize_by_alias=True,
-        defer_build=True,
     )
 
 

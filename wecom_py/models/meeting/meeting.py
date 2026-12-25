@@ -2,14 +2,13 @@
 
 from typing import Annotated, Literal, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
 from ...core.models import (
     BinaryFlag,
     IntOption,
     JSONObject,
-    JSONValue,
     RequestFields,
     UInt32,
     max_utf8_bytes,
@@ -149,7 +148,7 @@ class CheckDeviceInMeetingResponse(StatusResponse):
         result_list: 各设备的参会状态。
     """
 
-    result_list: JSONValue = Field(None, description="result_list")
+    result_list: Optional[list[JSONObject]] = Field(None, description="result_list")
 
 
 class CreateBody(TypedDict, total=False):
@@ -203,8 +202,8 @@ class CreateCustomerShortUrlResponse(StatusResponse):
         meeting_short_url_customer_data: 用户专属参会链接对象。
     """
 
-    meeting_short_url_customer_data: JSONValue = Field(
-        None, description="用户专属参会链接对象"
+    meeting_short_url_customer_data: Optional[Union[JSONObject, list[JSONObject]]] = (
+        Field(None, description="用户专属参会链接对象")
     )
 
 
@@ -218,12 +217,12 @@ class CreateResponse(StatusResponse):
         meeting_link: 入会链接。
     """
 
-    meeting_id: JSONValue = Field(
+    meeting_id: Optional[str] = Field(
         None,
         alias="meetingid",
         description="会议id，通过此id可调用“进入会议”接口(包括小程序接口和JS-SDK接口)，以向参会人提供便捷入会入口",
     )
-    excess_users: JSONValue = Field(
+    excess_users: Optional[list[str]] = Field(
         None,
         description="参会人中包含无效会议账号的userid，仅在购买会议专业版企业由于部分参会人无有效会议账号时返回",
     )
@@ -360,26 +359,32 @@ class GetInfoResponse(StatusResponse):
         sub_repeat_list: 周期性会议分段信息。
     """
 
-    admin_user_id: JSONValue = Field(
+    admin_user_id: Optional[str] = Field(
         None, alias="admin_userid", description="会议管理员的userId"
     )
-    title: JSONValue = Field(None, description="会议的标题，最大60个字节")
-    meeting_start: JSONValue = Field(None, description="会议开始时间的unix时间戳")
-    meeting_duration: JSONValue = Field(None, description="会议时长")
-    description: JSONValue = Field(None, description="会议的描述，最大600字节")
-    location: JSONValue = Field(None, description="会议地点,最多128个字符")
-    main_department: JSONValue = Field(None, description="发起人所在部门")
-    status: JSONValue = Field(
+    title: Optional[str] = Field(None, description="会议的标题，最大60个字节")
+    meeting_start: Optional[StrictInt] = Field(
+        None, description="会议开始时间的unix时间戳"
+    )
+    meeting_duration: Optional[StrictInt] = Field(None, description="会议时长")
+    description: Optional[str] = Field(None, description="会议的描述，最大600字节")
+    location: Optional[str] = Field(None, description="会议地点,最多128个字符")
+    main_department: Optional[StrictInt] = Field(None, description="发起人所在部门")
+    status: Optional[StrictInt] = Field(
         None,
         description="会议的状态，1：待开始，2：会议中，3：已结束，4：已取消，5：已过期",
     )
-    agent_id: JSONValue = Field(None, alias="agentid", description="agentid")
-    attendees: JSONValue = Field(None, description="会议成员")
-    settings: JSONValue = Field(None, description="会议配置，详见Settings")
-    cal_id: JSONValue = Field(None, description="cal_id")
-    reminders: JSONValue = Field(None, description="重复会议相关配置，详见Reminders")
-    meeting_code: JSONValue = Field(None, description="会议号")
-    meeting_link: JSONValue = Field(None, description="入会链接")
+    agent_id: Optional[Union[StrictInt, str]] = Field(
+        None, alias="agentid", description="agentid"
+    )
+    attendees: Optional[JSONObject] = Field(None, description="会议成员")
+    settings: Optional[JSONObject] = Field(None, description="会议配置，详见Settings")
+    cal_id: Optional[str] = Field(None, description="cal_id")
+    reminders: Optional[JSONObject] = Field(
+        None, description="重复会议相关配置，详见Reminders"
+    )
+    meeting_code: Optional[str] = Field(None, description="会议号")
+    meeting_link: Optional[str] = Field(None, description="入会链接")
     meeting_type: Optional[int] = Field(None, description="会议类型，1 表示周期性会议")
     guests: Optional[Union[JSONObject, list[JSONObject]]] = Field(
         None, description="会议嘉宾信息"
@@ -505,7 +510,7 @@ class GetRealTimeAttendeeListResponse(StatusResponse):
         attendees: 参会人列表，详见Attendee。
     """
 
-    status: JSONValue = Field(None, description="status")
+    status: Optional[str] = Field(None, description="status")
     has_more: Optional[bool] = Field(None, description="是否还有更多的成员列表")
     next_cursor: Optional[str] = Field(
         None, description="分页用，下一次拉取列表将该字段填入cursor字段"
@@ -613,7 +618,7 @@ class UpdateResponse(StatusResponse):
         excess_users: 参会人中包含无效会议账号的userid，仅在购买会议专业版企业由于部分参会人无有效会议账号时返回。
     """
 
-    excess_users: JSONValue = Field(
+    excess_users: Optional[list[str]] = Field(
         None,
         description="参会人中包含无效会议账号的userid，仅在购买会议专业版企业由于部分参会人无有效会议账号时返回",
     )

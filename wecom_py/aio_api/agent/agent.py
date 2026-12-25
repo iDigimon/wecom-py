@@ -3,7 +3,7 @@
 
 from typing_extensions import Unpack
 
-from ...core.models import JSONValue, StatusResponse, validate_json_object
+from ...core.models import JSONValue, StatusResponse
 from ...core.request import renamed_keywords
 from ...core.responses import response_parser
 from ...models.agent.agent import (
@@ -97,6 +97,7 @@ class AgentAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/agent/get",
+            allow_retry=True,
             params=AgentIdParams(agent_id=agent_id).to_payload(),
             result_processor=response_parser(GetResponse),
         )
@@ -105,6 +106,8 @@ class AgentAPI(WorkAPI):
         """接口英文名：get_admin_list.
 
         该接口用于获取应用管理员列表。
+
+        仅支持代开发应用或第三方应用的授权企业凭据。
 
         https://developer.work.weixin.qq.com/document/path/100073
 
@@ -121,7 +124,8 @@ class AgentAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/agent/get_admin_list",
-            json=validate_json_object(fields),
+            json=self._extension_body(fields),
+            identities=("customized", "third-party"),
             result_processor=response_parser(GetAdminListResponse),
         )
 
@@ -129,6 +133,8 @@ class AgentAPI(WorkAPI):
         """接口英文名：get_permissions.
 
         该接口用于获取应用权限详情。
+
+        支持代开发应用、第三方应用及获客助手组件。第三方应用和组件须使用授权企业凭据。
 
         https://developer.work.weixin.qq.com/document/path/99052
 
@@ -145,7 +151,8 @@ class AgentAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/agent/get_permissions",
-            json=validate_json_object(fields),
+            json=self._extension_body(fields),
+            identities=("customized", "third-party"),
             result_processor=response_parser(GetPermissionsResponse),
         )
 
@@ -165,6 +172,7 @@ class AgentAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/agent/list",
+            allow_retry=True,
             result_processor=response_parser(ListResponse),
         )
 
@@ -262,6 +270,8 @@ class AgentAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/agent/set_scope",
+            token_param="access_token",
+            identities=("provider",),
             json=self._checked_body(SetScopeBody, fields),
             credential=None,
             params=AccessTokenParams(access_token=access_token).to_payload(),

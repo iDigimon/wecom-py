@@ -8,7 +8,6 @@ from typing_extensions import Required, TypedDict
 from ...core.models import (
     BinaryFlag,
     JSONObject,
-    JSONValue,
     RequestFields,
     max_utf8_bytes,
 )
@@ -158,7 +157,7 @@ class GetPostListResponse(StatusResponse):
         next_cursor: 下一页的游标。
     """
 
-    post_list: JSONValue = Field(None, description="帖子详情列表")
+    post_list: Optional[list[JSONObject]] = Field(None, description="帖子详情列表")
     has_more: Optional[bool] = Field(None, description="是否有更多数据")
     next_cursor: Optional[str] = Field(None, description="下一页的游标")
 
@@ -198,7 +197,9 @@ class GetReplyListResponse(StatusResponse):
         next_cursor: 下一页的游标。
     """
 
-    reply_list: JSONValue = Field(None, description="评论/回复详情列表")
+    reply_list: Optional[list[JSONObject]] = Field(
+        None, description="评论/回复详情列表"
+    )
     has_more: Optional[bool] = Field(None, description="是否有更多数据")
     next_cursor: Optional[str] = Field(None, description="下一页的游标")
 
@@ -260,7 +261,7 @@ class GetTopicListResponse(StatusResponse):
         next_cursor: 下一页的游标，`type`为 1 时有效。
     """
 
-    topic_list: JSONValue = Field(None, description="频道详情列表")
+    topic_list: Optional[list[JSONObject]] = Field(None, description="频道详情列表")
     has_more: Optional[bool] = Field(
         None, description="是否有更多数据，`type`为 1 时有效"
     )
@@ -292,7 +293,7 @@ class GetTopicMemberListResponse(StatusResponse):
         next_cursor: 下一页的游标。
     """
 
-    member_list: JSONValue = Field(None, description="成员列表")
+    member_list: Optional[list[JSONObject]] = Field(None, description="成员列表")
     has_more: Optional[bool] = Field(None, description="是否有更多数据")
     next_cursor: Optional[str] = Field(None, description="下一页的游标")
 

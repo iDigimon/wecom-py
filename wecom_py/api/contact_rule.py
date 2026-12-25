@@ -1,8 +1,8 @@
-"""企业微信 contact_rule 接口."""
+"""通讯录同步助手管理企业通讯录的查看权限规则."""
 
 from typing_extensions import Unpack
 
-from ..core.models import JSONValue, StatusResponse, validate_json_object
+from ..core.models import JSONValue, StatusResponse
 from ..core.responses import response_parser
 from ..models.contact_rule import (
     CreateBody,
@@ -16,12 +16,12 @@ from . import WorkAPI
 
 
 class ContactRuleAPI(WorkAPI):
-    """企业微信 contact_rule 资源."""
+    """通过通讯录同步助手管理隐藏和限制查看规则."""
 
     def create(self, **fields: Unpack[CreateBody]) -> CreateResponse:
         """接口英文名：create.
 
-        该接口用于创建规则。
+        该接口用于创建通讯录查看权限规则，仅限通讯录同步助手调用。
 
         https://developer.work.weixin.qq.com/document/path/101536
 
@@ -39,6 +39,7 @@ class ContactRuleAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/contactrule/create",
+            identities=("contacts",),
             json=self._checked_body(CreateBody, fields),
             result_processor=response_parser(CreateResponse),
         )
@@ -46,7 +47,7 @@ class ContactRuleAPI(WorkAPI):
     def delete(self, **fields: Unpack[DeleteBody]) -> StatusResponse:
         """接口英文名：delete.
 
-        该接口用于删除规则。
+        该接口用于删除通讯录查看权限规则，仅限通讯录同步助手调用。
 
         https://developer.work.weixin.qq.com/document/path/101540
 
@@ -64,6 +65,7 @@ class ContactRuleAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/contactrule/delete",
+            identities=("contacts",),
             json=self._checked_body(DeleteBody, fields),
             result_processor=response_parser(StatusResponse),
         )
@@ -71,7 +73,7 @@ class ContactRuleAPI(WorkAPI):
     def list(self, **fields: JSONValue) -> ListResponse:
         """接口英文名：list.
 
-        该接口用于读取规则列表。
+        该接口用于读取通讯录查看权限规则列表，仅限通讯录同步助手调用。
 
         https://developer.work.weixin.qq.com/document/path/101537
 
@@ -88,14 +90,15 @@ class ContactRuleAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/contactrule/list",
-            json=validate_json_object(fields),
+            identities=("contacts",),
+            json=self._extension_body(fields),
             result_processor=response_parser(ListResponse),
         )
 
     def update(self, **fields: Unpack[UpdateBody]) -> UpdateResponse:
         """接口英文名：update.
 
-        该接口用于修改规则。
+        该接口用于修改通讯录查看权限规则，仅限通讯录同步助手调用。
 
         https://developer.work.weixin.qq.com/document/path/101539
 
@@ -113,6 +116,7 @@ class ContactRuleAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/contactrule/update",
+            identities=("contacts",),
             json=self._checked_body(UpdateBody, fields),
             result_processor=response_parser(UpdateResponse),
         )

@@ -1,11 +1,11 @@
 """企业微信 device_data 数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ..core.models import IntOption, JSONValue, RequestFields, UInt32
+from ..core.models import IntOption, JSONObject, RequestFields, UInt32
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -57,10 +57,10 @@ class AddAccessControlRuleResponse(StatusResponse):
         invalid_list: 非法的open_userid列表，errcode不为0时此字段有效。
     """
 
-    rule_id: JSONValue = Field(
+    rule_id: Optional[Union[StrictInt, str]] = Field(
         None, description="写入门禁规则成功后返回本条规则的rule_id"
     )
-    invalid_list: JSONValue = Field(
+    invalid_list: Optional[list[str]] = Field(
         None, description="非法的open_userid列表，errcode不为0时此字段有效"
     )
 
@@ -111,10 +111,10 @@ class GetAccessControlDataResponse(StatusResponse):
         next_cursor: 分页游标，用于实现分页拉取，拉取下一页数据时需将前一页next_cursor填入请求cursor。
     """
 
-    access_control_data: JSONValue = Field(
+    access_control_data: Optional[JSONObject] = Field(
         None, alias="accesscontrol_data", description="门禁通行数据"
     )
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，用于实现分页拉取，拉取下一页数据时需将前一页next_cursor填入请求cursor",
     )
@@ -138,8 +138,8 @@ class GetAccessControlRuleResponse(StatusResponse):
         remote_pass_rule: 远程开门规则列表，object内各字段含义与 pass_rule_list相同。
     """
 
-    pass_rule: JSONValue = Field(None, description="门禁规则列表")
-    remote_pass_rule: JSONValue = Field(
+    pass_rule: Optional[JSONObject] = Field(None, description="门禁规则列表")
+    remote_pass_rule: Optional[JSONObject] = Field(
         None, description="远程开门规则列表，object内各字段含义与 pass_rule_list相同"
     )
 
@@ -161,7 +161,9 @@ class GetAuthInfoResponse(StatusResponse):
         device_list: 授权读取数据的设备列表。
     """
 
-    device_list: JSONValue = Field(None, description="授权读取数据的设备列表")
+    device_list: Optional[JSONObject] = Field(
+        None, description="授权读取数据的设备列表"
+    )
 
 
 class GetCheckInDataBody(TypedDict, total=False):
@@ -200,8 +202,10 @@ class GetCheckInDataResponse(StatusResponse):
         next_cursor: 分页游标，用于实现分页拉取，拉取下一页数据时需将前一页next_cursor填入请求cursor。
     """
 
-    check_in_data: JSONValue = Field(None, alias="checkindata", description="打卡数据")
-    next_cursor: JSONValue = Field(
+    check_in_data: Optional[JSONObject] = Field(
+        None, alias="checkindata", description="打卡数据"
+    )
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，用于实现分页拉取，拉取下一页数据时需将前一页next_cursor填入请求cursor",
     )
@@ -243,8 +247,8 @@ class GetTemperatureDataResponse(StatusResponse):
         next_cursor: 分页游标，用于实现分页拉取，拉取下一页数据时需将前一页next_cursor填入请求cursor。
     """
 
-    temperature_data: JSONValue = Field(None, description="测温检测数据")
-    next_cursor: JSONValue = Field(
+    temperature_data: Optional[JSONObject] = Field(None, description="测温检测数据")
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，用于实现分页拉取，拉取下一页数据时需将前一页next_cursor填入请求cursor",
     )
@@ -275,6 +279,6 @@ class ModAccessControlRuleResponse(StatusResponse):
         invalid_list: 非法的open_userid列表，errcode不为0时此字段有效。
     """
 
-    invalid_list: JSONValue = Field(
+    invalid_list: Optional[list[str]] = Field(
         None, description="非法的open_userid列表，errcode不为0时此字段有效"
     )

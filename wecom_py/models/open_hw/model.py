@@ -1,9 +1,10 @@
 """企业微信 open_hw.model 数据模型."""
 
+from typing import Optional
+
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -24,7 +25,7 @@ class RegisterSnResponse(StatusResponse):
         qr_code: 设备静态二维码。
     """
 
-    qr_code: JSONValue = Field(None, description="设备静态二维码")
+    qr_code: Optional[str] = Field(None, description="设备静态二维码")
 
 
 class UnregisterSnBody(TypedDict, total=False):

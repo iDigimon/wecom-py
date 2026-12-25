@@ -3,7 +3,7 @@
 
 from typing import Any, Callable, Optional
 
-from .._field_names import wire_body
+from .._field_names import extension_body, wire_body
 from .._media import Upload as Upload
 from .._media import multipart_media
 from ..core.api import Resource, trusted_download_url
@@ -63,6 +63,7 @@ class WorkAPI(Resource):
         )
 
     _checked_body = staticmethod(wire_body)
+    _extension_body = staticmethod(extension_body)
 
     async def _upload(
         self,

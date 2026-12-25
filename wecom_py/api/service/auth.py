@@ -94,6 +94,8 @@ class AuthAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/service/get_auth_info",
+            dedicated=True,
+            identities=("third-party",),
             json=client._corp_authorization(),
             credential="suite",
             result_processor=response_parser(GetAuthInfoResponse),
@@ -116,6 +118,8 @@ class AuthAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/service/v2/get_auth_info",
+            dedicated=True,
+            identities=("third-party",),
             json=client._corp_authorization(),
             credential="suite",
             result_processor=response_parser(GetAuthInfoV2Response),
@@ -138,6 +142,8 @@ class AuthAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/service/get_corp_token",
+            dedicated=True,
+            identities=("third-party",),
             json=client._corp_authorization(),
             credential="suite",
             result_processor=response_parser(AccessTokenResponse),
@@ -270,6 +276,7 @@ class AuthAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/service/get_provider_token",
+            identities=("provider",),
             json=ProviderTokenRequest(
                 corp_id=self.client._require_credential("corp_id"),
                 provider_secret=self.client._require_credential("provider_secret"),
@@ -290,12 +297,15 @@ class AuthAPI(WorkAPI):
             SuiteTokenResponse 对象，保留微信返回的业务字段。
 
         Raises:
+            RuntimeError: 客户端已经关闭。
+            TicketError: 套件票据为空白、已过期或无法读取。
             WorkAPIError: 企业微信拒绝本次操作。
         """
         client = self.client._require_role("third-party")
         return self._request(
             "POST",
             "/cgi-bin/service/get_suite_token",
+            identities=("suite", "third-party"),
             json=client._suite_credentials(),
             credential=None,
             result_processor=response_parser(SuiteTokenResponse),

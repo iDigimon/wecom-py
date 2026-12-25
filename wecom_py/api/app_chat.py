@@ -44,6 +44,7 @@ class AppChatAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/appchat/create",
+            identities=("self-built",),
             json=self._checked_body(CreateBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(CreateResponse),
@@ -70,6 +71,8 @@ class AppChatAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/appchat/get",
+            allow_retry=True,
+            identities=("self-built",),
             params=ChatIdParams(chat_id=chat_id).to_payload(),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetResponse),
@@ -110,6 +113,7 @@ class AppChatAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/appchat/send",
+            identities=("self-built",),
             json=self._checked_body(SendBody, fields, content_key="msg_type"),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
@@ -140,6 +144,7 @@ class AppChatAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/appchat/update",
+            identities=("self-built",),
             json=self._checked_body(UpdateBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),

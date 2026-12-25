@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONValue, RequestFields
+from ...core.models import IntOption, JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -49,8 +49,8 @@ class ApproveResponse(StatusResponse):
         fail_list: 确认失败设备code列表。
     """
 
-    success_list: JSONValue = Field(None, description="确认成功设备code列表")
-    fail_list: JSONValue = Field(None, description="确认失败设备code列表")
+    success_list: Optional[list[str]] = Field(None, description="确认成功设备code列表")
+    fail_list: Optional[list[str]] = Field(None, description="确认失败设备code列表")
 
 
 class DeleteBody(TypedDict, total=False):
@@ -84,7 +84,7 @@ class GetByUserResponse(StatusResponse):
         device_list: 可信设备列表。
     """
 
-    device_list: JSONValue = Field(None, description="device_list")
+    device_list: Optional[list[JSONObject]] = Field(None, description="device_list")
 
 
 class ImportBody(TypedDict, total=False):
@@ -104,7 +104,7 @@ class ImportResponse(StatusResponse):
         result: 各处理对象对应的执行结果。
     """
 
-    result: JSONValue = Field(None, description="result")
+    result: Optional[list[JSONObject]] = Field(None, description="result")
 
 
 class ListBody(TypedDict, total=False):
@@ -129,7 +129,7 @@ class ListResponse(StatusResponse):
         next_cursor: 分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空。
     """
 
-    device_list: JSONValue = Field(None, description="device_list")
+    device_list: Optional[list[JSONObject]] = Field(None, description="device_list")
     next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
@@ -154,5 +154,5 @@ class RejectResponse(StatusResponse):
         fail_list: 驳回失败设备code列表。
     """
 
-    success_list: JSONValue = Field(None, description="驳回成功设备code列表")
-    fail_list: JSONValue = Field(None, description="驳回失败设备code列表")
+    success_list: Optional[list[str]] = Field(None, description="驳回成功设备code列表")
+    fail_list: Optional[list[str]] = Field(None, description="驳回失败设备code列表")

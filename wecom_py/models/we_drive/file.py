@@ -1,14 +1,13 @@
 """微盘文件、分享与访问权限的数据模型."""
 
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Literal, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
 from ...core.models import (
     IntOption,
     JSONObject,
-    JSONValue,
     RequestFields,
     StatusResponse,
     UInt64,
@@ -127,9 +126,9 @@ class FileDownloadResponse(StatusResponse):
         cookie_value: 下载请求带cookie的value。
     """
 
-    download_url: JSONValue = Field(None, description="下载请求url (有效期2个小时)")
-    cookie_name: JSONValue = Field(None, description="下载请求带cookie的key")
-    cookie_value: JSONValue = Field(None, description="下载请求带cookie的value")
+    download_url: Optional[str] = Field(None, description="下载请求url (有效期2个小时)")
+    cookie_name: Optional[str] = Field(None, description="下载请求带cookie的key")
+    cookie_value: Optional[str] = Field(None, description="下载请求带cookie的value")
 
 
 class FileInfoBody(TypedDict, total=False):
@@ -151,7 +150,7 @@ class FileInfoResponse(StatusResponse):
         file_info: 文件属性及元数据。
     """
 
-    file_info: JSONValue = Field(None, description="file_info")
+    file_info: Optional[JSONObject] = Field(None, description="file_info")
 
 
 class FileListBody(TypedDict, total=False):
@@ -188,8 +187,12 @@ class FileListResponse(StatusResponse):
     has_more: Optional[bool] = Field(
         None, description="true为列表还有内容, 需要继续分批拉取"
     )
-    next_start: JSONValue = Field(None, description="下次分批拉取对应的请求参数start值")
-    file_list: JSONValue = Field(None, description="文件列表")
+    next_start: Optional[StrictInt] = Field(
+        None, description="下次分批拉取对应的请求参数start值"
+    )
+    file_list: Optional[Union[JSONObject, list[JSONObject]]] = Field(
+        None, description="文件列表"
+    )
 
 
 class FileMoveBody(TypedDict, total=False):
@@ -215,7 +218,7 @@ class FileMoveResponse(StatusResponse):
         file_list: 移动文件的信息列表。
     """
 
-    file_list: JSONValue = Field(None, description="移动文件的信息列表")
+    file_list: Optional[JSONObject] = Field(None, description="移动文件的信息列表")
 
 
 class FileRenameBody(TypedDict, total=False):
@@ -239,7 +242,7 @@ class FileRenameResponse(StatusResponse):
         file: 重命名后的文件信息。
     """
 
-    file: JSONValue = Field(None, description="file")
+    file: Optional[JSONObject] = Field(None, description="file")
 
 
 class FileSecureSettingBody(TypedDict, total=False):
@@ -260,13 +263,13 @@ class FileSettingBody(TypedDict, total=False):
     Attributes:
         user_id: 成员标识，协议字段 userid。
         file_id: 微盘文件 ID，协议字段 fileid，必填。
-        auth_scope: 权限范围：1:指定人 2:企业内 3:企业外，必填。
+        auth_scope: 1 指定人，2 企业内，3 企业外。仅有管理员时可选 4 企业内需管理员审批或 5 企业外需管理员审批，必填。
         auth: 传 1 允许浏览和下载。专业版企业对普通文档可传 4 仅允许预览，省略则保持原权限。
     """
 
     user_id: Annotated[str, Field(alias="userid")]
     file_id: Required[Annotated[str, Field(alias="fileid")]]
-    auth_scope: Required[IntOption[Literal[1, 2, 3]]]
+    auth_scope: Required[IntOption[Literal[1, 2, 3, 4, 5]]]
     auth: IntOption[Literal[1, 4]]
 
 
@@ -418,7 +421,7 @@ class GetFilePermissionResponse(StatusResponse):
     inherit_father_auth: Optional[JSONObject] = Field(
         None, description="从文件父路径继承的权限"
     )
-    file_member_list: JSONValue = Field(
+    file_member_list: Optional[list[JSONObject]] = Field(
         None, description="查询fileid为文档时返回，为文档所在目录成员，以及其他授权列表"
     )
     watermark: Optional[JSONObject] = Field(

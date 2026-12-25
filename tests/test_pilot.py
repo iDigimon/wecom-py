@@ -12,15 +12,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from wecom_py import Client, WorkAPIError
-from wecom_py.aio_api.media import MediaAPI as AsyncMediaAPI
-from wecom_py.aio_api.message import MessageAPI as AsyncMessageAPI
-from wecom_py.aio_api.user import UserAPI as AsyncUserAPI
-from wecom_py.aio_api.webhook import WebhookAPI as AsyncWebhookAPI
-from wecom_py.api.media import MediaAPI
-from wecom_py.api.message import MessageAPI
-from wecom_py.api.user import UserAPI
-from wecom_py.api.webhook import WebhookAPI
+from wecom_py import AsyncClient, Client, WorkAPIError
 
 MESSAGE = dict(
     to_user="member", agent_id=1, msg_type="text", text={"content": "example"}
@@ -52,8 +44,50 @@ class Recorder:
         assert request.url.host == "qyapi.weixin.qq.com"
         params = dict(request.url.params)
         if path == "/cgi-bin/gettoken":
+            if params == {"corpid": "company", "corpsecret": "directory"}:
+                return httpx.Response(
+                    200, json={"access_token": "contacts", "expires_in": 120}
+                )
             assert params == dict(corpid="company", corpsecret="example")
             return httpx.Response(200, json=dict(access_token="app", expires_in=120))
+        if path == "/cgi-bin/service/get_suite_token":
+            assert not params
+            assert json.loads(request.content) == {
+                "suite_id": "suite",
+                "suite_secret": "secret",
+                "suite_ticket": "ticket",
+            }
+            return httpx.Response(
+                200, json={"suite_access_token": "suite-token", "expires_in": 120}
+            )
+        if path == "/cgi-bin/service/get_corp_token":
+            assert params == {"suite_access_token": "suite-token"}
+            assert json.loads(request.content) == {
+                "auth_corpid": "tenant",
+                "permanent_code": "grant",
+            }
+            return httpx.Response(
+                200, json={"access_token": "authorized", "expires_in": 120}
+            )
+        if path == "/cgi-bin/user/list_id":
+            assert request.method == "POST" and json.loads(request.content) == {
+                "limit": 100
+            }
+            assert params in (
+                {"access_token": "contacts"},
+                {"access_token": "authorized"},
+            )
+            key = "userid" if params["access_token"] == "contacts" else "open_userid"
+            return httpx.Response(
+                200,
+                json={
+                    "next_cursor": "",
+                    "dept_user": [
+                        {key: "test-id", "department": 1},
+                        {key: "test-id", "department": 2},
+                    ],
+                },
+            )
         if path == "/cgi-bin/webhook/send":
             assert params == {"key": "group"}
             return httpx.Response(200, json={"errcode": 0})
@@ -100,14 +134,14 @@ class Recorder:
 def test_sync_session():
     """Check JSON, multipart, file contents and group authentication."""
     trace = Recorder()
-    with httpx.Client(transport=httpx.MockTransport(trace)) as http:
-        with Client(app_id="company", secret_id="example", http_client=http) as client:
+    with httpx.Client(transport=httpx.MockTransport(trace), trust_env=False) as http:
+        with Client(corp_id="company", secret="example", http_client=http) as client:
             with pytest.raises(ValidationError):
-                MessageAPI(client).send(agent_id=1, msg_type="text", text={})
+                client.message.send(agent_id=1, msg_type="text", text={})
             assert not trace.paths
-            assert UserAPI(client).get(user_id="member").extension is False
-            assert MessageAPI(client).send(**MESSAGE).msg_id == "delivered"
-            media = MediaAPI(client)
+            assert client.user.get(user_id="member").extension is False
+            assert client.message.send(**MESSAGE).msg_id == "delivered"
+            media = client.media
             for source in [
                 b"hello",
                 BytesIO(b"hello"),
@@ -126,9 +160,9 @@ def test_sync_session():
                 "bytes 0-4/5",
             )
             assert (
-                WebhookAPI(client)
-                .send(key="group", msg_type="text", text={"content": "hello"})
-                .err_code
+                client.webhook.send(
+                    key="group", msg_type="text", text={"content": "hello"}
+                ).err_code
                 == 0
             )
             assert trace.paths.count("/cgi-bin/gettoken") == 1
@@ -138,25 +172,27 @@ def test_sync_session():
 async def exercise():
     """Exercise all six resources using native asynchronous HTTPX."""
     trace = Recorder()
-    async with httpx.AsyncClient(transport=httpx.MockTransport(trace)) as http:
-        async with Client(
-            app_id="company", secret_id="example", async_http_client=http
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(trace), trust_env=False
+    ) as http:
+        async with AsyncClient(
+            corp_id="company", secret="example", http_client=http
         ) as client:
             with pytest.raises(ValidationError):
-                await AsyncMessageAPI(client).send(agent_id=1, msg_type="text", text={})
+                await client.message.send(agent_id=1, msg_type="text", text={})
             assert not trace.paths
             assert (
-                await AsyncWebhookAPI(client).send(
+                await client.webhook.send(
                     key="group", msg_type="text", text={"content": "hello"}
                 )
             ).err_code == 0
             assert trace.paths == ["/cgi-bin/webhook/send"]
             members = await asyncio.gather(
-                *(AsyncUserAPI(client).get(user_id="member") for _ in range(10))
+                *(client.user.get(user_id="member") for _ in range(10))
             )
             assert all(m.user_id == "member" for m in members)
-            assert (await AsyncMessageAPI(client).send(**MESSAGE)).msg_id == "delivered"
-            media = AsyncMediaAPI(client)
+            assert (await client.message.send(**MESSAGE)).msg_id == "delivered"
+            media = client.media
             assert (
                 await media.upload(media_type="file", media=BytesIO(b"hello"))
             ).media_id == "example"
@@ -192,14 +228,14 @@ def test_revocation():
             return httpx.Response(200, json={"errcode": 42001, "errmsg": "expired"})
         return response
 
-    with httpx.Client(transport=httpx.MockTransport(reject)) as http:
+    with httpx.Client(transport=httpx.MockTransport(reject), trust_env=False) as http:
         with Client(
-            app_id="company", secret_id="example", http_client=http, max_retries=2
+            corp_id="company", secret="example", http_client=http, max_retries=2
         ) as client:
             with pytest.raises(WorkAPIError) as failure:
-                UserAPI(client).get(user_id="member")
+                client.user.get(user_id="member")
             assert failure.value.code == 42001 and len(trace.paths) == 2
-            UserAPI(client).get(user_id="member")
+            client.user.get(user_id="member")
             assert trace.paths == ["/cgi-bin/gettoken", "/cgi-bin/user/get"] * 2
 
 
@@ -218,6 +254,12 @@ def test_examples(monkeypatch, tmp_path):
         AGENT_ID="1",
         MESSAGE_TEXT="example",
         MEDIA_ID="sample",
+        CONTACT_SYNC_SECRET="directory",
+        SUITE_ID="suite",
+        SUITE_SECRET="secret",
+        SUITE_TICKET="ticket",
+        AUTH_CORP_ID="tenant",
+        PERMANENT_CODE="grant",
     ).items():
         monkeypatch.setenv(key, value)
     monkeypatch.setattr(
@@ -240,29 +282,26 @@ def test_examples(monkeypatch, tmp_path):
     assert asyncio.run(sample["read_member_async"]()).user_id == "member"
 
     readme = Path(__file__).resolve().parents[1] / "README.md"
-    # The callback section uses a shared namespace in test_callback_examples.
+    # Logging and callback examples need their own isolated environments.
     examples = re.sub(
-        r"^## 接收企业微信回调\n.*?(?=^## )",
+        r"^## (?:接收企业微信回调|保护 HTTP 请求日志)\n.*?(?=^## |\Z)",
         "",
         readme.read_text(encoding="utf-8"),
         flags=re.M | re.S,
     )
     snippets = re.findall(r"^```python\n(.*?)^```", examples, re.M | re.S)
-    assert len(snippets) == 6
+    assert len(snippets) == 8
     for index, source in enumerate(snippets):
         path = tmp_path / f"example_{index}.py"
         path.write_text(source, encoding="utf-8")
         namespace = runpy.run_path(str(path))
-        if "DirectoryAPI" in namespace:
-            member = namespace["member"]
-            assert isinstance(member, namespace["MemberResponse"])
-            assert member.user_id == "member" and member.extension is False
-            with Client(app_id="company", secret_id="example") as client:
-                with pytest.raises(ValueError, match="user_id"):
-                    namespace["DirectoryAPI"](client).get(user_id="")
+        if "raw" in namespace:
+            assert namespace["raw"] == {"userid": "member", "extension": False}
         elif "member" in namespace:
             assert namespace["member"].user_id == "member"
-        elif "ProductAPI" in namespace:
+        elif "relations" in namespace:
+            assert namespace["relations"] == [("test-id", 1), ("test-id", 2)]
+        elif "quota" in namespace:
             assert namespace["page"].product_list == []
             assert namespace["page"].next_cursor == "next"
             assert namespace["quota"].balance == 0
@@ -280,6 +319,11 @@ def test_examples(monkeypatch, tmp_path):
         "/cgi-bin/media/get",
         "/cgi-bin/gettoken",
         "/cgi-bin/message/send",
+        "/cgi-bin/gettoken",
+        "/cgi-bin/user/list_id",
+        "/cgi-bin/service/get_suite_token",
+        "/cgi-bin/service/get_corp_token",
+        "/cgi-bin/user/list_id",
         "/cgi-bin/gettoken",
         "/cgi-bin/user/get",
     ]
@@ -306,6 +350,10 @@ def test_nested_wire_fields():
         Returns:
             Successful protocol response.
         """
+        if request.url.path == "/cgi-bin/gettoken":
+            return httpx.Response(
+                200, json={"access_token": "stored", "expires_in": 120}
+            )
         sent.append(request.url.path)
         if request.url.path == "/cgi-bin/message/send":
             assert dict(request.url.params) == {"access_token": "stored", "debug": "0"}
@@ -341,12 +389,16 @@ def test_nested_wire_fields():
             async with httpx.AsyncClient(
                 transport=httpx.MockTransport(reply), trust_env=False
             ) as aio:
-                async with Client(http_client=sync, async_http_client=aio) as client:
-                    client.token_store.set("access_token", "stored")
-                    MessageAPI(client).send(**message)
-                    WebhookAPI(client).send(**webhook)
-                    await AsyncMessageAPI(client).send(**message)
-                    await AsyncWebhookAPI(client).send(**webhook)
+                with Client(
+                    corp_id="company", secret="example", http_client=sync
+                ) as client:
+                    client.message.send(**message)
+                    client.webhook.send(**webhook)
+                async with AsyncClient(
+                    corp_id="company", secret="example", http_client=aio
+                ) as async_client:
+                    await async_client.message.send(**message)
+                    await async_client.webhook.send(**webhook)
 
     asyncio.run(exercise())
     assert sent == ["/cgi-bin/message/send", "/cgi-bin/webhook/send"] * 2

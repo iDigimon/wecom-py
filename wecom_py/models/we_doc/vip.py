@@ -1,11 +1,11 @@
 """企业微信 we_doc.vip 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictBool
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, StatusResponse
+from ...core.models import StatusResponse
 
 
 class BatchAddBody(TypedDict, total=False):
@@ -28,12 +28,12 @@ class BatchAddResponse(StatusResponse):
         fail_user_id_list: 分配失败的userid列表，协议字段 fail_userid_list。
     """
 
-    succ_user_id_list: JSONValue = Field(
+    succ_user_id_list: Optional[list[str]] = Field(
         None,
         alias="succ_userid_list",
         description="分配成功的userid列表，包括已经是高级功能账号的userid",
     )
-    fail_user_id_list: JSONValue = Field(
+    fail_user_id_list: Optional[list[str]] = Field(
         None, alias="fail_userid_list", description="分配失败的userid列表"
     )
 
@@ -58,10 +58,10 @@ class BatchDelResponse(StatusResponse):
         fail_user_id_list: 撤销分配失败的userid列表，协议字段 fail_userid_list。
     """
 
-    succ_user_id_list: JSONValue = Field(
+    succ_user_id_list: Optional[list[str]] = Field(
         None, alias="succ_userid_list", description="撤销分配成功的userid列表"
     )
-    fail_user_id_list: JSONValue = Field(
+    fail_user_id_list: Optional[list[str]] = Field(
         None, alias="fail_userid_list", description="撤销分配失败的userid列表"
     )
 
@@ -87,8 +87,8 @@ class ListResponse(StatusResponse):
         user_id_list: 符合条件的企业成员userid列表，协议字段 userid_list。
     """
 
-    has_more: JSONValue = Field(None, description="是否还有更多数据未获取")
-    next_cursor: JSONValue = Field(None, description="下一次请求的cursor值")
-    user_id_list: JSONValue = Field(
+    has_more: Optional[StrictBool] = Field(None, description="是否还有更多数据未获取")
+    next_cursor: Optional[str] = Field(None, description="下一次请求的cursor值")
+    user_id_list: Optional[list[str]] = Field(
         None, alias="userid_list", description="符合条件的企业成员userid列表"
     )

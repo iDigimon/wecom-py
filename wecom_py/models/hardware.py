@@ -1,11 +1,11 @@
 """企业微信 hardware 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue, StatusResponse
+from ..core.models import JSONObject, StatusResponse
 
 
 class GetDeviceFeatureBody(TypedDict, total=False):
@@ -25,7 +25,7 @@ class GetDeviceFeatureResponse(StatusResponse):
         device_feature: 设备反馈的自定义标识串（可以由厂商自由扩展）。
     """
 
-    device_feature: JSONValue = Field(
+    device_feature: Optional[str] = Field(
         None, description="设备反馈的自定义标识串（可以由厂商自由扩展）"
     )
 
@@ -53,6 +53,6 @@ class GetHardwareCheckInDataResponse(StatusResponse):
         check_in_data: 符合查询范围的打卡记录，协议字段 checkindata。
     """
 
-    check_in_data: JSONValue = Field(
+    check_in_data: Optional[list[JSONObject]] = Field(
         None, alias="checkindata", description="checkindata"
     )

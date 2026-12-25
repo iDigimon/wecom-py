@@ -1,11 +1,11 @@
 """企业微信 meeting.record.record 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ....core.models import JSONObject, JSONValue, RequestFields
+from ....core.models import JSONObject, RequestFields
 from ....core.models import StatusResponse as StatusResponse
 
 
@@ -133,15 +133,17 @@ class GetFileResponse(StatusResponse):
     audio_address_file_type: Optional[str] = Field(
         None, description="下载音频文件格式，例如：m4a"
     )
-    meeting_summary: JSONValue = Field(
+    meeting_summary: Optional[Union[JSONObject, list[JSONObject]]] = Field(
         None, description="会议纪要文件列表，详见Summary"
     )
     ai_meeting_transcripts: Optional[list[JSONObject]] = Field(
         None, description="录制转写文件（智能优化版）列表，详见AITranscript"
     )
     record_name: Optional[str] = Field(None, description="录制文件名")
-    start_time: JSONValue = Field(None, description="录制开始时间")
-    end_time: JSONValue = Field(None, description="录制结束时间")
+    start_time: Optional[Union[StrictInt, str]] = Field(
+        None, description="录制开始时间"
+    )
+    end_time: Optional[Union[StrictInt, str]] = Field(None, description="录制结束时间")
     meeting_record_name: Optional[str] = Field(None, description="会议录制名")
 
 
@@ -168,7 +170,9 @@ class GetStatisticsResponse(StatusResponse):
         summaries: 统计结果列表，详见Summary。
     """
 
-    summaries: JSONValue = Field(None, description="统计结果列表，详见Summary")
+    summaries: Optional[list[JSONObject]] = Field(
+        None, description="统计结果列表，详见Summary"
+    )
 
 
 class ListBody(TypedDict, total=False):
@@ -203,7 +207,9 @@ class ListResponse(StatusResponse):
         record_list: 会议录制列表。
     """
 
-    record_meetings: JSONValue = Field(None, description="record_meetings")
+    record_meetings: Optional[list[JSONObject]] = Field(
+        None, description="record_meetings"
+    )
     has_more: Optional[bool] = Field(None, description="是否还有下一页")
     next_cursor: Optional[str] = Field(None, description="后续查询使用的游标")
     record_list: Optional[list[JSONObject]] = Field(None, description="会议录制列表")

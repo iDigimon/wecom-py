@@ -153,6 +153,7 @@ class ContactExportAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/export/get_result",
+            allow_retry=True,
             params=JobIdParams(job_id=job_id).to_payload(),
             result_processor=self._downloads(response_parser(GetResultResponse), "url"),
         )

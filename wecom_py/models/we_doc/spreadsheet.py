@@ -1,11 +1,11 @@
 """企业微信 we_doc.spreadsheet 数据模型."""
 
-from typing import Annotated, Any, Mapping
+from typing import Annotated, Any, Mapping, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue, RequestFields, StatusResponse
+from ...core.models import JSONObject, RequestFields, StatusResponse
 
 
 class Cell(RequestFields, total=False):
@@ -131,7 +131,7 @@ class BatchUpdateResponse(StatusResponse):
         data: 工作表数据。
     """
 
-    data: JSONValue = Field(None, description="data")
+    data: Optional[JSONObject] = Field(None, description="data")
 
 
 class GetSheetPropertiesBody(TypedDict, total=False):
@@ -151,7 +151,7 @@ class GetSheetPropertiesResponse(StatusResponse):
         properties: 工作表属性。
     """
 
-    properties: JSONValue = Field(None, description="工作表属性")
+    properties: Optional[list[JSONObject]] = Field(None, description="工作表属性")
 
 
 class GetSheetRangeDataBody(TypedDict, total=False):
@@ -175,7 +175,7 @@ class GetSheetRangeDataResponse(StatusResponse):
         data: 工作表数据。
     """
 
-    data: JSONValue = Field(None, description="data")
+    data: Optional[JSONObject] = Field(None, description="data")
 
 
 def _check_edits(body: Mapping[str, Any]) -> None:

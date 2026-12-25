@@ -1,11 +1,11 @@
 """客服数据统计的数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, StatusResponse, UInt32
+from ...core.models import JSONObject, StatusResponse, UInt32
 
 
 class GetCorpStatisticBody(TypedDict, total=False):
@@ -29,7 +29,7 @@ class GetCorpStatisticResponse(StatusResponse):
         statistic_list: 统计数据列表。
     """
 
-    statistic_list: JSONValue = Field(None, description="统计数据列表")
+    statistic_list: Optional[list[JSONObject]] = Field(None, description="统计数据列表")
 
 
 class GetServicerStatisticBody(TypedDict, total=False):
@@ -55,7 +55,7 @@ class GetServicerStatisticResponse(StatusResponse):
         statistic_list: 统计数据列表。
     """
 
-    statistic_list: JSONValue = Field(None, description="统计数据列表")
+    statistic_list: Optional[list[JSONObject]] = Field(None, description="统计数据列表")
 
 
 class GetStatisticBody(TypedDict, total=False):
@@ -77,4 +77,4 @@ class GetStatisticResponse(StatusResponse):
         statistic_list: 统计数据列表。
     """
 
-    statistic_list: JSONValue = Field(None, description="统计数据列表")
+    statistic_list: Optional[list[JSONObject]] = Field(None, description="统计数据列表")

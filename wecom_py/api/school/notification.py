@@ -155,6 +155,7 @@ class NotificationAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/externalcontact/get_subscribe_mode",
+            allow_retry=True,
             result_processor=response_parser(GetSubscribeModeResponse),
         )
 
@@ -174,6 +175,7 @@ class NotificationAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/externalcontact/get_subscribe_qr_code",
+            allow_retry=True,
             result_processor=response_parser(GetSubscribeQrCodeResponse),
         )
 

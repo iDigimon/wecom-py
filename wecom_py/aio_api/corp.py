@@ -3,7 +3,7 @@
 
 from typing import Literal, Optional
 
-from ..core.models import JSONValue, validate_json_object
+from ..core.models import JSONValue
 from ..core.responses import response_parser
 from ..models.corp import (
     ApplyMassCallTicketResponse,
@@ -44,6 +44,8 @@ class CorpAPI(WorkAPI):
 
         该接口用于获取加入企业二维码。
 
+        须使用具有通讯录管理权限的通讯录同步助手凭据。
+
         https://developer.work.weixin.qq.com/document/path/91714
 
         Args:
@@ -59,7 +61,9 @@ class CorpAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/corp/get_join_qrcode",
+            allow_retry=True,
             params=SizeTypeParams(size_type=size_type).to_payload(),
+            identities=("contacts",),
             result_processor=response_parser(GetJoinQrCodeResponse),
         )
 
@@ -87,7 +91,7 @@ class CorpAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/corp/get_openid_migration",
-            json=validate_json_object(fields),
+            json=self._extension_body(fields),
             unsupported=("self-built",),
             result_processor=response_parser(GetOpenIdMigrationResponse),
         )

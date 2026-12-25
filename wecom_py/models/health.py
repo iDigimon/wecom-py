@@ -1,11 +1,11 @@
 """企业微信 health 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue, StatusResponse
+from ..core.models import JSONObject, StatusResponse
 
 
 class GetHealthReportStatBody(TypedDict, total=False):
@@ -26,8 +26,8 @@ class GetHealthReportStatResponse(StatusResponse):
         uv: 应用使用成员数。
     """
 
-    pv: JSONValue = Field(None, description="应用使用次数")
-    uv: JSONValue = Field(None, description="应用使用成员数")
+    pv: Optional[StrictInt] = Field(None, description="应用使用次数")
+    uv: Optional[StrictInt] = Field(None, description="应用使用成员数")
 
 
 class GetReportAnswerBody(TypedDict, total=False):
@@ -53,7 +53,7 @@ class GetReportAnswerResponse(StatusResponse):
         answers: 答案列表。
     """
 
-    answers: JSONValue = Field(None, description="答案列表")
+    answers: Optional[list[JSONObject]] = Field(None, description="答案列表")
 
 
 class GetReportJobInfoBody(TypedDict, total=False):
@@ -75,7 +75,7 @@ class GetReportJobInfoResponse(StatusResponse):
         job_info: 上报任务详情。
     """
 
-    job_info: JSONValue = Field(None, description="job_info")
+    job_info: Optional[JSONObject] = Field(None, description="job_info")
 
 
 class GetReportJobIdsBody(TypedDict, total=False):
@@ -98,5 +98,5 @@ class GetReportJobIdsResponse(StatusResponse):
         job_ids: 任务id，协议字段 jobids。
     """
 
-    ending: JSONValue = Field(None, description="是否结束")
-    job_ids: JSONValue = Field(None, alias="jobids", description="任务id")
+    ending: Optional[StrictInt] = Field(None, description="是否结束")
+    job_ids: Optional[list[str]] = Field(None, alias="jobids", description="任务id")

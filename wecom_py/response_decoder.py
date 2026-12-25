@@ -51,6 +51,37 @@ class ResponseDecoder:
                         return value
         return content
 
+    @staticmethod
+    def qr_code(response):
+        """将二维码响应中的 JSON 与图片分开，保留业务拒绝的原始错误码.
+
+        Args:
+            response: 应用二维码接口的 HTTP 响应。
+
+        Returns:
+            待校验的响应对象或非空图片字节。
+
+        Raises:
+            WorkSystemError: 响应为空或返回了不支持的媒体类型。
+        """
+        content = response.content
+        mime = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+        if (
+            not response.is_success
+            or mime == "application/json"
+            or content.removeprefix(b"\xef\xbb\xbf").lstrip().startswith((b"{", b"["))
+        ):
+            return response.json()
+        if not content or (
+            mime
+            and not mime.startswith("image/")
+            and mime != "application/octet-stream"
+        ):
+            raise WorkSystemError(
+                "Unexpected WeCom QR image", status_code=response.status_code
+            )
+        return content
+
     def media(self, response):
         """包装素材内容和 HTTP 元数据.
 

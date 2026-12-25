@@ -42,6 +42,7 @@ class AuthAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/auth/get_tfa_info",
+            identities=("self-built", "contacts"),
             json=self._checked_body(GetTfaInfoBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetTfaInfoResponse),
@@ -64,9 +65,10 @@ class AuthAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/gettoken",
+            identities=("self-built", "customized", "contacts"),
             params=CorpTokenParams(
-                corp_id=self.client._require_credential("app_id"),
-                corp_secret=self.client._require_credential("secret_id"),
+                corp_id=self.client._require_credential("corp_id"),
+                corp_secret=self.client._require_credential("secret"),
             ).to_payload(),
             credential=None,
             allow_retry=False,

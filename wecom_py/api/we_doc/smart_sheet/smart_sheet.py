@@ -675,6 +675,8 @@ class SmartSheetAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/wedoc/smartsheet/webhook",
+            token_param="key",
+            identities=("self-built",),
             params=WebhookKeyParams(key=key).to_payload(),
             json=self._checked_body(
                 WebhookBody, fields, any_of=("add_records", "update_records")

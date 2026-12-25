@@ -108,6 +108,7 @@ class ServicerAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/kf/servicer/list",
+            allow_retry=True,
             params=OpenKfIdParams(open_kf_id=open_kf_id).to_payload(),
             result_processor=response_parser(ListResponse),
         )

@@ -1,11 +1,11 @@
 """个人聊天窗口的数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue, RequestFields, StatusResponse
+from ..core.models import RequestFields, StatusResponse
 
 
 class SingleChat(RequestFields, total=False):
@@ -37,6 +37,6 @@ class GetLaunchCodeResponse(StatusResponse):
         launch_code: 唤起页面的code，5分钟内有效，只能消费一次。
     """
 
-    launch_code: JSONValue = Field(
+    launch_code: Optional[str] = Field(
         None, description="唤起页面的code，5分钟内有效，只能消费一次"
     )

@@ -1,11 +1,16 @@
 """获客链接、授权与使用额度的数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictFloat, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, RequestFields, StatusResponse, max_utf8_bytes
+from ...core.models import (
+    JSONObject,
+    RequestFields,
+    StatusResponse,
+    max_utf8_bytes,
+)
 from .content import MemberScope
 
 
@@ -46,7 +51,7 @@ class CreateLinkResponse(StatusResponse):
         link: 获客链接信息。
     """
 
-    link: JSONValue = Field(None, description="link")
+    link: Optional[JSONObject] = Field(None, description="link")
 
 
 class CreateOnceKeyBody(TypedDict, total=False):
@@ -68,7 +73,7 @@ class CreateOnceKeyResponse(StatusResponse):
         keys: 生成的代支付key的列表。
     """
 
-    keys: JSONValue = Field(None, description="生成的代支付key的列表")
+    keys: Optional[list[str]] = Field(None, description="生成的代支付key的列表")
 
 
 class CustomerBody(TypedDict, total=False):
@@ -93,8 +98,8 @@ class CustomerResponse(StatusResponse):
         next_cursor: 分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空。
     """
 
-    customer_list: JSONValue = Field(None, description="customer_list")
-    next_cursor: JSONValue = Field(
+    customer_list: Optional[list[JSONObject]] = Field(None, description="customer_list")
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
     )
@@ -141,11 +146,11 @@ class GetChatInfoResponse(StatusResponse):
         chat_info: 获客链接关联的会话资料。
     """
 
-    user_id: JSONValue = Field(None, alias="userid", description="成员的userid")
-    external_user_id: JSONValue = Field(
+    user_id: Optional[str] = Field(None, alias="userid", description="成员的userid")
+    external_user_id: Optional[str] = Field(
         None, alias="external_userid", description="客户id"
     )
-    chat_info: JSONValue = Field(None, description="chat_info")
+    chat_info: Optional[JSONObject] = Field(None, description="chat_info")
 
 
 class GetCompAuthInfoResponse(StatusResponse):
@@ -158,12 +163,12 @@ class GetCompAuthInfoResponse(StatusResponse):
         auth_apps: 当1为关联应用创建链接时，返回对应的关联应用信息列表。
     """
 
-    pay_mode: JSONValue = Field(None, description="使用扣除方式")
-    price: JSONValue = Field(
+    pay_mode: Optional[StrictInt] = Field(None, description="使用扣除方式")
+    price: Optional[Union[StrictInt, StrictFloat]] = Field(
         None, description="当扣款方式为服务商代付(pay_mode=1)时，代付单价，单位为分"
     )
-    link_auth_mode: JSONValue = Field(None, description="链接授权方式")
-    auth_apps: JSONValue = Field(
+    link_auth_mode: Optional[StrictInt] = Field(None, description="链接授权方式")
+    auth_apps: Optional[list[JSONObject]] = Field(
         None, description="当1为关联应用创建链接时，返回对应的关联应用信息列表"
     )
 
@@ -177,9 +182,9 @@ class GetResponse(StatusResponse):
         priority_option: 获客链接的优先分配选项。
     """
 
-    link: JSONValue = Field(None, description="link")
-    range: JSONValue = Field(None, description="range")
-    priority_option: JSONValue = Field(None, description="priority_option")
+    link: Optional[JSONObject] = Field(None, description="link")
+    range: Optional[JSONObject] = Field(None, description="range")
+    priority_option: Optional[JSONObject] = Field(None, description="priority_option")
 
 
 class ListLinkBody(TypedDict, total=False):
@@ -202,8 +207,8 @@ class ListLinkResponse(StatusResponse):
         next_cursor: 分页游标，在下次请求时填写以获取之后分页的记录。
     """
 
-    link_id_list: JSONValue = Field(None, description="link_id列表")
-    next_cursor: JSONValue = Field(
+    link_id_list: Optional[list[str]] = Field(None, description="link_id列表")
+    next_cursor: Optional[str] = Field(
         None, description="分页游标，在下次请求时填写以获取之后分页的记录"
     )
 
@@ -230,8 +235,10 @@ class StatisticResponse(StatusResponse):
         new_customer_cnt: 新增客户数。
     """
 
-    click_link_customer_cnt: JSONValue = Field(None, description="点击链接客户数")
-    new_customer_cnt: JSONValue = Field(None, description="新增客户数")
+    click_link_customer_cnt: Optional[StrictInt] = Field(
+        None, description="点击链接客户数"
+    )
+    new_customer_cnt: Optional[StrictInt] = Field(None, description="新增客户数")
 
 
 class UpdateLinkBody(TypedDict, total=False):
@@ -263,7 +270,9 @@ class GetPermitResponse(StatusResponse):
         tag_list: 标签ID列表。
     """
 
-    user_list: JSONValue = Field(None, description="成员ID列表")
+    user_list: Optional[list[Union[StrictInt, str]]] = Field(
+        None, description="成员ID列表"
+    )
     department_list: Optional[list[int]] = Field(
         None,
         description="部门ID列表，可根据部门ID再调用「获取部门成员」接口，以获取部门下的成员ID",
@@ -280,6 +289,6 @@ class CustomerAcquisitionQuotaResponse(StatusResponse):
         quota_list: 获客额度明细。
     """
 
-    total: JSONValue = Field(None, description="历史累计使用量")
-    balance: JSONValue = Field(None, description="剩余使用量")
-    quota_list: JSONValue = Field(None, description="quota_list")
+    total: Optional[StrictInt] = Field(None, description="历史累计使用量")
+    balance: Optional[StrictInt] = Field(None, description="剩余使用量")
+    quota_list: Optional[list[JSONObject]] = Field(None, description="quota_list")

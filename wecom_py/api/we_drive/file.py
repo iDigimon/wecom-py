@@ -45,7 +45,7 @@ class FileAPI(WorkAPI):
 
         该接口用于新增指定人。
 
-        https://developer.work.weixin.qq.com/document/path/93039
+        https://developer.work.weixin.qq.com/document/path/93658
 
         Args:
             **fields: FileAclAddBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
@@ -72,7 +72,7 @@ class FileAPI(WorkAPI):
 
         该接口用于删除指定人。
 
-        https://developer.work.weixin.qq.com/document/path/93040
+        https://developer.work.weixin.qq.com/document/path/97888
 
         Args:
             **fields: FileAclDelBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
@@ -99,7 +99,7 @@ class FileAPI(WorkAPI):
 
         该接口用于新建文件/微文档。
 
-        https://developer.work.weixin.qq.com/document/path/93034
+        https://developer.work.weixin.qq.com/document/path/97882
 
         Args:
             **fields: FileCreateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
@@ -217,7 +217,7 @@ class FileAPI(WorkAPI):
 
         该接口用于移动文件。
 
-        https://developer.work.weixin.qq.com/document/path/93036
+        https://developer.work.weixin.qq.com/document/path/97884
 
         Args:
             **fields: FileMoveBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
@@ -485,12 +485,12 @@ class FileAPI(WorkAPI):
 
         该接口用于设置微盘文件的分享权限。
 
-        https://developer.work.weixin.qq.com/document/path/93041
+        https://developer.work.weixin.qq.com/document/path/97889
 
         Args:
             **fields: FileSettingBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
                 file_id: 必填。微盘文件 ID，协议字段 fileid。
-                auth_scope: 必填。权限范围：1:指定人 2:企业内 3:企业外。
+                auth_scope: 必填。1 指定人，2 企业内，3 企业外。仅有管理员时可选 4 企业内需管理员审批或 5 企业外需管理员审批。
                 user_id: 成员标识，协议字段 userid。
                 auth: 传 1 允许浏览和下载。专业版企业对普通文档可传 4 仅允许预览，省略则保持原权限。
 

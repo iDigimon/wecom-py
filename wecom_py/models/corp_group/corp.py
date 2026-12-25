@@ -1,13 +1,14 @@
 """企业微信 corp_group.corp 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictBool, StrictInt
 from typing_extensions import Required, TypedDict
 
 from ...core.models import AccessTokenResponse as AccessTokenResponse
-from ...core.models import BinaryFlag, JSONValue
+from ...core.models import BinaryFlag, JSONObject
 from ...core.models import StatusResponse as StatusResponse
+from ..credentials import DownstreamAgentId, DownstreamCorpId
 
 
 class GetChainCorpInfoBody(TypedDict, total=False):
@@ -51,9 +52,11 @@ class GetChainCorpInfoListResponse(StatusResponse):
         group_corps: 分组列表数据。
     """
 
-    has_more: JSONValue = Field(None, description="开启分页时告知是否还有更多记录")
-    next_cursor: JSONValue = Field(None, description="下次请求时应传入的cursor")
-    group_corps: JSONValue = Field(None, description="分组列表数据")
+    has_more: Optional[StrictBool] = Field(
+        None, description="开启分页时告知是否还有更多记录"
+    )
+    next_cursor: Optional[str] = Field(None, description="下次请求时应传入的cursor")
+    group_corps: Optional[list[JSONObject]] = Field(None, description="分组列表数据")
 
 
 class GetChainCorpInfoResponse(StatusResponse):
@@ -67,19 +70,21 @@ class GetChainCorpInfoResponse(StatusResponse):
         is_joined: 企业是否已加入。
     """
 
-    corp_name: JSONValue = Field(None, description="企业名称")
-    qualification_status: JSONValue = Field(
+    corp_name: Optional[str] = Field(None, description="企业名称")
+    qualification_status: Optional[StrictInt] = Field(
         None,
         description="企业是否验证或认证，1表示未验证，2表示已验证，3表示已认证，已加入的企业返回",
     )
-    custom_id: JSONValue = Field(
+    custom_id: Optional[str] = Field(
         None,
         description="上下游企业自定义id，返回批量导入上下游联系人时指定的企业自定义id，如未指定则该字段为空",
     )
-    group_id: JSONValue = Field(
+    group_id: Optional[Union[StrictInt, str]] = Field(
         None, alias="groupid", description="企业所属上下游的分组id"
     )
-    is_joined: JSONValue = Field(None, description="企业是否已加入")
+    is_joined: Optional[Union[StrictBool, StrictInt]] = Field(
+        None, description="企业是否已加入"
+    )
 
 
 class GetChainGroupBody(TypedDict, total=False):
@@ -101,7 +106,7 @@ class GetChainGroupResponse(StatusResponse):
         groups: 分组列表数据。
     """
 
-    groups: JSONValue = Field(None, description="分组列表数据")
+    groups: Optional[list[JSONObject]] = Field(None, description="分组列表数据")
 
 
 class GetChainListResponse(StatusResponse):
@@ -111,7 +116,7 @@ class GetChainListResponse(StatusResponse):
         chains: 企业上下游列表。
     """
 
-    chains: JSONValue = Field(None, description="企业上下游列表")
+    chains: Optional[list[JSONObject]] = Field(None, description="企业上下游列表")
 
 
 class GetChainUserCustomIdBody(TypedDict, total=False):
@@ -135,7 +140,7 @@ class GetChainUserCustomIdResponse(StatusResponse):
         user_custom_id: 成员自定义 id。
     """
 
-    user_custom_id: JSONValue = Field(None, description="成员自定义 id")
+    user_custom_id: Optional[str] = Field(None, description="成员自定义 id")
 
 
 class ListAppShareInfoBody(TypedDict, total=False):
@@ -165,9 +170,11 @@ class ListAppShareInfoResponse(StatusResponse):
         next_cursor: 分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空。
     """
 
-    ending: JSONValue = Field(None, description="1表示拉取完毕，0表示数据没有拉取完")
-    corp_list: JSONValue = Field(None, description="应用共享信息")
-    next_cursor: JSONValue = Field(
+    ending: Optional[StrictInt] = Field(
+        None, description="1表示拉取完毕，0表示数据没有拉取完"
+    )
+    corp_list: Optional[list[JSONObject]] = Field(None, description="应用共享信息")
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
     )
@@ -191,11 +198,11 @@ class GetTokenRequestBody(TypedDict):
     """Get Token Request Body 字段.
 
     Attributes:
-        corp_id: 已授权的下级/下游企业corpid，协议字段 corpid，最短长度 1。
-        agent_id: 企业应用标识，协议字段 agentid。
+        corp_id: 已授权的下级或下游企业 ID，协议字段 corpid，不能全为空白。
+        agent_id: 企业应用标识，协议字段 agentid，必须为正整数。
         business_type: 填0则为企业互联/局校互联，填1则表示上下游企业，默认0。
     """
 
-    corp_id: Annotated[str, Field(alias="corpid", min_length=1)]
-    agent_id: Annotated[int, Field(alias="agentid")]
+    corp_id: Annotated[DownstreamCorpId, Field(alias="corpid")]
+    agent_id: Annotated[DownstreamAgentId, Field(alias="agentid")]
     business_type: BinaryFlag

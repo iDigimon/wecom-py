@@ -9,10 +9,24 @@ from functools import cache
 from importlib.util import resolve_name
 from pathlib import Path
 
+from wecom_py._generated.routes import ROUTES
+
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / "tests/fixtures/contracts.jsonl"
 INDEX = ROOT / "API.md"
-ROLES = {"self-built": "自建", "customized": "代开发", "third-party": "第三方"}
+ROLES = {
+    "self-built": "自建",
+    "customized": "代开发",
+    "third-party": "授权企业",
+    "suite": "套件",
+    "contacts": "通讯录同步",
+    "provider": "服务商",
+    "hardware": "型号",
+    "device": "设备",
+    "bot": "智能机器人",
+    "downstream": "自建下游",
+    "customized-downstream": "代开发下游",
+}
 SECTIONS = {
     "通讯录与应用消息": {
         "user": "成员",
@@ -123,6 +137,48 @@ def declarations(module: str) -> tuple[dict[str, str], dict[str, str]]:
     return locations, imports
 
 
+def public_module(resource: str) -> str:
+    """将同步资源的源码路径转换为客户端上的资源路径.
+
+    Args:
+        resource: 包含类名和方法名的同步资源路径。
+
+    Returns:
+        去掉 api 前缀、类名、方法名和重复末段的属性路径。
+    """
+    parts = resource.split(".")[1:-2]
+    if len(parts) > 1 and parts[-2] == parts[-1]:
+        parts.pop()
+    return ".".join(parts)
+
+
+def check_routes(records: list[dict]) -> None:
+    """核对独立维护的 HTTP 契约和客户端生成的实际分发策略.
+
+    Args:
+        records: 接口预期，包含公开身份、凭据及安全重试声明。
+
+    Raises:
+        ValueError: 接口缺失、多余、重复或实际策略与契约不一致。
+    """
+    paths = {row["path"] for row in records}
+    if len(paths) != len(records) or paths != ROUTES.keys():
+        raise ValueError(
+            f"Check duplicate, missing or extra routes: {sorted(paths ^ ROUTES.keys())}"
+        )
+    for row in records:
+        operation = ROUTES[row["path"]]
+        expected = {
+            key: row[key] for key in ("method", "credential", "token_param", "retry")
+        }
+        expected["roles"] = tuple(row["roles"])
+        source = row["resource"]
+        expected["resource"] = f"{public_module(source)}.{source.rsplit('.', 1)[1]}"
+        for key, value in expected.items():
+            if getattr(operation, key) != value:
+                raise ValueError(f"Operation {row['id']} differs from contract: {key}")
+
+
 def source_links(row: dict) -> tuple[str, str]:
     """按资源的实际导入定位同名响应类和方法说明.
 
@@ -138,13 +194,32 @@ def source_links(row: dict) -> tuple[str, str]:
     module, cls, method = row["resource"].rsplit(".", 2)
     locations, imports = declarations("wecom_py." + module)
     target = locations[f"{cls}.{method}"]
-    resource = row["resource"].removeprefix("api.")
-    response = row["response"]
-    result = f"`{response}`"
-    if response != "bytes":
+    resource = f"{public_module(row['resource'])}.{method}"
+
+    def response_link(response: str) -> str:
+        """定位返回声明，身份专有子类可与基类在同一个模型模块中.
+
+        Args:
+            response: 当前身份对应的返回类型。
+
+        Returns:
+            指向模型声明的链接或纯字节类型。
+        """
+        if response == "bytes":
+            return "`bytes`"
         model = response.removeprefix("Union[bytes, ").removesuffix("]")
-        models, _ = declarations(imports[model])
-        result = f"[{result}]({models[model]})"
+        origin = imports[model] if model in imports else imports[row["response"]]
+        models, _ = declarations(origin)
+        return f"[`{response}`]({models[model]})"
+
+    variants = row.get("result_variants", {})
+    if variants:
+        result = "、".join(
+            f"{ROLES[role]} {response_link(variants.get(role, row['response']))}"
+            for role in row["roles"]
+        )
+    else:
+        result = response_link(row["response"])
     return f"[`{resource}`]({target})", result
 
 
@@ -169,6 +244,8 @@ def load(source: Path) -> list[dict]:
         name = row["id"]
         key = (row["host"], row["method"], row["path"])
         resource = row["resource"]
+        roles = row.get("roles", [])
+        variants = row.get("result_variants", {})
         if name in identifiers or key in routes or resource in resources:
             raise ValueError(f"Duplicate route, resource or identifier: {name}")
         identifiers.add(name)
@@ -184,6 +261,10 @@ def load(source: Path) -> list[dict]:
                 label and isinstance(number, int) and number > 0
                 for label, number in row.get("related_docs", {}).items()
             )
+            and roles
+            and len(set(roles)) == len(roles)
+            and set(roles) <= ROLES.keys()
+            and variants.keys() <= set(roles)
             and row["title"]
             and row["response"]
         ):
@@ -247,7 +328,7 @@ def callback_index() -> list[str]:
     } != {"none", *(r["reply"] for r in outputs.values())}:
         raise ValueError("Check callback contracts, samples and replies")
     documented = {k: v for k, v in inputs.items() if not v.get("compatibility_only")}
-    roles = {**ROLES, "hardware": "型号"}
+    roles = {**ROLES, "third-party": "第三方"}
     groups = {"message": "普通回复", "none": "—", "card": "卡片更新"}
     sections: dict[str, list[dict]] = {prefix: [] for prefix in CALLBACK_SECTIONS}
     for key, row in documented.items():
@@ -309,7 +390,7 @@ def callback_index() -> list[str]:
 
 
 def render(records: list[dict]) -> str:
-    """Group public methods by use case and import path.
+    """Group public methods by use case and client attribute path.
 
     Args:
         records: Validated contracts for the supported endpoints.
@@ -323,7 +404,7 @@ def render(records: list[dict]) -> str:
     groups = defaultdict(lambda: defaultdict(list))
     for row in records:
         # Stable route IDs can outlive the original Python module layout.
-        module = row["resource"].removeprefix("api.").rsplit(".", 2)[0]
+        module = public_module(row["resource"])
         groups[module.partition(".")[0]][module].append(row)
     modules = [name for section in SECTIONS.values() for name in section]
     if set(groups) != set(modules) or len(modules) != len(groups):
@@ -334,13 +415,13 @@ def render(records: list[dict]) -> str:
     lines = [
         "# 企业微信接口索引",
         "",
-        f"[安装与快速上手](README.md) · {len(groups)} 个一级模块 · {resource_count} 个资源类 · {len(records)} 个 HTTP 接口",
+        f"[安装与快速上手](README.md) · {len(groups)} 个一级模块 · {resource_count} 个资源 · {len(records)} 个 HTTP 接口",
         "",
         "[按业务查找](#按业务查找) · [凭据与身份](#凭据与身份) · [接收回调](#callback) · [被动回复](#被动回复)",
         "",
         "按业务选择模块，或搜索中文名称、Python 方法名和请求路径。点击接口名称查看企业微信官方文档，点击方法路径查看参数和调用限制，点击返回类型查看对应模型的字段。纯字节响应 `bytes` 没有模型。",
         "",
-        "方法路径省略了 `wecom_py.api.` 前缀。例如，从 `wecom_py.api.external_contact.product` 导入 `ProductAPI`，调用 `ProductAPI(client).get_product_album_list()` 即可获取商品图册列表。异步调用从 `wecom_py.aio_api.external_contact.product` 导入同名类，并在调用前加 `await`。",
+        "方法路径省略了客户端实例名。例如，使用 `Client` 时调用 `client.external_contact.product.get_product_album_list()` 获取商品图册列表。使用 `AsyncClient` 时调用 `await client.external_contact.product.get_product_album_list()`。",
         "",
         "## 按业务查找",
         "",
@@ -356,20 +437,23 @@ def render(records: list[dict]) -> str:
             "",
             "## 凭据与身份",
             "",
-            "HTTP 请求使用 `https://qyapi.weixin.qq.com`。常规令牌由[客户端](README.md#选择调用身份)获取。“受限身份”列出凭据要求之外明确不支持的应用类型。“—”表示未列出额外限制，实际调用仍需满足凭据、企业授权及应用可见范围要求。",
+            "HTTP 请求使用 `https://qyapi.weixin.qq.com`。按“可用身份”选择[客户端](README.md#选择调用身份)，再根据“凭据”确认配置。实际调用还需满足企业授权和应用可见范围。异步客户端的类名加 `Async` 前缀，派生方法相同。",
             "",
-            "| 凭据 | 客户端或调用参数 |",
+            "| 可用身份 | 同步客户端或创建方法 |",
             "| --- | --- |",
-            "| 企业 | `Client`、`CustomizedClient`，或已绑定授权企业的 `ThirdPartyClient` |",
-            "| 企业 secret | `Client` 使用自建应用密钥，`CustomizedClient` 使用永久授权码 |",
-            "| 下游企业 | 通过上游应用的 `client.for_downstream(...)` 绑定目标企业和应用 |",
-            "| 套件、套件 ticket | `ThirdPartyClient` |",
-            "| 服务商、服务商 secret | `ProviderClient` |",
-            "| 机器人、机器人签名 | `BotClient` |",
-            "| 型号、型号 ticket、设备 | `HardwareClient`，使用设备凭据时另需绑定设备 |",
-            "| Webhook key | 群机器人或智能表格地址中的 `key` |",
-            "| response_code | 智能机器人收到消息时取得的 `response_code` |",
-            "| 注册同步 | 注册状态返回的 `contact_sync.access_token`，调用时传入 `access_token` |",
+            "| 自建 | `Client`。仅使用 Webhook 时可创建无凭据的 `Client()` |",
+            "| 代开发 | `CustomizedClient` |",
+            "| 通讯录同步 | `Client.for_contact_sync(...)` |",
+            "| 套件 | `ThirdPartyClient` |",
+            "| 授权企业 | `suite.for_corp(...)`，由第三方应用绑定授权企业 |",
+            "| 服务商 | `ProviderClient` |",
+            "| 型号 | `HardwareClient` |",
+            "| 设备 | `hardware.for_device(...)`，由型号绑定设备 |",
+            "| 智能机器人 | `BotClient` |",
+            "| 自建下游 | `Client.for_downstream(...)`，由自建应用绑定下游企业和应用 |",
+            "| 代开发下游 | `CustomizedClient.for_downstream(...)`，保留代开发应用的调用限制 |",
+            "",
+            "标有 `Webhook key`、`response_code` 或“注册同步”的方法分别传入 `key`、`response_code` 或注册状态返回的临时 `access_token`。其余方法由客户端管理凭据。",
         ]
     )
     for section, names in SECTIONS.items():
@@ -380,7 +464,7 @@ def render(records: list[dict]) -> str:
             if len(modules_in_group) > 1:
                 # GitHub removes dots when generating anchors for module names.
                 links = " · ".join(
-                    f"[{module.partition('.')[2]}（{len(groups[name][module])}）](#{module.replace('.', '')})"
+                    f"[{module.partition('.')[2] or name}（{len(groups[name][module])}）](#{module.replace('.', '')})"
                     for module in modules_in_group
                 )
                 lines.extend(["", links])
@@ -390,19 +474,19 @@ def render(records: list[dict]) -> str:
                 lines.extend(
                     [
                         "",
-                        "| 接口（官方文档） | 方法路径 | 凭据 | 受限身份 | 返回类型 | HTTP 请求 |",
+                        "| 接口（官方文档） | 方法路径 | 凭据 | 可用身份 | 返回类型 | HTTP 请求 |",
                         "| --- | --- | --- | --- | --- | --- |",
                     ]
                 )
                 for row in sorted(groups[name][module], key=lambda r: r["resource"]):
-                    denied = "、".join(ROLES[key] for key in row["unsupported"]) or "—"
+                    allowed = "、".join(ROLES[key] for key in row["roles"])
                     label = row["title"].replace("|", "／")
                     docs = [f"[{label}]({row['source_url']})"]
                     for topic, number in row.get("related_docs", {}).items():
                         docs.append(f"[{topic}]({DOC_ROOT}{number})")
                     method, response = source_links(row)
                     lines.append(
-                        f"| {'、'.join(docs)} | {method} | {row['auth']} | {denied} | "
+                        f"| {'、'.join(docs)} | {method} | {row['auth']} | {allowed} | "
                         f"{response} | `{row['method']} {row['path']}` |"
                     )
     lines.extend(callback_index())
@@ -413,7 +497,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     options = parser.parse_args()
-    result = render(load(CONTRACTS))
+    records = load(CONTRACTS)
+    check_routes(records)
+    result = render(records)
     if options.check:
         if not INDEX.exists() or INDEX.read_text(encoding="utf-8") != result:
             raise SystemExit("Regenerate API.md using tools/generate_api_index.py")

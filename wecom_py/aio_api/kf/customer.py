@@ -90,6 +90,7 @@ class CustomerAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/kf/customer/get_upgrade_service_config",
+            allow_retry=True,
             result_processor=response_parser(GetUpgradeServiceConfigResponse),
         )
 

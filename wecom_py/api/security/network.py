@@ -28,6 +28,7 @@ class NetworkAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/get_api_domain_ip",
+            allow_retry=True,
             result_processor=response_parser(GetApiDomainIpResponse),
         )
 
@@ -47,6 +48,7 @@ class NetworkAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/getcallbackip",
+            allow_retry=True,
             result_processor=response_parser(GetCallbackIpResponse),
         )
 
@@ -66,6 +68,8 @@ class NetworkAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/security/get_server_domain_ip",
+            allow_retry=True,
+            identities=("self-built",),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetServerDomainIpResponse),
         )

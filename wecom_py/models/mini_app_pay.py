@@ -2,10 +2,10 @@
 
 from typing import Annotated, Literal, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ..core.models import ISODateString, JSONObject, JSONValue, RequestFields
+from ..core.models import ISODateString, JSONObject, RequestFields
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -200,7 +200,7 @@ class ApplyMchResponse(StatusResponse):
         error_description: 返回的具体错误信息。
     """
 
-    error_description: JSONValue = Field(None, description="返回的具体错误信息")
+    error_description: Optional[str] = Field(None, description="返回的具体错误信息")
 
 
 class CloseOrderBody(TypedDict, total=False):
@@ -348,7 +348,7 @@ class CreateOrderResponse(StatusResponse):
         prepay_id: 预支付交易会话标识。
     """
 
-    prepay_id: JSONValue = Field(None, description="预支付交易会话标识")
+    prepay_id: Optional[str] = Field(None, description="预支付交易会话标识")
 
 
 class GetApplymentStatusBody(TypedDict, total=False):
@@ -371,16 +371,16 @@ class GetApplymentStatusResponse(StatusResponse):
         reject_reason: 驳回理由。
     """
 
-    status: JSONValue = Field(
+    status: Optional[JSONObject] = Field(
         None, description="申请单的具体状态，参考申请单状态参数说明"
     )
-    apply_state: JSONValue = Field(
+    apply_state: Optional[StrictInt] = Field(
         None, description="申请单当前所处阶段，对应关系参考申请阶段对应关系"
     )
-    real_sign_state: JSONValue = Field(
+    real_sign_state: Optional[StrictInt] = Field(
         None, description="当前签约阶段，对应关系参考签约阶段对应关系"
     )
-    reject_reason: JSONValue = Field(None, description="驳回理由")
+    reject_reason: Optional[str] = Field(None, description="驳回理由")
 
 
 class GetBillBody(TypedDict, total=False):
@@ -409,14 +409,14 @@ class GetBillResponse(StatusResponse):
         auth: https请求校验头，用于作为https校验的Authorization。
     """
 
-    download_url: JSONValue = Field(
+    download_url: Optional[str] = Field(
         None, description="供下一步请求账单文件的下载地址，该地址30s内有效"
     )
-    hash_type: JSONValue = Field(None, description="枚举值：")
-    hash_value: JSONValue = Field(
+    hash_type: Optional[str] = Field(None, description="枚举值：")
+    hash_value: Optional[str] = Field(
         None, description="原始账单（gzip需要解压缩）的摘要值，用于校验文件的完整性"
     )
-    auth: JSONValue = Field(
+    auth: Optional[str] = Field(
         None, description="https请求校验头，用于作为https校验的Authorization"
     )
 
@@ -445,19 +445,19 @@ class GetOrderResponse(StatusResponse):
         transaction_id: 微信支付系统生成的订单号。
     """
 
-    mch_id: JSONValue = Field(
+    mch_id: Optional[str] = Field(
         None, alias="mchid", description="二级商户号，由企业微信生成并下发"
     )
-    out_trade_no: JSONValue = Field(
+    out_trade_no: Optional[str] = Field(
         None,
         description="商户系统内部订单号，只能是数字、大小 写字母_-*且在同一个商户号下唯一",
     )
-    trade_state: JSONValue = Field(None, description="交易状态，枚举值：")
-    trade_state_desc: JSONValue = Field(
+    trade_state: Optional[str] = Field(None, description="交易状态，枚举值：")
+    trade_state_desc: Optional[str] = Field(
         None, description="示例值：支付失败，请重新下单支付"
     )
-    payer: JSONValue = Field(None, description="payer")
-    transaction_id: JSONValue = Field(None, description="微信支付系统生成的订单号")
+    payer: Optional[JSONObject] = Field(None, description="payer")
+    transaction_id: Optional[str] = Field(None, description="微信支付系统生成的订单号")
 
 
 class GetRefundDetailBody(TypedDict, total=False):
@@ -486,21 +486,21 @@ class GetRefundDetailResponse(StatusResponse):
         amount: 订单退款金额信息，详见Amount。
     """
 
-    out_refund_no: JSONValue = Field(
+    out_refund_no: Optional[str] = Field(
         None,
         description="商户系统内部的退款单号，商户系统内部唯一，同一退款单号多次请求只退一笔",
     )
-    out_trade_no: JSONValue = Field(None, description="返回的原交易订单号")
-    channel: JSONValue = Field(None, description="ORIGINAL：原路退款")
-    user_received_account: JSONValue = Field(
+    out_trade_no: Optional[str] = Field(None, description="返回的原交易订单号")
+    channel: Optional[str] = Field(None, description="ORIGINAL：原路退款")
+    user_received_account: Optional[str] = Field(
         None, description="取当前退款单的退款入账方"
     )
-    success_time: JSONValue = Field(
+    success_time: Optional[str] = Field(
         None,
         description="退款成功时间，退款状态status为SUCCESS（退款成功）时，返回该字段",
     )
-    create_time: JSONValue = Field(None, description="create_time")
-    status: JSONValue = Field(None, description="退款状态，枚举值：")
+    create_time: Optional[str] = Field(None, description="create_time")
+    status: Optional[str] = Field(None, description="退款状态，枚举值：")
     amount: Optional[JSONObject] = Field(
         None, description="订单退款金额信息，详见Amount"
     )
@@ -531,7 +531,7 @@ class GetSignResponse(StatusResponse):
         pay_sign: 签名，使用字段appid、timestamp、nonce、prepay_id计算得出的签名值。
     """
 
-    pay_sign: JSONValue = Field(
+    pay_sign: Optional[str] = Field(
         None,
         description="签名，使用字段appid、timestamp、nonce、prepay_id计算得出的签名值",
     )
@@ -567,7 +567,7 @@ class RefundResponse(StatusResponse):
         amount: 订单金额信息，详见Amount。
     """
 
-    out_refund_no: JSONValue = Field(
+    out_refund_no: Optional[str] = Field(
         None,
         description="商户系统内部的退款单号，商户系统内部唯一，同一退款单号多次请求只退一笔",
     )
@@ -581,6 +581,6 @@ class UploadImageResponse(StatusResponse):
         open_wx_pay_media_id: 上传后得到的图片id，30天后过期。
     """
 
-    open_wx_pay_media_id: JSONValue = Field(
+    open_wx_pay_media_id: Optional[str] = Field(
         None, description="上传后得到的图片id，30天后过期"
     )

@@ -4,7 +4,7 @@ from typing import Optional
 
 from pydantic import Field
 
-from ..core.models import JSONValue, StatusResponse
+from ..core.models import JSONObject, StatusResponse
 
 
 class GetJoinQrCodeResponse(StatusResponse):
@@ -14,7 +14,7 @@ class GetJoinQrCodeResponse(StatusResponse):
         join_qr_code: 二维码链接，有效期7天，协议字段 join_qrcode。
     """
 
-    join_qr_code: JSONValue = Field(
+    join_qr_code: Optional[str] = Field(
         None, alias="join_qrcode", description="二维码链接，有效期7天"
     )
 
@@ -26,7 +26,9 @@ class GetOpenIdMigrationResponse(StatusResponse):
         migration_info: 标识迁移信息。
     """
 
-    migration_info: JSONValue = Field(None, description="migration_info")
+    migration_info: Optional[list[JSONObject]] = Field(
+        None, description="migration_info"
+    )
 
 
 class ApplyMassCallTicketResponse(StatusResponse):

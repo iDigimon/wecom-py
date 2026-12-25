@@ -83,10 +83,13 @@ class DocumentAPI(WorkAPI):
             WorkAPIError: 企业微信拒绝本次操作。
             ValueError: 请求字段或凭据不符合接口要求。
         """
+        body = self._checked_body(CreateDocBody, fields)
+        if "spaceid" in body and not str(body.get("fatherid", "")).strip():
+            raise ValueError("A document in a space requires father_id")
         return self._request(
             "POST",
             "/cgi-bin/wedoc/create_doc",
-            json=self._checked_body(CreateDocBody, fields),
+            json=body,
             result_processor=response_parser(CreateDocResponse),
         )
 

@@ -2,10 +2,10 @@
 
 from typing import Annotated, Literal, Optional
 
-from pydantic import AfterValidator, Field
+from pydantic import AfterValidator, Field, StrictBool
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue, RequestFields, StatusResponse
+from ...core.models import JSONObject, RequestFields, StatusResponse
 
 
 class WorkbenchLink(RequestFields, total=False):
@@ -166,9 +166,11 @@ class GetWorkbenchTemplateResponse(StatusResponse):
         replace_user_data: 是否覆盖用户工作台的数据。设置为true的时候，会覆盖企业所有用户当前设置的数据。若设置为false,则不会覆盖用户当前设置的所有数据。默认为false。
     """
 
-    type: JSONValue = Field(None, description="type")
-    image: JSONValue = Field(None, description="image")
-    replace_user_data: JSONValue = Field(None, description="replace_user_data")
+    type: Optional[str] = Field(None, description="type")
+    image: Optional[JSONObject] = Field(None, description="image")
+    replace_user_data: Optional[StrictBool] = Field(
+        None, description="replace_user_data"
+    )
 
 
 class SetWorkbenchDataBody(TypedDict, total=False):

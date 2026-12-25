@@ -1,11 +1,10 @@
 """企业微信 we_doc.smart_sheet.group_chat 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictBool
 from typing_extensions import Required, TypedDict
 
-from ....core.models import JSONValue
 from ....core.models import StatusResponse as StatusResponse
 
 
@@ -30,9 +29,11 @@ class GetResponse(StatusResponse):
         user_list: 群成员列表，仅返回当前企业成员列表。
     """
 
-    name: JSONValue = Field(None, description="群聊名称")
-    owner: JSONValue = Field(None, description="群主")
-    user_list: JSONValue = Field(None, description="群成员列表，仅返回当前企业成员列表")
+    name: Optional[str] = Field(None, description="群聊名称")
+    owner: Optional[str] = Field(None, description="群主")
+    user_list: Optional[list[str]] = Field(
+        None, description="群成员列表，仅返回当前企业成员列表"
+    )
 
 
 class ListBody(TypedDict, total=False):
@@ -58,9 +59,11 @@ class ListResponse(StatusResponse):
         chat_id_list: 符合条件的群聊chatid列表。
     """
 
-    has_more: JSONValue = Field(None, description="是否还有更多数据未获取")
-    next_cursor: JSONValue = Field(None, description="下一次请求的cursor值")
-    chat_id_list: JSONValue = Field(None, description="符合条件的群聊chatid列表")
+    has_more: Optional[StrictBool] = Field(None, description="是否还有更多数据未获取")
+    next_cursor: Optional[str] = Field(None, description="下一次请求的cursor值")
+    chat_id_list: Optional[list[str]] = Field(
+        None, description="符合条件的群聊chatid列表"
+    )
 
 
 class UpdateBody(TypedDict, total=False):

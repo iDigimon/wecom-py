@@ -1,9 +1,11 @@
 """通讯录同步任务的数据模型."""
 
-from pydantic import Field
+from typing import Optional
+
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue, RequestFields, StatusResponse
+from ..core.models import JSONObject, RequestFields, StatusResponse
 
 
 class BatchCallback(RequestFields, total=False):
@@ -31,17 +33,21 @@ class GetResultResponse(StatusResponse):
         result: 详细的处理结果，具体格式参考下面说明。
     """
 
-    status: JSONValue = Field(
+    status: Optional[StrictInt] = Field(
         None,
         description="任务状态，整型，1表示任务开始，2表示任务进行中，3表示任务已完成",
     )
-    type: JSONValue = Field(
+    type: Optional[str] = Field(
         None,
         description="操作类型，字节串，目前分别有：1. sync_user(增量更新成员)  2. replace_user(全量覆盖成员)3. replace_party(全量覆盖部门)",
     )
-    total: JSONValue = Field(None, description="任务运行总条数")
-    percentage: JSONValue = Field(None, description="目前运行百分比，当任务完成时为100")
-    result: JSONValue = Field(None, description="详细的处理结果，具体格式参考下面说明")
+    total: Optional[StrictInt] = Field(None, description="任务运行总条数")
+    percentage: Optional[StrictInt] = Field(
+        None, description="目前运行百分比，当任务完成时为100"
+    )
+    result: Optional[list[JSONObject]] = Field(
+        None, description="详细的处理结果，具体格式参考下面说明"
+    )
 
 
 class ReplacePartyBody(TypedDict, total=False):
@@ -63,7 +69,7 @@ class ReplacePartyResponse(StatusResponse):
         job_id: 异步任务id，最大长度为64字节，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None, alias="jobid", description="异步任务id，最大长度为64字节"
     )
 
@@ -89,7 +95,7 @@ class ReplaceUserResponse(StatusResponse):
         job_id: 异步任务id，最大长度为64字节，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None, alias="jobid", description="异步任务id，最大长度为64字节"
     )
 
@@ -115,6 +121,6 @@ class SyncUserResponse(StatusResponse):
         job_id: 异步任务id，最大长度为64字节，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None, alias="jobid", description="异步任务id，最大长度为64字节"
     )

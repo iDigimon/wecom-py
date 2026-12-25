@@ -8,7 +8,6 @@ from typing_extensions import Required, TypedDict
 from ...core.models import (
     IntOption,
     JSONObject,
-    JSONValue,
     RequestFields,
     StatusResponse,
     UInt32,
@@ -136,7 +135,7 @@ class GetResponse(StatusResponse):
     """
 
     version: Optional[int] = Field(None, description="文档版本")
-    document: JSONValue = Field(None, description="文档内容根节点，详见Node")
+    document: Optional[JSONObject] = Field(None, description="文档内容根节点，详见Node")
 
 
 class DocumentMember(RequestFields, total=False):
@@ -236,11 +235,11 @@ class DocGetAuthResponse(StatusResponse):
     """
 
     access_rule: Optional[JSONObject] = Field(None, description="文档的查看规则")
-    secure_setting: JSONValue = Field(None, description="secure_setting")
+    secure_setting: Optional[JSONObject] = Field(None, description="secure_setting")
     doc_member_list: Optional[list[JSONObject]] = Field(
         None, description="文档通知范围及权限列表"
     )
-    co_auth_list: JSONValue = Field(
+    co_auth_list: Optional[list[JSONObject]] = Field(
         None, description="文档查看权限特定部门列表，可以直接浏览文档"
     )
 
@@ -284,7 +283,7 @@ class GetDocBaseInfoResponse(StatusResponse):
         doc_base_info: 文档基础信息。
     """
 
-    doc_base_info: JSONValue = Field(None, description="doc_base_info")
+    doc_base_info: Optional[JSONObject] = Field(None, description="doc_base_info")
 
 
 class ModDocJoinRuleBody(TypedDict, total=False):

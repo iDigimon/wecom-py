@@ -2,10 +2,11 @@
 
 from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictBool
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, StatusResponse
+from ...core.models import JSONObject, StatusResponse
+from ..id_convert import ExternalUserIdMapping
 from .content import CustomerAttachment, CustomerText
 
 
@@ -32,12 +33,14 @@ class GetByUserResponse(StatusResponse):
         fail_info: 未成功查询的对象及原因。
     """
 
-    external_contact_list: JSONValue = Field(None, description="external_contact_list")
-    next_cursor: JSONValue = Field(
+    external_contact_list: Optional[list[JSONObject]] = Field(
+        None, description="external_contact_list"
+    )
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
     )
-    fail_info: JSONValue = Field(None, description="fail_info")
+    fail_info: Optional[JSONObject] = Field(None, description="fail_info")
 
 
 class BatchToExternalUserIdBody(TypedDict, total=False):
@@ -58,8 +61,8 @@ class BatchToExternalUserIdResponse(StatusResponse):
         fail_list: 转换失败列表。
     """
 
-    success_list: JSONValue = Field(None, description="转换成功列表")
-    fail_list: JSONValue = Field(None, description="转换失败列表")
+    success_list: Optional[list[JSONObject]] = Field(None, description="转换成功列表")
+    fail_list: Optional[list[JSONObject]] = Field(None, description="转换失败列表")
 
 
 class CheckFollowUserBody(TypedDict, total=False):
@@ -82,8 +85,8 @@ class CheckFollowUserResponse(StatusResponse):
         unauthorized: 未获授权的成员。
     """
 
-    authorized: JSONValue = Field(None, description="authorized")
-    unauthorized: JSONValue = Field(None, description="unauthorized")
+    authorized: Optional[JSONObject] = Field(None, description="authorized")
+    unauthorized: Optional[JSONObject] = Field(None, description="unauthorized")
 
 
 class ContactListBody(TypedDict, total=False):
@@ -106,8 +109,8 @@ class ContactListResponse(StatusResponse):
         next_cursor: 分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空,**有效期为4小时。
     """
 
-    info_list: JSONValue = Field(None, description="info_list")
-    next_cursor: JSONValue = Field(
+    info_list: Optional[list[JSONObject]] = Field(None, description="info_list")
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空,**有效期为4小时",
     )
@@ -154,7 +157,7 @@ class FromServiceExternalUserIdResponse(StatusResponse):
         external_user_id: 企业主体的external_userid，协议字段 external_userid。
     """
 
-    external_user_id: JSONValue = Field(
+    external_user_id: Optional[str] = Field(
         None, alias="external_userid", description="企业主体的external_userid"
     )
 
@@ -166,7 +169,7 @@ class GetFollowUserListResponse(StatusResponse):
         follow_user: 配置了客户联系功能的成员userid列表。
     """
 
-    follow_user: JSONValue = Field(
+    follow_user: Optional[list[str]] = Field(
         None, description="配置了客户联系功能的成员userid列表"
     )
 
@@ -184,19 +187,13 @@ class GetNewExternalUserIdBody(TypedDict, total=False):
 
 
 class GetNewExternalUserIdResponse(StatusResponse):
-    """转换external_userid的返回字段.
+    """转换外部联系人标识后的结果.
 
     Attributes:
-        external_user_id: 外部联系人标识，协议字段 external_userid。
-        new_external_user_id: 新外部联系人id，协议字段 new_external_userid。
+        items: 请求中每个客户的新旧标识。
     """
 
-    external_user_id: JSONValue = Field(
-        None, alias="external_userid", description="external_userid"
-    )
-    new_external_user_id: JSONValue = Field(
-        None, alias="new_external_userid", description="新外部联系人id"
-    )
+    items: list[ExternalUserIdMapping]
 
 
 class GetResponse(StatusResponse):
@@ -208,9 +205,9 @@ class GetResponse(StatusResponse):
         next_cursor: 分页的cursor，当跟进人多于500人时返回。
     """
 
-    external_contact: JSONValue = Field(None, description="external_contact")
-    follow_user: JSONValue = Field(None, description="follow_user")
-    next_cursor: JSONValue = Field(
+    external_contact: Optional[JSONObject] = Field(None, description="external_contact")
+    follow_user: Optional[list[JSONObject]] = Field(None, description="follow_user")
+    next_cursor: Optional[str] = Field(
         None, description="分页的cursor，当跟进人多于500人时返回"
     )
 
@@ -238,9 +235,9 @@ class GetUnassignedListResponse(StatusResponse):
         next_cursor: 分页查询游标,已经查完则返回空("")，使用```page_id```作为查询参数时不返回。
     """
 
-    info: JSONValue = Field(None, description="info")
-    is_last: JSONValue = Field(None, description="是否是最后一条记录")
-    next_cursor: JSONValue = Field(
+    info: Optional[list[JSONObject]] = Field(None, description="info")
+    is_last: Optional[StrictBool] = Field(None, description="是否是最后一条记录")
+    next_cursor: Optional[str] = Field(
         None,
         description='分页查询游标,已经查完则返回空("")，使用```page_id```作为查询参数时不返回',
     )
@@ -269,7 +266,7 @@ class GetUserBehaviorDataResponse(StatusResponse):
         behavior_data: 成员的客户联系行为统计。
     """
 
-    behavior_data: JSONValue = Field(None, description="behavior_data")
+    behavior_data: Optional[list[JSONObject]] = Field(None, description="behavior_data")
 
 
 class ListResponse(StatusResponse):
@@ -279,7 +276,7 @@ class ListResponse(StatusResponse):
         external_user_id: 外部联系人的userid列表，协议字段 external_userid。
     """
 
-    external_user_id: JSONValue = Field(
+    external_user_id: Optional[list[str]] = Field(
         None, alias="external_userid", description="外部联系人的userid列表"
     )
 
@@ -379,7 +376,7 @@ class TransferCustomerResponse(StatusResponse):
         customer: 客户及其接替结果。
     """
 
-    customer: JSONValue = Field(None, description="customer")
+    customer: Optional[list[JSONObject]] = Field(None, description="customer")
 
 
 class TransferResultBody(TypedDict, total=False):
@@ -404,5 +401,5 @@ class TransferResultResponse(StatusResponse):
         next_cursor: 下个分页的起始cursor。
     """
 
-    customer: JSONValue = Field(None, description="customer")
-    next_cursor: JSONValue = Field(None, description="下个分页的起始cursor")
+    customer: Optional[list[JSONObject]] = Field(None, description="customer")
+    next_cursor: Optional[str] = Field(None, description="下个分页的起始cursor")

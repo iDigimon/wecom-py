@@ -5,13 +5,13 @@ from asyncio import sleep as async_sleep
 from collections.abc import AsyncIterable, Iterable, Iterator
 from inspect import iscoroutinefunction
 from random import uniform
+from threading import Lock
 from time import sleep
-from typing import Optional
 
 import httpx
 
 from ..exceptions import WorkNetworkError, WorkSystemError
-from .session import MemoryTokenStore, TokenStore
+from .operation import check_credential_fields
 
 GATEWAYS = {502, 503, 504}
 _INITIAL_RETRY_DELAY = 0.5
@@ -90,7 +90,6 @@ class ClientSession:
         http_client: 调用方管理的同步 HTTPX 客户端。
         max_retries: 可安全重试的请求允许的额外尝试次数。
         timeout: 请求超时秒数。
-        token_store: 当前身份的凭据存储。
     """
 
     def __init__(
@@ -100,7 +99,7 @@ class ClientSession:
         max_retries=0,
         http_client=None,
         async_http_client=None,
-        token_store: Optional[TokenStore] = None,
+        _parent=None,
     ):
         """初始化当前实例的配置和状态.
 
@@ -109,27 +108,55 @@ class ClientSession:
             max_retries: 可安全重试的请求允许的额外尝试次数。
             http_client: 调用方管理的同步 HTTPX 客户端。
             async_http_client: 调用方管理的异步 HTTPX 客户端。
-            token_store: 当前身份的凭据存储。
+            _parent: 借用连接和传输策略的上级会话。
         """
-        if not isinstance(max_retries, int) or max_retries < 0:
+        if type(max_retries) is not int or max_retries < 0:
             raise ValueError("max_retries must be a non-negative integer")
+        if _parent is not None:
+            _parent._ensure_open()
+            if http_client is not None or async_http_client is not None:
+                raise ValueError("A derived client borrows its parent's connections")
+            timeout, max_retries = _parent.timeout, _parent.max_retries
+        self._parent = _parent
+        self._pool_lock = Lock()
         self.max_retries = max_retries
         self.timeout = timeout
-        self.token_store = (
-            token_store if token_store is not None else MemoryTokenStore()
-        )
         self.http_client = http_client
-        self._client = (
-            http_client if http_client is not None else httpx.Client(timeout=timeout)
-        )
+        self._sync_http = http_client
         self._async_http = async_http_client
         self._owned_async = False
         self._closed = False
 
     def _ensure_open(self):
-        """检查借用的连接和当前客户端是否有效."""
+        """检查会话状态和借用连接随时可能改变的默认查询参数.
+
+        Raises:
+            RuntimeError: 当前客户端或其父级已关闭。
+            ValueError: 连接池的默认查询参数包含凭据。
+        """
         if self._closed:
             raise RuntimeError("Client is closed")
+        if self._parent is not None:
+            self._parent._ensure_open()
+            return
+        for pool in (self._sync_http, self._async_http):
+            if pool is not None and pool.params:
+                check_credential_fields(pool.params)
+
+    @property
+    def _client(self):
+        """首次同步请求时创建连接池，派生会话借用父级连接.
+
+        Returns:
+            当前会话使用的同步 HTTPX 客户端。
+        """
+        with self._pool_lock:
+            self._ensure_open()
+            if self._parent is not None:
+                return self._parent._client
+            if self._sync_http is None:
+                self._sync_http = httpx.Client(timeout=self.timeout)
+            return self._sync_http
 
     @property
     def _async_client(self):
@@ -139,6 +166,8 @@ class ClientSession:
             异步连接池或由工作线程使用的外部同步连接。
         """
         self._ensure_open()
+        if self._parent is not None:
+            return self._parent._async_client
         if self._async_http is None:
             if self.http_client is not None:
                 return self.http_client
@@ -179,11 +208,14 @@ class ClientSession:
 
     def close(self):
         """Release the owned synchronous pool."""
-        if self._owned_async:
-            raise RuntimeError("Use await client.aclose() to close the async pool")
-        if not self._closed and self.http_client is None:
-            self._client.close()
-        self._closed = True
+        with self._pool_lock:
+            if self._owned_async:
+                raise RuntimeError("Use await client.aclose() to close the async pool")
+            if self._closed:
+                return
+            self._closed = True
+        if self.http_client is None and self._sync_http is not None:
+            self._sync_http.close()
 
     async def __aenter__(self):
         """进入异步上下文.
@@ -211,37 +243,19 @@ class ClientSession:
             self._owned_async = False
             self.close()
 
-    def _retries(self, method, url, allow_retry):
+    def _retries(self, method, allow_retry):
         """计算允许的重试次数.
 
         Args:
             method: HTTP 动词。
-            url: 已通过校验的请求地址。
             allow_retry: 当前操作是否允许安全重试。
 
         Returns:
             本次请求允许的额外尝试次数。
         """
-        if not allow_retry or method.upper() not in ("GET", "HEAD"):
-            return 0
-        action = url.path.rstrip("/").split("/")[-1].lower()
-        if action in {
-            "jscode2session",
-            "gettoken",
-            "delete",
-            "authsucc",
-            "getuserinfo",
-            "getuserinfo3rd",
-            "contact_sync_success",
-            "apply_mass_call_ticket",
-            "upgrade_chatid_for_new_corp",
-            "delete_parent",
-            "delete_student",
-            "del_contact_auth",
-            "get_pre_auth_code",
-        }:
-            return 0
-        return self.max_retries
+        return (
+            self.max_retries if allow_retry is True and method.upper() == "GET" else 0
+        )
 
     def _send(self, method, url, *, allow_retry, **options):
         """按重试策略执行同步 HTTP 请求.
@@ -255,11 +269,12 @@ class ClientSession:
         Returns:
             最终的 HTTP 响应。
         """
-        retries = self._retries(method, url, allow_retry)
+        retries = self._retries(method, allow_retry)
         delays = _retry_delays()
         for attempt in range(retries + 1):
+            client = self._client
             try:
-                response = self._client.request(
+                response = client.request(
                     method, url, follow_redirects=False, **options
                 )
             except (httpx.HTTPError, ValueError) as exc:
@@ -284,7 +299,7 @@ class ClientSession:
         Returns:
             最终的 HTTP 响应。
         """
-        retries = self._retries(method, url, allow_retry)
+        retries = self._retries(method, allow_retry)
         delays = _retry_delays()
         send = self._async_client.request
         native = iscoroutinefunction(send)
@@ -296,6 +311,8 @@ class ClientSession:
         ):
             options["content"] = _chunks(content)
         for attempt in range(retries + 1):
+            if attempt:
+                self._ensure_open()
             try:
                 if native:
                     response = await send(

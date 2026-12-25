@@ -1,11 +1,16 @@
 """客户朋友圈发表任务与互动的数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONValue, RequestFields, StatusResponse
+from ...core.models import (
+    IntOption,
+    JSONObject,
+    RequestFields,
+    StatusResponse,
+)
 from .content import CustomerAttachment, CustomerTagGroup, CustomerText, MemberScope
 
 
@@ -42,7 +47,7 @@ class AddMomentTaskResponse(StatusResponse):
         job_id: 异步任务id，最大长度为64字节，24小时有效，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None, alias="jobid", description="异步任务id，最大长度为64字节，24小时有效"
     )
 
@@ -77,8 +82,8 @@ class GetMomentCommentsResponse(StatusResponse):
         like_list: 点赞列表。
     """
 
-    comment_list: JSONValue = Field(None, description="评论列表")
-    like_list: JSONValue = Field(None, description="点赞列表")
+    comment_list: Optional[list[JSONObject]] = Field(None, description="评论列表")
+    like_list: Optional[list[JSONObject]] = Field(None, description="点赞列表")
 
 
 class GetMomentCustomerListBody(TypedDict, total=False):
@@ -105,11 +110,13 @@ class GetMomentCustomerListResponse(StatusResponse):
         customer_list: 成员可见客户列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
     )
-    customer_list: JSONValue = Field(None, description="成员可见客户列表")
+    customer_list: Optional[list[JSONObject]] = Field(
+        None, description="成员可见客户列表"
+    )
 
 
 class GetMomentListBody(TypedDict, total=False):
@@ -140,11 +147,11 @@ class GetMomentListResponse(StatusResponse):
         moment_list: 朋友圈列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
     )
-    moment_list: JSONValue = Field(None, description="朋友圈列表")
+    moment_list: Optional[list[JSONObject]] = Field(None, description="朋友圈列表")
 
 
 class GetMomentSendResultBody(TypedDict, total=False):
@@ -171,11 +178,13 @@ class GetMomentSendResultResponse(StatusResponse):
         customer_list: 成员发送成功客户列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
     )
-    customer_list: JSONValue = Field(None, description="成员发送成功客户列表")
+    customer_list: Optional[list[JSONObject]] = Field(
+        None, description="成员发送成功客户列表"
+    )
 
 
 class GetMomentTaskBody(TypedDict, total=False):
@@ -200,11 +209,11 @@ class GetMomentTaskResponse(StatusResponse):
         task_list: 发表任务列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
     )
-    task_list: JSONValue = Field(None, description="发表任务列表")
+    task_list: Optional[list[JSONObject]] = Field(None, description="发表任务列表")
 
 
 class GetMomentTaskResultResponse(StatusResponse):
@@ -216,11 +225,11 @@ class GetMomentTaskResultResponse(StatusResponse):
         result: 详细的处理结果。
     """
 
-    status: JSONValue = Field(
+    status: Optional[StrictInt] = Field(
         None,
         description="任务状态，整型，1表示开始创建任务，2表示正在创建任务中，3表示创建任务已完成",
     )
-    type: JSONValue = Field(
+    type: Optional[str] = Field(
         None, description="操作类型，字节串，此处固定为add_moment_task"
     )
-    result: JSONValue = Field(None, description="详细的处理结果")
+    result: Optional[JSONObject] = Field(None, description="详细的处理结果")

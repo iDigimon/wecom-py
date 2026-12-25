@@ -1,5 +1,6 @@
 """Check protocol branches that cannot be validated with a status-only reply."""
 
+import asyncio
 import base64
 import hmac
 import json
@@ -10,22 +11,169 @@ import pytest
 from pydantic import ValidationError
 
 from wecom_py import (
+    AsyncClient,
     BotClient,
     Client,
     ProviderClient,
     WorkAPIError,
     WorkSystemError,
 )
-from wecom_py.api.ai_bot.topic import TopicAPI
-from wecom_py.api.external_contact.group_message import GroupMessageAPI
-from wecom_py.api.media import MediaAPI
-from wecom_py.api.meeting import MeetingAPI
-from wecom_py.api.mini_app_pay import MiniAppPayAPI
-from wecom_py.api.oa.approval import ApprovalAPI
-from wecom_py.api.pay_tool import PayToolAPI
-from wecom_py.api.we_doc.document import DocumentAPI
-from wecom_py.api.we_doc.form import FormAPI
-from wecom_py.api.we_drive.file import FileAPI
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("raw", [False, True])
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {},
+        {"toparty": ""},
+        {"totag": ""},
+        {"toparty": "", "totag": ""},
+        {"toparty": "1|2", "totag": "3"},
+    ],
+)
+def test_all_recipients(asynchronous, raw, extra):
+    """全员消息沿用原有报文，普通消息仍校验接收人列表.
+
+    Args:
+        asynchronous: 是否使用异步传输。
+        raw: 是否通过客户端的 request 入口提交。
+        extra: 全员消息中可由平台忽略的部门与标签。
+    """
+    seen = []
+    path = "/cgi-bin/message/send"
+    message = {"agentid": 1, "msgtype": "text", "text": {"content": "hello"}}
+
+    def respond(request):
+        """核对取证、消息目标和原始字段.
+
+        Args:
+            request: 模拟传输收到的 HTTP 请求。
+
+        Returns:
+            企业凭据或消息发送结果。
+        """
+        seen.append(request.url.path)
+        assert request.url.host == "qyapi.weixin.qq.com"
+        if request.url.path == "/cgi-bin/gettoken":
+            assert request.method == "GET"
+            assert dict(request.url.params) == {"corpid": "corp", "corpsecret": "app"}
+            return httpx.Response(200, json={"access_token": "corp", "expires_in": 600})
+        assert request.method == "POST" and request.url.path == path
+        assert dict(request.url.params) == {"access_token": "corp"}
+        assert json.loads(request.content) == {**message, "touser": "@all", **extra}
+        return httpx.Response(200, json={"errcode": 0, "msgid": "message"})
+
+    async def exercise():
+        """拒绝普通消息的非法列表后，只发出一次全员消息."""
+        transport = httpx.MockTransport(respond)
+        with httpx.Client(transport=transport, trust_env=False) as sync:
+            async with httpx.AsyncClient(transport=transport, trust_env=False) as aio:
+                cls = AsyncClient if asynchronous else Client
+                app = cls(
+                    corp_id="corp",
+                    secret="app",
+                    http_client=aio if asynchronous else sync,
+                )
+
+                async def send(recipients):
+                    """提交消息并读取返回的消息 ID.
+
+                    Args:
+                        recipients: 使用协议拼写的接收人字段。
+
+                    Returns:
+                        企业微信返回的消息标识。
+                    """
+                    if raw:
+                        result = app.request(
+                            "POST", path, json={**message, **recipients}
+                        )
+                    else:
+                        fields = {"to_" + k[2:]: v for k, v in recipients.items()}
+                        result = app.message.send(
+                            agent_id=1, msg_type="text", text=message["text"], **fields
+                        )
+                    if asynchronous:
+                        result = await result
+                    return result["msgid"] if raw else result.msg_id
+
+                for invalid in (
+                    {},
+                    {"touser": "", "toparty": "", "totag": ""},
+                    {"touser": "member", "toparty": "1||2"},
+                    {"touser": "member", "totag": "|".join(["1"] * 101)},
+                    {"touser": "|".join(["member"] * 1001)},
+                ):
+                    with pytest.raises(ValueError):
+                        await send(invalid)
+                    assert not seen
+                assert await send({"touser": "@all", **extra}) == "message"
+                assert seen == ["/cgi-bin/gettoken", path]
+                if asynchronous:
+                    await app.aclose()
+                else:
+                    app.close()
+
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("raw", [False, True])
+def test_menu_read_preserves_extensions(asynchronous, raw):
+    """查询菜单不要求补齐写入动作的参数，保留嵌套和顶层扩展.
+
+    Args:
+        asynchronous: 是否使用异步传输。
+        raw: 是否通过客户端的 request 入口查询。
+    """
+    path = "/cgi-bin/menu/get"
+    child = {"type": "view", "name": "View", "future": {"visible": False}}
+    menu = {"button": [{"name": "Menu", "sub_button": [child]}], "revision": 0}
+    seen = []
+
+    def respond(request):
+        """返回未附带地址的菜单.
+
+        Args:
+            request: 模拟传输收到的请求。
+
+        Returns:
+            凭据或包含扩展字段的菜单。
+        """
+        seen.append(request.url.path)
+        assert request.method == "GET" and request.url.host == "qyapi.weixin.qq.com"
+        if request.url.path == "/cgi-bin/gettoken":
+            return httpx.Response(200, json={"access_token": "corp", "expires_in": 600})
+        assert dict(request.url.params) == {"agentid": "1", "access_token": "corp"}
+        return httpx.Response(200, json=menu)
+
+    async def exercise():
+        """比较原始协议字典和查询返回值."""
+        transport = httpx.MockTransport(respond)
+        with httpx.Client(transport=transport, trust_env=False) as sync:
+            async with httpx.AsyncClient(transport=transport, trust_env=False) as aio:
+                cls = AsyncClient if asynchronous else Client
+                app = cls(
+                    corp_id="corp",
+                    secret="app",
+                    http_client=aio if asynchronous else sync,
+                )
+                if raw:
+                    result = app.request("GET", path, params={"agentid": 1})
+                else:
+                    result = app.menu.get(agent_id=1)
+                if asynchronous:
+                    result = await result
+                    await app.aclose()
+                else:
+                    app.close()
+                assert seen == ["/cgi-bin/gettoken", path]
+                if not raw:
+                    result = result.model_dump(by_alias=True, exclude_unset=True)
+                assert result == menu
+
+    asyncio.run(exercise())
 
 
 def test_provider_order_and_invoices():
@@ -53,7 +201,7 @@ def test_provider_order_and_invoices():
         provider = ProviderClient(
             corp_id="sp", provider_secret="test", http_client=http
         )
-        api = PayToolAPI(provider)
+        api = provider.pay_tool
         api.get_invoice_list(start_time=0, end_time=30)
         api.mark_invoice_status(
             order_id="id", oper_user_id="op", invoice_status=1, invoice_note="ok"
@@ -77,7 +225,9 @@ def test_provider_order_and_invoices():
         }
         with pytest.raises(ValueError, match="pay_key"):
             api.open_order(custom_corp_id="a", **order)
-        provider.pay_key = "test"
+        api = ProviderClient(
+            corp_id="sp", provider_secret="test", http_client=http, pay_key="test"
+        ).pay_tool
         with pytest.raises(ValueError, match="signature"):
             api.open_order(sig="not allowed", **order)
         api.open_order(
@@ -138,8 +288,8 @@ def test_chat_attachments(kind):
         )
 
     with httpx.Client(transport=httpx.MockTransport(reply)) as http:
-        client = BotClient(bot_id="id", secret_id="key", http_client=http)
-        api = TopicAPI(client)
+        client = BotClient(bot_id="id", secret="key", http_client=http)
+        api = client.ai_bot.topic
         fields = dict(topic_id="t", post_id="p", chat_record_id="r")
         with pytest.raises(WorkSystemError, match="download URL"):
             api.get_chat_record(**fields)
@@ -176,6 +326,10 @@ def test_media_variants():
         Returns:
             Simulated media response.
         """
+        if request.url.path.endswith("/gettoken"):
+            return httpx.Response(
+                200, json={"access_token": "test", "expires_in": 7200}
+            )
         if request.url.path.endswith("/upload_image"):
             assert b'.png"' in request.content and png in request.content
             assert b"image/png" in request.content
@@ -183,32 +337,31 @@ def test_media_variants():
         return next(files)
 
     with httpx.Client(transport=httpx.MockTransport(reply)) as pool:
-        app = Client(http_client=pool)
-        app.token_store.set("access_token", "test")
-        api = MediaAPI(app)
+        app = Client(corp_id="corp", secret="test", http_client=pool)
+        api = app.media
         assert api.get(media_id="id") == content
         with pytest.raises(WorkAPIError):
             api.get(media_id="id")
         for payload in (png, BytesIO(png)):
-            MiniAppPayAPI(app).upload_image(media=payload)
+            app.mini_app_pay.upload_image(media=payload)
         with pytest.raises(ValueError):
-            MiniAppPayAPI(app).upload_image(media=b"unknown")
+            app.mini_app_pay.upload_image(media=b"unknown")
 
 
 def test_conditions():
     """Reject missing alternatives before obtaining any credentials."""
     with Client() as client:
         for method, kwargs in [
-            (GroupMessageAPI(client).add_msg_template, {}),
-            (FileAPI(client).file_download, {}),
-            (DocumentAPI(client).doc_share, {}),
+            (client.external_contact.group_message.add_msg_template, {}),
+            (client.we_drive.file.file_download, {}),
+            (client.we_doc.document.doc_share, {}),
             (
-                FormAPI(client).get_form_statistic,
+                client.we_doc.form.get_form_statistic,
                 dict(req_type=2, repeated_id="r", end_time=30),
             ),
-            (MeetingAPI(client).get_info, {}),
+            (client.meeting.get_info, {}),
             (
-                ApprovalAPI(client).apply_event,
+                client.oa.approval.apply_event,
                 dict(
                     creator_user_id="id",
                     template_id="t",
@@ -235,14 +388,17 @@ def test_pagination_and_version():
         Returns:
             Example response with a future extension.
         """
+        if request.url.path.endswith("/gettoken"):
+            return httpx.Response(
+                200, json={"access_token": "test", "expires_in": 7200}
+            )
         sent.append(json.loads(request.content))
         return httpx.Response(200, json={"errcode": 0, "extension": [False, None]})
 
     with httpx.Client(transport=httpx.MockTransport(reply)) as pool:
-        app = Client(http_client=pool)
-        app.token_store.set("access_token", "test")
-        MeetingAPI(app).get_real_time_attendee_list(meeting_id="m", cursor="next")
-        res = DocumentAPI(app).batch_update(doc_id="doc", requests=[], version=0)
+        app = Client(corp_id="corp", secret="test", http_client=pool)
+        app.meeting.get_real_time_attendee_list(meeting_id="m", cursor="next")
+        res = app.we_doc.document.batch_update(doc_id="doc", requests=[], version=0)
         assert res.extension == [False, None]
     assert sent == [
         {"meetingid": "m", "cursor": "next"},

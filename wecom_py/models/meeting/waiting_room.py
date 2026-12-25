@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue, StatusResponse
+from ...core.models import JSONObject, StatusResponse
 
 
 class GetCurrentUserListBody(TypedDict, total=False):
@@ -67,4 +67,4 @@ class GetUserListResponse(StatusResponse):
     next_cursor: Optional[str] = Field(
         None, description="当has_more=true时有值，下次请求将该字段赋值给cursor字段"
     )
-    user_list: JSONValue = Field(None, description="user_list")
+    user_list: Optional[list[JSONObject]] = Field(None, description="user_list")

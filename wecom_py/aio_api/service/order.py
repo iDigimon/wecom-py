@@ -35,6 +35,7 @@ class OrderAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/service/get_account_balance",
+            allow_retry=True,
             credential="provider",
             result_processor=response_parser(GetAccountBalanceResponse),
         )

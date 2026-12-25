@@ -1,11 +1,11 @@
 """家校通讯录与班级设置的数据模型."""
 
-from typing import Literal
+from typing import Literal, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONValue, StatusResponse
+from ...core.models import IntOption, StatusResponse
 
 
 class GetChatCreateModeResponse(StatusResponse):
@@ -15,7 +15,7 @@ class GetChatCreateModeResponse(StatusResponse):
         create_mode: 创建模式取值范围：&#160;&#160;&#160;&#160;0 - 自动创建&#160;&#160;&#160;&#160;1 - 手动创建。
     """
 
-    create_mode: JSONValue = Field(
+    create_mode: Optional[StrictInt] = Field(
         None,
         description="创建模式取值范围：&#160;&#160;&#160;&#160;0 - 自动创建&#160;&#160;&#160;&#160;1 - 手动创建",
     )
@@ -28,7 +28,7 @@ class GetTeacherViewModeResponse(StatusResponse):
         view_mode: 查看模式, 1-全部班级, 2-仅负责范围内的班级。
     """
 
-    view_mode: JSONValue = Field(
+    view_mode: Optional[StrictInt] = Field(
         None, description="查看模式, 1-全部班级, 2-仅负责范围内的班级"
     )
 
@@ -82,7 +82,7 @@ class SetUpgradeInfoResponse(StatusResponse):
         next_upgrade_time: 下次升级的时间，只有年月日有效，如果该学校今年已经升过年级，那本参数会给明年对应日期的时间戳。
     """
 
-    next_upgrade_time: JSONValue = Field(
+    next_upgrade_time: Optional[StrictInt] = Field(
         None,
         description="下次升级的时间，只有年月日有效，如果该学校今年已经升过年级，那本参数会给明年对应日期的时间戳",
     )

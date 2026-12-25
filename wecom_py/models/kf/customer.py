@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, IntOption, JSONObject, JSONValue, RequestFields
+from ...core.models import BinaryFlag, IntOption, JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -55,8 +55,8 @@ class BatchGetResponse(StatusResponse):
         invalid_external_user_id: 无法查询的外部联系人标识，协议字段 invalid_external_userid。
     """
 
-    customer_list: JSONValue = Field(None, description="返回结果")
-    invalid_external_user_id: JSONValue = Field(
+    customer_list: Optional[list[JSONObject]] = Field(None, description="返回结果")
+    invalid_external_user_id: Optional[list[str]] = Field(
         None, alias="invalid_external_userid", description="invalid_external_userid"
     )
 

@@ -35,6 +35,7 @@ jobs:
           uv run --locked ruff format --check . .github/scripts
           uv run --locked python tools/generate_field_docs.py --check
           uv run --locked python tools/generate_aio_api.py --check
+          uv run --locked python tools/generate_client_api.py --check
           uv run --locked python tools/generate_callback_models.py --check
           uv run --locked python tools/generate_api_index.py --check
       - name: Check typed requests and usage examples
@@ -42,18 +43,37 @@ jobs:
         run: uv run --locked --group typing pyright --pythonversion 3.9 wecom_py tests/typing
       - name: Offline contract tests
         run: uv run --locked python -m pytest -q
+      - name: Build source and wheel
+        if: matrix.python-version == '3.9' || matrix.python-version == '3.11'
+        run: uv build
       - name: Verify both archives
         if: matrix.python-version == '3.11'
-        run: |
-          uv build
-          uv run --locked python .github/scripts/verify_release.py "$(uv version --short)"
-      - name: Test wheel rebuilt from source
+        run: uv run --locked python .github/scripts/verify_release.py "$(uv version --short)"
+      - name: Test original and rebuilt wheels outside the checkout
         if: matrix.python-version == '3.9' || matrix.python-version == '3.11'
         run: |
-          uv build --sdist
           uv build --wheel dist/*.tar.gz --out-dir "$RUNNER_TEMP/rebuilt"
+          uv sync --locked --group dev --group typing
+          cp -R tests/typing "$RUNNER_TEMP/consumer"
           cd "$RUNNER_TEMP"
-          python -m venv smoke
-          smoke/bin/python -I -m pip install rebuilt/*.whl pytest
-          smoke/bin/python -I -m pip check
-          smoke/bin/python -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_pilot.py" "$GITHUB_WORKSPACE/tests/test_package.py" "$GITHUB_WORKSPACE/tests/test_callbacks.py"
+          for directory in "$GITHUB_WORKSPACE/dist" "$RUNNER_TEMP/rebuilt"; do
+            env_dir="$RUNNER_TEMP/smoke-$(basename "$directory")"
+            python -m venv "$env_dir"
+            interpreter="$env_dir/bin/python"
+            "$interpreter" -I -m pip install "$directory"/*.whl pytest
+            "$interpreter" -I -m pip check
+            "$interpreter" -I -m pytest -q --import-mode=importlib \
+              "$GITHUB_WORKSPACE/tests/test_pilot.py" \
+              "$GITHUB_WORKSPACE/tests/test_package.py" \
+              "$GITHUB_WORKSPACE/tests/test_callbacks.py" \
+              "$GITHUB_WORKSPACE/tests/test_clients.py" \
+              "$GITHUB_WORKSPACE/tests/test_token_manager.py" \
+              "$GITHUB_WORKSPACE/tests/test_credential_store.py" \
+              "$GITHUB_WORKSPACE/tests/test_model_contracts.py" \
+              "$GITHUB_WORKSPACE/tests/test_contacts.py" \
+              "$GITHUB_WORKSPACE/tests/test_downstream.py" \
+              "$GITHUB_WORKSPACE/tests/test_extension_fields.py" \
+              "$GITHUB_WORKSPACE/tests/test_request_conditions.py" \
+              "$GITHUB_WORKSPACE/tests/test_logging.py"
+            "$GITHUB_WORKSPACE/.venv/bin/pyright" --pythonpath "$interpreter" --pythonversion 3.9 consumer
+          done

@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONObject, JSONValue, StatusResponse, UInt32
+from ...core.models import IntOption, JSONObject, StatusResponse, UInt32
 from .member import DriveMember
 
 
@@ -114,7 +114,7 @@ class SpaceCreateResponse(StatusResponse):
         space_id: 空间id，协议字段 spaceid。
     """
 
-    space_id: JSONValue = Field(None, alias="spaceid", description="空间id")
+    space_id: Optional[str] = Field(None, alias="spaceid", description="空间id")
 
 
 class SpaceDismissBody(TypedDict, total=False):
@@ -148,7 +148,7 @@ class SpaceInfoResponse(StatusResponse):
         space_info: 微盘空间详情。
     """
 
-    space_info: JSONValue = Field(None, description="space_info")
+    space_info: Optional[JSONObject] = Field(None, description="space_info")
 
 
 class SpaceRenameBody(TypedDict, total=False):
@@ -175,7 +175,7 @@ class SpaceSettingBody(TypedDict, total=False):
         add_member_only_admin: 是否仅允许管理员增减空间成员和修改文件分享设置，省略则保持原设置。
         enable_share_url: 是否启用成员邀请链接，省略则保持原设置。
         share_url_no_approve: 是否允许通过链接免审批加入空间，省略则保持原设置。
-        share_url_no_approve_default_auth: 邀请链接默认权限。1:仅浏览（可下载）2:可编辑 4:可预览（仅专业版企业可设置）；如果不填充此字段为保持原有状态。
+        share_url_no_approve_default_auth: 邀请链接默认权限。1 仅下载，2 可编辑，4 仅预览，5 可上传下载，200 自定义权限。省略则保持原权限。
         ban_share_external: 是否禁止分享到企业外部。
         default_file_scope: 空间中文件的默认访问范围。
         enable_confidential_mode: 是否开启保密模式。
@@ -187,7 +187,7 @@ class SpaceSettingBody(TypedDict, total=False):
     add_member_only_admin: bool
     enable_share_url: bool
     share_url_no_approve: bool
-    share_url_no_approve_default_auth: IntOption[Literal[1, 2, 4]]
+    share_url_no_approve_default_auth: IntOption[Literal[1, 2, 4, 5, 200]]
     ban_share_external: bool
     default_file_scope: UInt32
     enable_confidential_mode: bool
@@ -212,4 +212,4 @@ class SpaceShareResponse(StatusResponse):
         space_share_url: 邀请链接。
     """
 
-    space_share_url: JSONValue = Field(None, description="邀请链接")
+    space_share_url: Optional[str] = Field(None, description="邀请链接")

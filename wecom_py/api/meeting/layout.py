@@ -180,6 +180,7 @@ class LayoutAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/meeting/layout/list_template",
+            allow_retry=True,
             result_processor=response_parser(ListTemplateResponse),
         )
 

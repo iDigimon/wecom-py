@@ -3,7 +3,7 @@
 from typing_extensions import Unpack
 
 from ..._field_names import wire_body
-from ...core.models import JSONValue, StatusResponse, validate_json_object
+from ...core.models import JSONValue, StatusResponse
 from ...core.responses import response_parser
 from ...models.external_contact.customer_acquisition import (
     CreateLinkBody,
@@ -68,6 +68,8 @@ class CustomerAcquisitionAPI(WorkAPI):
 
         该接口用于生成代支付key。
 
+        须使用获客助手组件的授权企业凭据，且企业授权时须选择服务商代支付模式。
+
         https://developer.work.weixin.qq.com/document/path/99603
 
         Args:
@@ -86,6 +88,7 @@ class CustomerAcquisitionAPI(WorkAPI):
             "POST",
             "/cgi-bin/externalcontact/customer_acquisition/create_once_key",
             json=self._checked_body(CreateOnceKeyBody, fields),
+            identities=("third-party",),
             result_processor=response_parser(CreateOnceKeyResponse),
         )
 
@@ -170,6 +173,8 @@ class CustomerAcquisitionAPI(WorkAPI):
 
         该接口用于获取组件授权信息。
 
+        须使用获客助手组件的授权企业凭据。
+
         https://developer.work.weixin.qq.com/document/path/99610
 
         Args:
@@ -185,7 +190,8 @@ class CustomerAcquisitionAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/externalcontact/customer_acquisition/get_comp_auth_info",
-            json=validate_json_object(fields),
+            json=self._extension_body(fields),
+            identities=("third-party",),
             result_processor=response_parser(GetCompAuthInfoResponse),
         )
 
@@ -234,6 +240,7 @@ class CustomerAcquisitionAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/externalcontact/customer_acquisition_app/get_permit",
+            allow_retry=True,
             unsupported=("self-built", "customized"),
             result_processor=response_parser(GetPermitResponse),
         )
@@ -254,6 +261,7 @@ class CustomerAcquisitionAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/externalcontact/customer_acquisition_quota",
+            allow_retry=True,
             result_processor=response_parser(CustomerAcquisitionQuotaResponse),
         )
 

@@ -5,7 +5,7 @@ from typing import Literal, Optional
 from pydantic import Field
 from typing_extensions import TypedDict
 
-from ...core.models import BinaryFlag, IntOption, JSONObject, JSONValue, StatusResponse
+from ...core.models import BinaryFlag, IntOption, JSONObject, StatusResponse
 
 
 class GetUserInfo3rdResponse(StatusResponse):
@@ -17,7 +17,7 @@ class GetUserInfo3rdResponse(StatusResponse):
         device_id: 移动端设备号，协议字段 DeviceId。
     """
 
-    parents: JSONValue = Field(None, description="家长列表")
+    parents: Optional[list[JSONObject]] = Field(None, description="家长列表")
     students: Optional[list[JSONObject]] = Field(
         None, description="学生所在学校和账号列表"
     )

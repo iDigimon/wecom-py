@@ -2,10 +2,10 @@
 
 from typing import Annotated, Any, Literal, Mapping, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ....core.models import JSONObject, JSONValue, RequestFields, UInt32
+from ....core.models import JSONObject, RequestFields, UInt32
 from ....core.models import StatusResponse as StatusResponse
 
 
@@ -226,7 +226,7 @@ class AddFieldsResponse(StatusResponse):
         fields: 字段详情。
     """
 
-    fields: JSONValue = Field(None, description="字段详情")
+    fields: Optional[list[JSONObject]] = Field(None, description="字段详情")
 
 
 class AddRecordsBody(TypedDict, total=False):
@@ -252,7 +252,7 @@ class AddRecordsResponse(StatusResponse):
         records: 由添加成功的记录的具体内容组成的 JSON 数组。
     """
 
-    records: JSONValue = Field(
+    records: Optional[list[JSONObject]] = Field(
         None, description="由添加成功的记录的具体内容组成的 JSON 数组"
     )
 
@@ -314,7 +314,7 @@ class AddViewResponse(StatusResponse):
         view: 添加视图响应。
     """
 
-    view: JSONValue = Field(None, description="添加视图响应")
+    view: Optional[JSONObject] = Field(None, description="添加视图响应")
 
 
 class DeleteFieldGroupsBody(TypedDict, total=False):
@@ -447,8 +447,8 @@ class GetFieldsResponse(StatusResponse):
         fields: 字段详情。
     """
 
-    total: JSONValue = Field(None, description="字段总数")
-    fields: JSONValue = Field(None, description="字段详情")
+    total: Optional[StrictInt] = Field(None, description="字段总数")
+    fields: Optional[list[JSONObject]] = Field(None, description="字段详情")
 
 
 class GetRecordsBody(TypedDict, total=False):
@@ -524,7 +524,9 @@ class GetSheetResponse(StatusResponse):
         sheet_list: object[] 智能表信息。
     """
 
-    sheet_list: JSONValue = Field(None, description="object\\[\\] 智能表信息")
+    sheet_list: Optional[list[JSONObject]] = Field(
+        None, description="object\\[\\] 智能表信息"
+    )
 
 
 class GetViewsBody(TypedDict, total=False):
@@ -558,7 +560,7 @@ class GetViewsResponse(StatusResponse):
     total: Optional[int] = Field(None, description="符合筛选条件的视图总数")
     has_more: Optional[bool] = Field(None, description="是否还有更多项")
     next: Optional[int] = Field(None, description="下次下一个搜索结果的偏移量")
-    views: JSONValue = Field(None, description="视图数据")
+    views: Optional[list[JSONObject]] = Field(None, description="视图数据")
 
 
 class UpdateFieldGroupBody(TypedDict, total=False):
@@ -586,7 +588,7 @@ class UpdateFieldGroupResponse(StatusResponse):
         field_group: 智能表格字段分组。
     """
 
-    field_group: JSONValue = Field(None, description="field_group")
+    field_group: Optional[JSONObject] = Field(None, description="field_group")
 
 
 class UpdateFieldsBody(TypedDict, total=False):
@@ -610,7 +612,7 @@ class UpdateFieldsResponse(StatusResponse):
         fields: 字段详情。
     """
 
-    fields: JSONValue = Field(None, description="字段详情")
+    fields: Optional[list[JSONObject]] = Field(None, description="字段详情")
 
 
 class UpdateRecordsBody(TypedDict, total=False):
@@ -636,7 +638,7 @@ class UpdateRecordsResponse(StatusResponse):
         records: 由更新成功的记录的具体内容组成的 JSON 数组。
     """
 
-    records: JSONValue = Field(
+    records: Optional[list[JSONObject]] = Field(
         None, description="由更新成功的记录的具体内容组成的 JSON 数组"
     )
 
@@ -678,7 +680,7 @@ class UpdateViewResponse(StatusResponse):
         view: 更新成功的视图内容。
     """
 
-    view: JSONValue = Field(None, description="更新成功的视图内容")
+    view: Optional[JSONObject] = Field(None, description="更新成功的视图内容")
 
 
 class WebhookResponse(StatusResponse):
@@ -689,7 +691,7 @@ class WebhookResponse(StatusResponse):
         update_records: 已更新的记录。
     """
 
-    add_records: JSONValue = Field(
+    add_records: Optional[list[JSONObject]] = Field(
         None, description="由添加成功的记录的具体内容组成的 JSON 数组"
     )
     update_records: Optional[list[JSONObject]] = Field(None, description="已更新的记录")

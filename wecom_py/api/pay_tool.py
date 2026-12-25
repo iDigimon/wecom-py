@@ -52,6 +52,7 @@ class PayToolAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/paytool/close_order",
+            dedicated=True,
             json=client._sign_order(self._checked_body(OrderIdBody, fields)),
             credential="provider",
             result_processor=response_parser(StatusResponse),
@@ -118,6 +119,7 @@ class PayToolAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/paytool/get_order_detail",
+            dedicated=True,
             json=client._sign_order(self._checked_body(OrderIdBody, fields)),
             credential="provider",
             result_processor=response_parser(GetOrderDetailResponse),
@@ -155,6 +157,7 @@ class PayToolAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/paytool/get_order_list",
+            dedicated=True,
             json=client._sign_order(self._checked_body(GetOrderListBody, fields)),
             credential="provider",
             result_processor=response_parser(GetOrderListResponse),
@@ -240,6 +243,7 @@ class PayToolAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/paytool/open_order",
+            dedicated=True,
             json=client._sign_order(
                 wire_body(
                     OpenOrderBody,

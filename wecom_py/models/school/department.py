@@ -1,11 +1,11 @@
 """企业微信 school.department 数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONValue, RequestFields
+from ...core.models import IntOption, JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -56,7 +56,7 @@ class CreateResponse(StatusResponse):
         id: 创建的部门id。
     """
 
-    id: JSONValue = Field(None, description="创建的部门id")
+    id: Optional[Union[StrictInt, str]] = Field(None, description="创建的部门id")
 
 
 class ListResponse(StatusResponse):
@@ -66,7 +66,7 @@ class ListResponse(StatusResponse):
         departments: 部门列表数据。
     """
 
-    departments: JSONValue = Field(None, description="部门列表数据")
+    departments: Optional[list[JSONObject]] = Field(None, description="部门列表数据")
 
 
 class UpdateBody(TypedDict, total=False):

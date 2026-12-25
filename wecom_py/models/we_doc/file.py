@@ -1,11 +1,11 @@
 """文档图片与文件上传的数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, StatusResponse, UInt64
+from ...core.models import StatusResponse, UInt64
 
 
 class FileUploadBody(TypedDict, total=False):
@@ -119,6 +119,6 @@ class ImageUploadResponse(StatusResponse):
     """
 
     url: Optional[str] = Field(None, description="图片的url")
-    height: JSONValue = Field(None, description="图片的高")
-    width: JSONValue = Field(None, description="图片的宽")
-    size: JSONValue = Field(None, description="图片的大小")
+    height: Optional[Union[StrictInt, str]] = Field(None, description="图片的高")
+    width: Optional[Union[StrictInt, str]] = Field(None, description="图片的宽")
+    size: Optional[Union[StrictInt, str]] = Field(None, description="图片的大小")

@@ -1,11 +1,16 @@
 """企业群发任务与发送记录的数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONValue, RequestFields, StatusResponse
+from ...core.models import (
+    IntOption,
+    JSONObject,
+    RequestFields,
+    StatusResponse,
+)
 from .content import CustomerAttachment, CustomerTagGroup, CustomerText
 
 
@@ -51,10 +56,10 @@ class AddMsgTemplateResponse(StatusResponse):
         msg_id: 企业群发消息的id，可用于获取群发消息发送结果，协议字段 msgid。
     """
 
-    fail_list: JSONValue = Field(
+    fail_list: Optional[list[str]] = Field(
         None, description="无效或无法发送的external_userid或chatid列表"
     )
-    msg_id: JSONValue = Field(
+    msg_id: Optional[str] = Field(
         None, alias="msgid", description="企业群发消息的id，可用于获取群发消息发送结果"
     )
 
@@ -99,11 +104,11 @@ class GetGroupMsgListV2Response(StatusResponse):
         group_msg_list: 群发记录列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
     )
-    group_msg_list: JSONValue = Field(None, description="群发记录列表")
+    group_msg_list: Optional[list[JSONObject]] = Field(None, description="群发记录列表")
 
 
 class GetGroupMsgSendResultBody(TypedDict, total=False):
@@ -130,11 +135,13 @@ class GetGroupMsgSendResultResponse(StatusResponse):
         send_list: 群成员发送结果列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
     )
-    send_list: JSONValue = Field(None, description="群成员发送结果列表")
+    send_list: Optional[list[JSONObject]] = Field(
+        None, description="群成员发送结果列表"
+    )
 
 
 class GetGroupMsgTaskBody(TypedDict, total=False):
@@ -159,11 +166,13 @@ class GetGroupMsgTaskResponse(StatusResponse):
         task_list: 群发成员发送任务列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
     )
-    task_list: JSONValue = Field(None, description="群发成员发送任务列表")
+    task_list: Optional[list[JSONObject]] = Field(
+        None, description="群发成员发送任务列表"
+    )
 
 
 class RemindGroupMsgSendBody(TypedDict, total=False):

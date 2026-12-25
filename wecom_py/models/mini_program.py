@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue, StatusResponse
+from ..core.models import StatusResponse
 
 
 class JsCodeToSessionResponse(StatusResponse):
@@ -17,13 +17,15 @@ class JsCodeToSessionResponse(StatusResponse):
         session_key: 会话密钥。
     """
 
-    corp_id: JSONValue = Field(None, alias="corpid", description="用户所属企业的corpid")
-    user_id: JSONValue = Field(
+    corp_id: Optional[str] = Field(
+        None, alias="corpid", description="用户所属企业的corpid"
+    )
+    user_id: Optional[str] = Field(
         None,
         alias="userid",
         description="用户在企业内的UserID，对应管理端的账号，企业内唯一",
     )
-    session_key: JSONValue = Field(None, description="会话密钥")
+    session_key: Optional[str] = Field(None, description="会话密钥")
 
 
 class TransferSessionBody(TypedDict, total=False):

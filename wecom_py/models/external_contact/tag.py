@@ -1,11 +1,11 @@
 """企业客户标签与规则组标签的数据模型."""
 
-from typing import Annotated, Union
+from typing import Annotated, Optional, Union
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, RequestFields, StatusResponse
+from ...core.models import JSONObject, RequestFields, StatusResponse
 
 
 class CustomerTag(RequestFields, total=False):
@@ -45,7 +45,7 @@ class AddCorpTagResponse(StatusResponse):
         tag_group: 标签组列表。
     """
 
-    tag_group: JSONValue = Field(None, description="tag_group")
+    tag_group: Optional[JSONObject] = Field(None, description="tag_group")
 
 
 class AddStrategyTagBody(TypedDict, total=False):
@@ -73,7 +73,7 @@ class AddStrategyTagResponse(StatusResponse):
         tag_group: 标签组列表。
     """
 
-    tag_group: JSONValue = Field(None, description="tag_group")
+    tag_group: Optional[JSONObject] = Field(None, description="tag_group")
 
 
 class DelCorpTagBody(TypedDict, total=False):
@@ -151,7 +151,7 @@ class GetCorpTagListResponse(StatusResponse):
         tag_group: 标签组列表。
     """
 
-    tag_group: JSONValue = Field(None, description="标签组列表")
+    tag_group: Optional[list[JSONObject]] = Field(None, description="标签组列表")
 
 
 class GetStrategyTagListBody(TypedDict, total=False):
@@ -175,7 +175,7 @@ class GetStrategyTagListResponse(StatusResponse):
         tag_group: 标签组列表。
     """
 
-    tag_group: JSONValue = Field(None, description="标签组列表")
+    tag_group: Optional[list[JSONObject]] = Field(None, description="标签组列表")
 
 
 class MarkTagBody(TypedDict, total=False):

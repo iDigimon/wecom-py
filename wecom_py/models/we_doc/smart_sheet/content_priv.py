@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ....core.models import IntOption, JSONValue, RequestFields, UInt32
+from ....core.models import IntOption, JSONObject, JSONValue, RequestFields, UInt32
 from ....core.models import StatusResponse as StatusResponse
 
 
@@ -154,7 +154,7 @@ class GetSheetPrivResponse(StatusResponse):
         rule_list: 权限列表。
     """
 
-    rule_list: JSONValue = Field(None, description="权限列表")
+    rule_list: Optional[list[JSONObject]] = Field(None, description="权限列表")
 
 
 class ModRuleMemberBody(TypedDict, total=False):

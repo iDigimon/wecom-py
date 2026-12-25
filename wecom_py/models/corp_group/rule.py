@@ -1,9 +1,11 @@
 """企业微信 corp_group.rule 数据模型."""
 
-from pydantic import Field
+from typing import Optional, Union
+
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, RequestFields
+from ...core.models import JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -62,7 +64,7 @@ class AddRuleResponse(StatusResponse):
         rule_id: 上下游规则id。
     """
 
-    rule_id: JSONValue = Field(None, description="上下游规则id")
+    rule_id: Optional[Union[StrictInt, str]] = Field(None, description="上下游规则id")
 
 
 class DeleteRuleBody(TypedDict, total=False):
@@ -96,7 +98,7 @@ class GetRuleInfoResponse(StatusResponse):
         rule_info: 上下游关系规则的详情。
     """
 
-    rule_info: JSONValue = Field(None, description="上下游关系规则的详情")
+    rule_info: Optional[JSONObject] = Field(None, description="上下游关系规则的详情")
 
 
 class ListIdsBody(TypedDict, total=False):
@@ -116,7 +118,7 @@ class ListIdsResponse(StatusResponse):
         rule_ids: 上下游关系规则的id。
     """
 
-    rule_ids: JSONValue = Field(None, description="上下游关系规则的id")
+    rule_ids: Optional[list[StrictInt]] = Field(None, description="上下游关系规则的id")
 
 
 class ModifyRuleBody(TypedDict, total=False):

@@ -168,6 +168,8 @@ class DeviceAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/openhw/get_device_token",
+            dedicated=True,
+            identities=("device",),
             json=client._device_credentials(),
             credential="model",
             result_processor=response_parser(DeviceTokenResponse),

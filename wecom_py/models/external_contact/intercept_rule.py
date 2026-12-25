@@ -1,11 +1,16 @@
 """客户联系敏感词规则的数据模型."""
 
-from typing import Any, Literal, Mapping
+from typing import Any, Literal, Mapping, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONValue, RequestFields, StatusResponse
+from ...core.models import (
+    IntOption,
+    JSONObject,
+    RequestFields,
+    StatusResponse,
+)
 from .content import MemberScope
 
 
@@ -44,7 +49,7 @@ class AddInterceptRuleResponse(StatusResponse):
         rule_id: 规则id。
     """
 
-    rule_id: JSONValue = Field(None, description="规则id")
+    rule_id: Optional[Union[StrictInt, str]] = Field(None, description="规则id")
 
 
 class DelInterceptRuleBody(TypedDict, total=False):
@@ -74,7 +79,7 @@ class GetInterceptRuleListResponse(StatusResponse):
         rule_list: 聊天敏感词拦截规则列表。
     """
 
-    rule_list: JSONValue = Field(None, description="rule_list")
+    rule_list: Optional[list[JSONObject]] = Field(None, description="rule_list")
 
 
 class GetInterceptRuleResponse(StatusResponse):
@@ -84,7 +89,7 @@ class GetInterceptRuleResponse(StatusResponse):
         rule: 聊天敏感词拦截规则。
     """
 
-    rule: JSONValue = Field(None, description="rule")
+    rule: Optional[JSONObject] = Field(None, description="rule")
 
 
 class UpdateInterceptRuleBody(TypedDict, total=False):

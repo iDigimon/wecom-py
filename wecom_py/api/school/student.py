@@ -181,6 +181,7 @@ class StudentAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/school/user/list",
+            allow_retry=True,
             params=MemberDepartmentParams(department_id=department_id).to_payload(),
             result_processor=response_parser(ListResponse),
         )

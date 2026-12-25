@@ -171,6 +171,7 @@ class LivingAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/living/get_living_info",
+            allow_retry=True,
             params=LivingIdParams(living_id=living_id).to_payload(),
             result_processor=response_parser(GetLivingInfoResponse),
         )

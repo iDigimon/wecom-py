@@ -1,11 +1,11 @@
 """企业微信 kf.servicer 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, StatusResponse
+from ...core.models import JSONObject, StatusResponse
 
 
 class AddBody(TypedDict, total=False):
@@ -29,7 +29,7 @@ class AddResponse(StatusResponse):
         result_list: 操作结果。
     """
 
-    result_list: JSONValue = Field(None, description="操作结果")
+    result_list: Optional[list[JSONObject]] = Field(None, description="操作结果")
 
 
 class DelBody(TypedDict, total=False):
@@ -53,7 +53,7 @@ class DelResponse(StatusResponse):
         result_list: 操作结果。
     """
 
-    result_list: JSONValue = Field(None, description="操作结果")
+    result_list: Optional[list[JSONObject]] = Field(None, description="操作结果")
 
 
 class ListResponse(StatusResponse):
@@ -63,4 +63,6 @@ class ListResponse(StatusResponse):
         servicer_list: 客服账号的接待人员列表。
     """
 
-    servicer_list: JSONValue = Field(None, description="客服账号的接待人员列表")
+    servicer_list: Optional[list[JSONObject]] = Field(
+        None, description="客服账号的接待人员列表"
+    )

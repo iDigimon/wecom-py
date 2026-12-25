@@ -2,16 +2,17 @@
 
 from typing import Annotated, Literal, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
 from ...core.models import (
     BinaryFlag,
     IntOption,
-    JSONValue,
+    JSONObject,
     RequestFields,
     StatusResponse,
 )
+from ..id_convert import ExternalUserIdMapping
 
 
 class OpenGidToChatIdBody(TypedDict, total=False):
@@ -77,7 +78,7 @@ class AddJoinWayResponse(StatusResponse):
         config_id: 配置id。
     """
 
-    config_id: JSONValue = Field(None, description="配置id")
+    config_id: Optional[str] = Field(None, description="配置id")
 
 
 class DelJoinWayBody(TypedDict, total=False):
@@ -119,7 +120,7 @@ class GetJoinWayResponse(StatusResponse):
         join_way: 配置详情。
     """
 
-    join_way: JSONValue = Field(None, description="配置详情")
+    join_way: Optional[JSONObject] = Field(None, description="配置详情")
 
 
 class GetNewExternalUserIdBody(TypedDict, total=False):
@@ -137,19 +138,13 @@ class GetNewExternalUserIdBody(TypedDict, total=False):
 
 
 class GetNewExternalUserIdResponse(StatusResponse):
-    """转换客户群成员external_userid的返回字段.
+    """转换外部联系人标识后的结果.
 
     Attributes:
-        external_user_id: 外部联系人标识，协议字段 external_userid。
-        new_external_user_id: 新外部联系人id，协议字段 new_external_userid。
+        items: 请求中每个客户的新旧标识。
     """
 
-    external_user_id: JSONValue = Field(
-        None, alias="external_userid", description="external_userid"
-    )
-    new_external_user_id: JSONValue = Field(
-        None, alias="new_external_userid", description="新外部联系人id"
-    )
+    items: list[ExternalUserIdMapping]
 
 
 class GetResponse(StatusResponse):
@@ -159,7 +154,7 @@ class GetResponse(StatusResponse):
         group_chat: 客户群详情。
     """
 
-    group_chat: JSONValue = Field(None, description="客户群详情")
+    group_chat: Optional[JSONObject] = Field(None, description="客户群详情")
 
 
 class GetRoomTemplateListBody(TypedDict, total=False):
@@ -182,10 +177,12 @@ class GetRoomTemplateListResponse(StatusResponse):
         room_template_list: 群模板列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None, description="分页游标，下次请求时填写以获取之后分页的记录"
     )
-    room_template_list: JSONValue = Field(None, description="群模板列表")
+    room_template_list: Optional[list[JSONObject]] = Field(
+        None, description="群模板列表"
+    )
 
 
 class ListBody(TypedDict, total=False):
@@ -212,8 +209,8 @@ class ListResponse(StatusResponse):
         next_cursor: 分页游标，下次请求时填写以获取之后分页的记录。
     """
 
-    group_chat_list: JSONValue = Field(None, description="客户群列表")
-    next_cursor: JSONValue = Field(
+    group_chat_list: Optional[list[JSONObject]] = Field(None, description="客户群列表")
+    next_cursor: Optional[str] = Field(
         None, description="分页游标，下次请求时填写以获取之后分页的记录"
     )
 
@@ -237,7 +234,9 @@ class OnJobTransferResponse(StatusResponse):
         failed_chat_list: 没能成功继承的群。
     """
 
-    failed_chat_list: JSONValue = Field(None, description="没能成功继承的群")
+    failed_chat_list: Optional[list[JSONObject]] = Field(
+        None, description="没能成功继承的群"
+    )
 
 
 class StatisticBody(TypedDict, total=False):
@@ -283,7 +282,7 @@ class StatisticGroupByDayResponse(StatusResponse):
         items: 记录列表。
     """
 
-    items: JSONValue = Field(None, description="记录列表")
+    items: Optional[list[JSONObject]] = Field(None, description="记录列表")
 
 
 class StatisticResponse(StatusResponse):
@@ -295,9 +294,9 @@ class StatisticResponse(StatusResponse):
         items: 记录列表。
     """
 
-    total: JSONValue = Field(None, description="命中过滤条件的记录总个数")
-    next_offset: JSONValue = Field(None, description="当前分页的下一个offset")
-    items: JSONValue = Field(None, description="记录列表")
+    total: Optional[StrictInt] = Field(None, description="命中过滤条件的记录总个数")
+    next_offset: Optional[StrictInt] = Field(None, description="当前分页的下一个offset")
+    items: Optional[list[JSONObject]] = Field(None, description="记录列表")
 
 
 class TransferBody(TypedDict, total=False):
@@ -319,7 +318,9 @@ class TransferResponse(StatusResponse):
         failed_chat_list: 没能成功继承的群。
     """
 
-    failed_chat_list: JSONValue = Field(None, description="没能成功继承的群")
+    failed_chat_list: Optional[list[JSONObject]] = Field(
+        None, description="没能成功继承的群"
+    )
 
 
 class UpdateJoinWayBody(TypedDict, total=False):

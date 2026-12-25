@@ -2,7 +2,8 @@
 
 from typing import Annotated, Literal, Optional
 
-from pydantic import Field
+from pydantic import Field, model_validator
+from typing_extensions import Self
 
 from ..core.models import BaseRequest, max_utf8_bytes
 
@@ -372,19 +373,29 @@ class TicketTypeParams(BaseRequest):
 
 
 class UploadAttachmentParams(BaseRequest):
-    """Upload Attachment Params 字段.
+    """按附件用途限定可上传的素材类型.
 
     Attributes:
-        media_type: 上传素材的类型，按此接口支持的微信素材类型填写，最短长度 1。
+        media_type: 朋友圈支持图片、视频，商品图册只支持图片。
         attachment_type: 附件用途，1 表示客户朋友圈，2 表示商品图册。
     """
 
-    media_type: str = Field(
-        min_length=1, description="上传素材的类型，按此接口支持的微信素材类型填写。"
-    )
-    attachment_type: int = Field(
-        ge=1, le=2, description="附件用途，1 表示客户朋友圈，2 表示商品图册。"
-    )
+    media_type: Literal["image", "video"]
+    attachment_type: int = Field(ge=1, le=2)
+
+    @model_validator(mode="after")
+    def _check_attachment(self) -> Self:
+        """校验商品图册的附件类型.
+
+        Returns:
+            已校验的附件参数。
+
+        Raises:
+            ValueError: 尝试将视频上传到商品图册。
+        """
+        if self.attachment_type == 2 and self.media_type != "image":
+            raise ValueError("Product albums only support images")
+        return self
 
 
 class UserIdParams(BaseRequest):

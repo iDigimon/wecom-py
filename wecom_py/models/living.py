@@ -1,11 +1,16 @@
 """企业微信 living 数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ..core.models import IntOption, JSONValue, RequestFields, max_utf8_bytes
+from ..core.models import (
+    IntOption,
+    JSONObject,
+    RequestFields,
+    max_utf8_bytes,
+)
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -68,7 +73,7 @@ class CreateResponse(StatusResponse):
         living_id: 直播id，通过此id可调用“进入直播”接口(包括小程序接口和JS-SDK接口)，以实现主播到点后的开播操作，以及观众进入直播详情预约和观看直播，协议字段 livingid。
     """
 
-    living_id: JSONValue = Field(
+    living_id: Optional[str] = Field(
         None,
         alias="livingid",
         description="直播id，通过此id可调用“进入直播”接口(包括小程序接口和JS-SDK接口)，以实现主播到点后的开播操作，以及观众进入直播详情预约和观看直播",
@@ -104,7 +109,7 @@ class GetLivingCodeResponse(StatusResponse):
         living_code: 微信观看直播凭证，5分钟内可以重复使用，且仅能在微信上使用。
     """
 
-    living_code: JSONValue = Field(
+    living_code: Optional[str] = Field(
         None, description="微信观看直播凭证，5分钟内可以重复使用，且仅能在微信上使用"
     )
 
@@ -116,7 +121,7 @@ class GetLivingInfoResponse(StatusResponse):
         living_info: 直播信息。
     """
 
-    living_info: JSONValue = Field(None, description="直播信息")
+    living_info: Optional[JSONObject] = Field(None, description="直播信息")
 
 
 class GetLivingShareInfoBody(TypedDict, total=False):
@@ -140,23 +145,23 @@ class GetLivingShareInfoResponse(StatusResponse):
         invitor_external_user_id: 邀请人的external_userid，邀请人为非企业内部成员时返回 （观众首次进入直播时，其使用的直播卡片/二维码所对应的分享人），协议字段 invitor_external_userid。
     """
 
-    living_id: JSONValue = Field(None, alias="livingid", description="直播id")
-    viewer_user_id: JSONValue = Field(
+    living_id: Optional[str] = Field(None, alias="livingid", description="直播id")
+    viewer_user_id: Optional[str] = Field(
         None,
         alias="viewer_userid",
         description="观众的userid，观众为企业内部成员时返回",
     )
-    viewer_external_user_id: JSONValue = Field(
+    viewer_external_user_id: Optional[str] = Field(
         None,
         alias="viewer_external_userid",
         description="观众的external_userid，观众为非企业内部成员时返回",
     )
-    invitor_user_id: JSONValue = Field(
+    invitor_user_id: Optional[str] = Field(
         None,
         alias="invitor_userid",
         description="邀请人的userid，邀请人为企业内部成员时返回（观众首次进入直播时，其使用的直播卡片/二维码所对应的分享人）",
     )
-    invitor_external_user_id: JSONValue = Field(
+    invitor_external_user_id: Optional[str] = Field(
         None,
         alias="invitor_external_userid",
         description="邀请人的external_userid，邀请人为非企业内部成员时返回 （观众首次进入直播时，其使用的直播卡片/二维码所对应的分享人）",
@@ -185,11 +190,11 @@ class GetUserAllLivingIdResponse(StatusResponse):
         living_id_list: 直播ID列表，协议字段 livingid_list。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="当前数据最后一个key值，如果下次调用带上该值则从该key值往后拉，用于实现分页拉取，返回空字符串代表已经是最后一页",
     )
-    living_id_list: JSONValue = Field(
+    living_id_list: Optional[list[str]] = Field(
         None, alias="livingid_list", description="直播ID列表"
     )
 
@@ -221,12 +226,12 @@ class GetUserLivingIdResponse(StatusResponse):
         living_id_list: 直播ID列表，协议字段 livingid_list。
     """
 
-    ending: JSONValue = Field(None, description="是否结束")
-    next_key: JSONValue = Field(
+    ending: Optional[StrictInt] = Field(None, description="是否结束")
+    next_key: Optional[str] = Field(
         None,
         description="当前数据最后一个key值，如果下次调用带上该值则从该key值往后拉，用于实现分页拉取",
     )
-    living_id_list: JSONValue = Field(
+    living_id_list: Optional[list[str]] = Field(
         None, alias="livingid_list", description="直播ID列表"
     )
 
@@ -252,12 +257,12 @@ class GetWatchStatResponse(StatusResponse):
         stat_info: 统计信息列表。
     """
 
-    ending: JSONValue = Field(None, description="是否结束")
-    next_key: JSONValue = Field(
+    ending: Optional[StrictInt] = Field(None, description="是否结束")
+    next_key: Optional[str] = Field(
         None,
         description="当前数据最后一个key值，如果下次调用带上该值则从该key值往后拉，用于实现分页拉取",
     )
-    stat_info: JSONValue = Field(None, description="统计信息列表")
+    stat_info: Optional[JSONObject] = Field(None, description="统计信息列表")
 
 
 class ModifyBody(TypedDict, total=False):

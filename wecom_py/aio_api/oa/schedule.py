@@ -17,6 +17,8 @@ from ...models.oa.schedule import (
     GetResponse,
     UpdateBody,
     UpdateResponse,
+    _check_times,
+    _check_update,
 )
 from .. import WorkAPI
 
@@ -27,13 +29,15 @@ class ScheduleAPI(WorkAPI):
     async def add(self, **fields: Unpack[AddBody]) -> AddResponse:
         """接口英文名：add.
 
-        该接口用于创建日程。
+        该接口用于创建日程。第三方应用须提供 schedule.cal_id。
 
+        https://developer.work.weixin.qq.com/document/path/93648
+        https://developer.work.weixin.qq.com/document/path/93703
         https://developer.work.weixin.qq.com/document/path/92622
 
         Args:
             **fields: AddBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
-                schedule: 必填。日程信息。可传 schedule_id、admins、start_time 等。
+                schedule: 必填。日程信息，结束时间不得早于开始时间。须含 start_time、end_time。
                 agent_id: 企业应用标识，协议字段 agentid。
 
         Returns:
@@ -43,10 +47,13 @@ class ScheduleAPI(WorkAPI):
             WorkAPIError: 企业微信拒绝本次操作。
             ValueError: 请求字段或凭据不符合接口要求。
         """
+        body = self._checked_body(AddBody, fields, check=_check_times)
+        if self.client.role == "third-party" and "cal_id" not in fields["schedule"]:
+            raise ValueError("Third-party applications require schedule.cal_id")
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/schedule/add",
-            json=self._checked_body(AddBody, fields),
+            json=body,
             result_processor=response_parser(AddResponse),
         )
 
@@ -186,16 +193,18 @@ class ScheduleAPI(WorkAPI):
     async def update(self, **fields: Unpack[UpdateBody]) -> UpdateResponse:
         """接口英文名：update.
 
-        该接口用于更新日程。
+        该接口用于覆盖更新已有日程。仅修改本次或修改本次及以后时须指定原周期开始时间。
 
+        https://developer.work.weixin.qq.com/document/path/97720
+        https://developer.work.weixin.qq.com/document/path/96204
         https://developer.work.weixin.qq.com/document/path/92623
 
         Args:
             **fields: UpdateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
-                schedule: 必填。日程信息。可传 schedule_id、admins、start_time 等。
-                op_mode: 周期日程的操作范围。
-                op_start_time: 本次操作开始生效的日程时间。
-                skip_attendees: 是否保留现有参与人。
+                schedule: 必填。日程信息，结束时间不得早于开始时间。须含 start_time、end_time、schedule_id。
+                op_mode: 重复日程的修改范围，0 修改全部，1 只修改本次，2 修改本次及以后。
+                op_start_time: 模式 1、2 必填，目标周期原来的开始时间戳，单位为秒。
+                skip_attendees: 1 保留现有参与人，0 更新参与人。
 
         Returns:
             UpdateResponse 对象，保留微信返回的业务字段。
@@ -207,6 +216,6 @@ class ScheduleAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/schedule/update",
-            json=self._checked_body(UpdateBody, fields),
+            json=self._checked_body(UpdateBody, fields, check=_check_update),
             result_processor=response_parser(UpdateResponse),
         )

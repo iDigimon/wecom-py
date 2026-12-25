@@ -43,6 +43,8 @@ class ContactSyncAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/sync/contact_sync_success",
+            token_param="access_token",
+            identities=("provider",),
             allow_retry=False,
             credential=None,
             params=AccessTokenParams(access_token=access_token).to_payload(),
@@ -53,7 +55,9 @@ class ContactSyncAPI(WorkAPI):
     def get_result(self, *, job_id: str) -> GetResultResponse:
         """接口英文名：getresult.
 
-        该接口用于获取异步任务结果。
+        该接口用于查询通讯录批量导入任务的进度与结果。
+
+        只能查询已提交的任务。
 
         https://developer.work.weixin.qq.com/document/path/90983
 
@@ -70,6 +74,15 @@ class ContactSyncAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/batch/getresult",
+            identities=(
+                "self-built",
+                "customized",
+                "third-party",
+                "downstream",
+                "customized-downstream",
+                "contacts",
+            ),
+            allow_retry=True,
             params=BoundedJobIdParams(job_id=job_id).to_payload(),
             result_processor=response_parser(GetResultResponse),
         )
@@ -78,6 +91,8 @@ class ContactSyncAPI(WorkAPI):
         """接口英文名：replaceparty.
 
         该接口用于全量覆盖部门。
+
+        仅具备通讯录写权限的通讯录同步助手或第三方通讯录应用可调用。
 
         https://developer.work.weixin.qq.com/document/path/90982
 
@@ -97,6 +112,7 @@ class ContactSyncAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/batch/replaceparty",
+            identities=("contacts", "third-party"),
             json=self._checked_body(ReplacePartyBody, fields),
             result_processor=response_parser(ReplacePartyResponse),
         )
@@ -105,6 +121,8 @@ class ContactSyncAPI(WorkAPI):
         """接口英文名：replaceuser.
 
         该接口用于全量覆盖成员。
+
+        仅具备通讯录写权限的通讯录同步助手或第三方通讯录应用可调用。
 
         https://developer.work.weixin.qq.com/document/path/90981
 
@@ -126,6 +144,7 @@ class ContactSyncAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/batch/replaceuser",
+            identities=("contacts", "third-party"),
             json=self._checked_body(ReplaceUserBody, fields),
             result_processor=response_parser(ReplaceUserResponse),
         )
@@ -134,6 +153,8 @@ class ContactSyncAPI(WorkAPI):
         """接口英文名：syncuser.
 
         该接口用于增量更新成员。
+
+        仅具备通讯录写权限的通讯录同步助手或第三方通讯录应用可调用。
 
         https://developer.work.weixin.qq.com/document/path/90980
 
@@ -155,6 +176,7 @@ class ContactSyncAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/batch/syncuser",
+            identities=("contacts", "third-party"),
             json=self._checked_body(SyncUserBody, fields),
             result_processor=response_parser(SyncUserResponse),
         )
