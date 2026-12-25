@@ -2,10 +2,10 @@
 
 from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue, RequestFields, StatusResponse
+from ...core.models import BaseResponse, JSONObject, RequestFields, StatusResponse
 
 
 class ExternalUserIdToPendingIdBody(TypedDict, total=False):
@@ -27,7 +27,7 @@ class ExternalUserIdToPendingIdResponse(StatusResponse):
         result: 转换结果。
     """
 
-    result: JSONValue = Field(None, description="转换结果")
+    result: Optional[list[JSONObject]] = Field(None, description="转换结果")
 
 
 class ChainMember(RequestFields, total=False):
@@ -79,7 +79,7 @@ class GetCorpSharedChainListResponse(StatusResponse):
         chains: 上下游列表。
     """
 
-    chains: JSONValue = Field(None, description="上下游列表")
+    chains: Optional[list[JSONObject]] = Field(None, description="上下游列表")
 
 
 class GetResultResponse(StatusResponse):
@@ -90,11 +90,11 @@ class GetResultResponse(StatusResponse):
         result: 详细的处理结果。
     """
 
-    status: JSONValue = Field(
+    status: Optional[StrictInt] = Field(
         None,
         description="任务状态，整型，1表示任务开始，2表示任务进行中，3表示任务已完成",
     )
-    result: JSONValue = Field(None, description="详细的处理结果")
+    result: Optional[JSONObject] = Field(None, description="详细的处理结果")
 
 
 class ImportChainContactBody(TypedDict, total=False):
@@ -116,7 +116,7 @@ class ImportChainContactResponse(StatusResponse):
         job_id: 异步任务id，最大长度为64字节，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None, alias="jobid", description="异步任务id，最大长度为64字节"
     )
 
@@ -137,20 +137,26 @@ class UnionIdToExternalUserIdBody(TypedDict, total=False):
     mass_call_ticket: str
 
 
-class UnionIdToExternalUserIdResponse(StatusResponse):
-    """将 unionid 转换为上下游已添加客户的 external_userid的返回字段.
+class EnterpriseContact(BaseResponse):
+    """上下游企业的外部联系人标识.
 
     Attributes:
-        corp_id: 需要换取的企业corpid，不填则拉取所有企业，协议字段 corpid。
-        external_user_id: 外部联系人标识，协议字段 external_userid。
-        external_user_id_info: 按企业返回的客户标识列表，协议字段 external_userid_info。
+        corp_id: 所属企业，协议字段 corpid。
+        external_user_id: 该企业的客户标识，协议字段 external_userid。
     """
 
-    corp_id: JSONValue = Field(None, alias="corpid", description="corpid")
-    external_user_id: JSONValue = Field(
-        None, alias="external_userid", description="external_userid"
-    )
-    external_user_id_info: Optional[list[JSONObject]] = Field(
+    corp_id: str = Field(alias="corpid")
+    external_user_id: str = Field(alias="external_userid")
+
+
+class UnionIdToExternalUserIdResponse(StatusResponse):
+    """按企业返回同一微信用户对应的客户标识.
+
+    Attributes:
+        external_user_id_info: 客户标识列表，协议字段 external_userid_info。
+    """
+
+    external_user_id_info: Optional[list[EnterpriseContact]] = Field(
         None, alias="external_userid_info", description="按企业返回的客户标识列表"
     )
 
@@ -174,4 +180,6 @@ class UnionIdToPendingIdResponse(StatusResponse):
         pending_id: unionid和openid对应的pending_id。
     """
 
-    pending_id: JSONValue = Field(None, description="unionid和openid对应的pending_id")
+    pending_id: Optional[str] = Field(
+        None, description="unionid和openid对应的pending_id"
+    )

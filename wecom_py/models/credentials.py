@@ -1,10 +1,15 @@
 """企业微信 credentials 数据模型."""
 
+import re
 from typing import Annotated
 
 from pydantic import Field
 
 from ..core.models import BaseRequest, BaseResponse
+
+# 使用 Python 的空白字符定义，与其他身份标识的 str.strip() 检查一致。
+DownstreamCorpId = Annotated[str, Field(strict=True, pattern=re.compile(r"\S"))]
+DownstreamAgentId = Annotated[int, Field(strict=True, gt=0)]
 
 
 class SuiteTokenRequest(BaseRequest):
@@ -98,7 +103,7 @@ class ExpiringCredential(BaseResponse):
         expires_in: 凭据的有效期（秒）。
     """
 
-    expires_in: int = Field(gt=0, description="凭据的有效期（秒）")
+    expires_in: int = Field(strict=True, gt=0, description="凭据的有效期（秒）")
 
 
 class SuiteTokenResponse(ExpiringCredential):
@@ -152,4 +157,6 @@ class BotTokenResponse(BaseResponse):
     """
 
     access_token: str = Field(min_length=1, description="智能机器人接口调用凭据")
-    expires_in: int = Field(86400, gt=0, description="凭据的有效期，默认一天（秒）")
+    expires_in: int = Field(
+        86400, strict=True, gt=0, description="凭据的有效期，默认一天（秒）"
+    )

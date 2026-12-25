@@ -1,11 +1,16 @@
 """家长通讯录的数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, RequestFields, StatusResponse, max_utf8_bytes
+from ...core.models import (
+    JSONObject,
+    RequestFields,
+    StatusResponse,
+    max_utf8_bytes,
+)
 
 
 class Child(RequestFields, total=False):
@@ -55,7 +60,7 @@ class BatchCreateParentResponse(StatusResponse):
         result_list: 失败列表。
     """
 
-    result_list: JSONValue = Field(None, description="失败列表")
+    result_list: Optional[list[JSONObject]] = Field(None, description="失败列表")
 
 
 class BatchDeleteParentBody(TypedDict, total=False):
@@ -77,7 +82,7 @@ class BatchDeleteParentResponse(StatusResponse):
         result_list: 批量操作结果。
     """
 
-    result_list: JSONValue = Field(None, description="批量操作结果")
+    result_list: Optional[list[JSONObject]] = Field(None, description="批量操作结果")
 
 
 class BatchUpdateParentBody(TypedDict, total=False):
@@ -97,7 +102,7 @@ class BatchUpdateParentResponse(StatusResponse):
         result_list: 失败的学生列表。
     """
 
-    result_list: JSONValue = Field(None, description="失败的学生列表")
+    result_list: Optional[list[JSONObject]] = Field(None, description="失败的学生列表")
 
 
 class CreateParentBody(TypedDict, total=False):
@@ -125,7 +130,7 @@ class ListParentResponse(StatusResponse):
         parents: 学生关联的家长信息。
     """
 
-    parents: JSONValue = Field(None, description="parents")
+    parents: Optional[list[JSONObject]] = Field(None, description="parents")
 
 
 class UpdateParentBody(TypedDict, total=False):

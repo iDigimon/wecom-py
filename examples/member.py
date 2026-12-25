@@ -4,9 +4,7 @@ import asyncio
 import sys
 from os import environ
 
-from wecom_py import Client
-from wecom_py.aio_api.user import UserAPI as AsyncUserAPI
-from wecom_py.api.user import UserAPI
+from wecom_py import AsyncClient, Client
 from wecom_py.models.user import GetResponse
 
 
@@ -16,8 +14,8 @@ def read_member() -> GetResponse:
     Returns:
         Member fields visible to the application.
     """
-    with Client(app_id=environ["CORPID"], secret_id=environ["APP_SECRET"]) as client:
-        return UserAPI(client).get(user_id=environ["USER_ID"])
+    with Client(corp_id=environ["CORPID"], secret=environ["APP_SECRET"]) as client:
+        return client.user.get(user_id=environ["USER_ID"])
 
 
 async def read_member_async() -> GetResponse:
@@ -26,10 +24,10 @@ async def read_member_async() -> GetResponse:
     Returns:
         Member fields visible to the application.
     """
-    async with Client(
-        app_id=environ["CORPID"], secret_id=environ["APP_SECRET"]
+    async with AsyncClient(
+        corp_id=environ["CORPID"], secret=environ["APP_SECRET"]
     ) as client:
-        return await AsyncUserAPI(client).get(user_id=environ["USER_ID"])
+        return await client.user.get(user_id=environ["USER_ID"])
 
 
 if __name__ == "__main__":

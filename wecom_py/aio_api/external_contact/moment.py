@@ -269,6 +269,7 @@ class MomentAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/externalcontact/get_moment_task_result",
+            allow_retry=True,
             params=BoundedJobIdParams(job_id=job_id).to_payload(),
             result_processor=response_parser(GetMomentTaskResultResponse),
         )

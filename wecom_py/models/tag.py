@@ -1,11 +1,11 @@
 """企业微信 tag 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue
+from ..core.models import JSONObject
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -42,7 +42,9 @@ class CreateResponse(StatusResponse):
         tag_id: 标签id，协议字段 tagid。
     """
 
-    tag_id: JSONValue = Field(None, alias="tagid", description="标签id")
+    tag_id: Optional[Union[StrictInt, str]] = Field(
+        None, alias="tagid", description="标签id"
+    )
 
 
 class DelTagUsersBody(TypedDict, total=False):
@@ -68,11 +70,11 @@ class GetResponse(StatusResponse):
         party_list: 标签中包含的部门id列表，协议字段 partylist。
     """
 
-    tag_name: JSONValue = Field(None, alias="tagname", description="标签名")
-    user_list: JSONValue = Field(
+    tag_name: Optional[str] = Field(None, alias="tagname", description="标签名")
+    user_list: Optional[list[JSONObject]] = Field(
         None, alias="userlist", description="标签中包含的成员列表"
     )
-    party_list: JSONValue = Field(
+    party_list: Optional[list[StrictInt]] = Field(
         None, alias="partylist", description="标签中包含的部门id列表"
     )
 
@@ -84,7 +86,9 @@ class ListResponse(StatusResponse):
         tag_list: 标签列表，协议字段 taglist。
     """
 
-    tag_list: JSONValue = Field(None, alias="taglist", description="标签列表")
+    tag_list: Optional[list[JSONObject]] = Field(
+        None, alias="taglist", description="标签列表"
+    )
 
 
 class UpdateBody(TypedDict, total=False):

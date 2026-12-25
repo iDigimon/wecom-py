@@ -3,7 +3,7 @@
 import asyncio
 import inspect
 import json
-from importlib import import_module
+from operator import attrgetter
 from pathlib import Path
 from typing import get_args, get_type_hints
 
@@ -11,16 +11,8 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from wecom_py import (
-    BotClient,
-    Client,
-    CustomizedClient,
-    HardwareClient,
-    ProviderClient,
-    ThirdPartyClient,
-    WorkAPIError,
-    WorkNetworkError,
-)
+from wecom_py import WorkAPIError, WorkNetworkError, async_client
+from wecom_py import client as sync_client
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 ROUTES = [
@@ -41,6 +33,38 @@ INVALID = {
         (FIXTURES / "invalid_requests.jsonl").read_text(encoding="utf-8").splitlines(),
     )
 }
+# These operations use credentials, signatures or file handling outside JSON.
+DEDICATED = {
+    "agent.set_scope",
+    "ai_bot.get_token",
+    "ai_bot.response",
+    "chat_data.upload_media",
+    "corp_group.corp.get_token",
+    "cgi_bin.get_token",
+    "media.get",
+    "media.get.js_sdk",
+    "media.upload",
+    "media.upload_attachment",
+    "media.upload_img",
+    "mini_app_pay.upload_image",
+    "open_hw.get_device_token",
+    "open_hw.get_model_token",
+    "pay_tool.close_order",
+    "pay_tool.get_order_detail",
+    "pay_tool.get_order_list",
+    "pay_tool.open_order",
+    "service.get_app_qr_code",
+    "service.get_auth_info",
+    "service.get_corp_token",
+    "service.get_provider_token",
+    "service.get_suite_token",
+    "service.media.upload",
+    "service.v2.get_auth_info",
+    "sync.contact_sync_success",
+    "webhook.send",
+    "webhook.upload_media",
+    "we_doc.smart_sheet.webhook",
+}
 TOKEN_REPLIES = {
     r["path"]: CASES[r["id"]]["reply"]
     for r in ROUTES
@@ -54,89 +78,87 @@ TOKEN_REPLIES = {
         "get_device_token",
     }
 }
+CORP_SECRETS = {
+    "self-built": "appsecret",
+    "customized": "secret",
+    "contacts": "directory",
+    "downstream": "appsecret",
+    "customized-downstream": "secret",
+}
 
 
-def identities(**options):
-    """Configure isolated clients using only synthetic fixtures.
+def identities(asynchronous, pool, max_retries=0):
+    """Bind each public identity to one explicit test transport.
 
     Args:
-        **options: Test transport configuration.
+        asynchronous: Select native asynchronous clients.
+        pool: Borrowed HTTPX pool of the selected mode.
+        max_retries: Additional attempts for permitted GET requests.
 
     Returns:
-        Clients keyed by protocol roles.
+        Root and derived clients by effective protocol identity.
     """
-    app = Client(app_id="corp", secret_id="appsecret", **options)
+
+    def constructor(name):
+        """Select a public client class.
+
+        Args:
+            name: Synchronous class name.
+
+        Returns:
+            Corresponding class for this mode.
+        """
+        return (
+            getattr(async_client, "Async" + name)
+            if asynchronous
+            else getattr(sync_client, name)
+        )
+
+    options = dict(http_client=pool, max_retries=max_retries)
+    app = constructor("Client")(corp_id="corp", secret="appsecret", **options)
+    suite = constructor("ThirdPartyClient")(
+        suite_id="suite-id", suite_secret="suite-key", suite_ticket="ticket", **options
+    )
+    model = constructor("HardwareClient")(
+        model_id="model", model_secret="secret", model_ticket="ticket", **options
+    )
+    custom = constructor("CustomizedClient")(
+        corp_id="corp", permanent_code="secret", **options
+    )
     return {
         "self-built": app,
-        "customized": CustomizedClient(app_id="corp", secret_id="secret", **options),
-        "third-party": ThirdPartyClient(
-            suite_id="suite-id",
-            suite_secret="suite-key",
-            suite_ticket="ticket",
-            auth_corp_id="enterprise",
-            permanent_code="permanent",
-            **options,
+        "contacts": constructor("Client").for_contact_sync(
+            corp_id="corp", secret="directory", **options
         ),
-        "provider": ProviderClient(
+        "customized": custom,
+        "suite": suite,
+        "third-party": suite.for_corp(
+            auth_corp_id="enterprise", permanent_code="permanent"
+        ),
+        "provider": constructor("ProviderClient")(
             corp_id="sp", provider_secret="secret", pay_key="pay-key", **options
         ),
-        "bot": BotClient(bot_id="bot", secret_id="secret", **options),
-        "hardware": HardwareClient(
-            model_id="model",
-            model_secret="secret",
-            model_ticket="ticket",
-            device_sn="sn",
-            device_secret="secret",
-            **options,
-        ),
+        "bot": constructor("BotClient")(bot_id="bot", secret="secret", **options),
+        "hardware": model,
+        "device": model.for_device(device_sn="sn", device_secret="secret"),
         "downstream": app.for_downstream(corp_id="target", agent_id=1),
+        "customized-downstream": custom.for_downstream(corp_id="target", agent_id=1),
     }
 
 
-def role(row):
-    """Choose one eligible identity for a route.
-
-    Args:
-        row: Independent protocol record.
-
-    Returns:
-        Key of the selected caller.
-    """
-    if row["auth"] == "企业":
-        return next(
-            k
-            for k in ("self-built", "customized", "third-party")
-            if k not in row["unsupported"]
-        )
-    return {
-        "下游企业": "downstream",
-        "套件": "third-party",
-        "套件 ticket": "third-party",
-        "服务商": "provider",
-        "服务商 secret": "provider",
-        "型号": "hardware",
-        "型号 ticket": "hardware",
-        "设备": "hardware",
-        "机器人": "bot",
-        "机器人签名": "bot",
-        "注册同步": "provider",
-    }.get(row["auth"], "self-built")
-
-
-def resource(row, asynchronous):
-    """Load an individual resource class.
+def resource(row, client):
+    """Resolve an independent contract to a public bound method.
 
     Args:
         row: Public inventory record.
-        asynchronous: Select the mirrored resource.
+        client: Root or derived client.
 
     Returns:
-        Resource constructor and public method name.
+        Public method with its original signature.
     """
-    module, cls, name = row["resource"].rsplit(".", 2)
-    if asynchronous:
-        module = "aio_" + module
-    return getattr(import_module("wecom_py." + module), cls), name
+    parts = row["resource"].split(".")[1:]
+    modules = [p for i, p in enumerate(parts[:-2]) if not i or parts[i - 1] != p]
+    return attrgetter(".".join([*modules, parts[-1]]))(client)
 
 
 def test_fixture_set():
@@ -144,6 +166,23 @@ def test_fixture_set():
     assert set(CASES) == {row["id"] for row in ROUTES}
     assert len(CASES) == len(ROUTES)
     assert INVALID.keys() <= CASES.keys()
+
+
+def test_application_grants():
+    """Keep directory, application, component and suite grant types distinct."""
+    rows = {row["id"]: row for row in ROUTES}
+    for key, roles in {
+        "corp.get_join_qr_code": ["contacts"],
+        "agent.get_admin_list": ["customized", "third-party"],
+        "agent.get_permissions": ["customized", "third-party"],
+        "external_contact.customer_acquisition.get_comp_auth_info": ["third-party"],
+        "external_contact.customer_acquisition.create_once_key": ["third-party"],
+    }.items():
+        assert rows[key]["roles"] == roles
+        assert rows[key]["credential"] == "corp"
+        assert rows[key]["token_param"] == "access_token"
+    assert rows["service.get_admin_list"]["roles"] == ["suite", "third-party"]
+    assert rows["service.get_admin_list"]["credential"] == "suite"
 
 
 def invalid_arguments(route, args):
@@ -164,7 +203,9 @@ def invalid_arguments(route, args):
         if "repeat" in case:
             key, unit, count = case["repeat"]
             values[key] = unit * count
-        assert values != args
+        assert values != args or any(
+            type(v) is not type(args[k]) for k, v in values.items()
+        )
         yield values
 
 
@@ -177,9 +218,11 @@ def test_contract(row, monkeypatch, retry_waits):
         monkeypatch: Freeze signature inputs and nonce generation.
         retry_waits: Record only the waits before permitted retries.
     """
-    monkeypatch.setattr("wecom_py.client.time", lambda: 100)
-    monkeypatch.setattr("wecom_py.client.secrets.token_hex", lambda size: "nonce")
+    monkeypatch.setattr("wecom_py._identity.time", lambda: 100)
+    monkeypatch.setattr("wecom_py._identity.secrets.token_hex", lambda size: "nonce")
     fixture = CASES[row["id"]]
+    current_role = row["roles"][0]
+    expected_reply = fixture["reply"]
     args = fixture["arguments"].copy()
     if args.get("media") == "@example":
         args["media"] = ("proof.png", b"\x89PNG\r\n\x1a\nexample", "image/png")
@@ -198,13 +241,37 @@ def test_contract(row, monkeypatch, retry_waits):
         seen.append(request.url.path)
         assert request.url.scheme == "https" and request.url.host == row["host"]
         if request.url.path != row["path"]:
+            if request.url.path == "/cgi-bin/gettoken":
+                assert dict(request.url.params) == {
+                    "corpid": "corp",
+                    "corpsecret": CORP_SECRETS[current_role],
+                }
+            elif request.url.path == "/cgi-bin/service/get_corp_token":
+                assert current_role == "third-party"
+                assert dict(request.url.params) == {"suite_access_token": "suite"}
+                assert (
+                    json.loads(request.content)
+                    == CASES["service.get_corp_token"]["body"]
+                )
             return httpx.Response(200, json=TOKEN_REPLIES[request.url.path])
         assert request.method == row["method"]
-        assert dict(request.url.params) == fixture["query"]
+        expected_query = fixture["query"].copy()
+        if row["credential"] == "corp":
+            expected_query["access_token"] = {
+                "third-party": "authorized",
+                "downstream": "downstream",
+                "customized-downstream": "downstream",
+            }.get(current_role, "corp")
+        if row["id"] == "cgi_bin.get_token":
+            expected_query["corpsecret"] = CORP_SECRETS[current_role]
+        assert dict(request.url.params) == expected_query
         if row["token_param"]:
             assert row["token_param"] in request.url.params
         if fixture["body"] is not None:
-            assert json.loads(request.content) == fixture["body"]
+            expected_body = fixture["body"]
+            if row["id"] == "meeting.create" and current_role == "third-party":
+                expected_body = {**expected_body, "cal_id": "calendar"}
+            assert json.loads(request.content) == expected_body
         elif "media" in args:
             assert (
                 b"proof.png" in request.content and b"filelength=15" in request.content
@@ -217,7 +284,7 @@ def test_contract(row, monkeypatch, retry_waits):
             raise httpx.ReadTimeout("test timeout", request=request)
         if fixture["reply"] is None:
             return httpx.Response(200, content=b"audio")
-        return httpx.Response(200, json=fixture["reply"])
+        return httpx.Response(200, json=expected_reply)
 
     async def exercise(asynchronous):
         """Check a single mode with separate pools and caches.
@@ -225,16 +292,21 @@ def test_contract(row, monkeypatch, retry_waits):
         Args:
             asynchronous: Whether to await the resource.
         """
-        nonlocal phase
+        nonlocal phase, current_role, expected_reply
+        current_role = row["roles"][0]
+        expected_reply = fixture["reply"]
         phase = "success"
         seen.clear()
-        cls, name = resource(row, asynchronous)
-        with httpx.Client(transport=httpx.MockTransport(reply)) as sync:
-            async with httpx.AsyncClient(transport=httpx.MockTransport(reply)) as aio:
+        with httpx.Client(
+            transport=httpx.MockTransport(reply), trust_env=False
+        ) as sync:
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(reply), trust_env=False
+            ) as aio:
                 clients = identities(
-                    http_client=sync, async_http_client=aio, max_retries=1
+                    asynchronous, aio if asynchronous else sync, max_retries=1
                 )
-                call = getattr(cls(clients[role(row)]), name)
+                call = resource(row, clients[current_role])
 
                 async def invoke(method, values):
                     """Call through the selected interface.
@@ -249,9 +321,21 @@ def test_contract(row, monkeypatch, retry_waits):
                     result = method(**values)
                     return await result if asynchronous else result
 
-                for denied in row["unsupported"]:
+                raw = {"method": row["method"], "path": row["path"]}
+                if row["id"] not in DEDICATED:
+                    raw["params"] = {
+                        k: int(v)
+                        if k in ("agentid", "id", "department_id", "fuzzy", "tagid")
+                        else v
+                        for k, v in fixture["query"].items()
+                        if k != row["token_param"]
+                    }
+                    raw["json"] = fixture["body"]
+                for denied in clients.keys() - set(row["roles"]):
+                    with pytest.raises(AttributeError):
+                        resource(row, clients[denied])
                     with pytest.raises(ValueError):
-                        await invoke(getattr(cls(clients[denied]), name), args)
+                        await invoke(clients[denied].request, raw)
                 for invalid in invalid_arguments(row["id"], args):
                     with pytest.raises(ValueError):
                         await invoke(call, invalid)
@@ -285,6 +369,68 @@ def test_contract(row, monkeypatch, retry_waits):
                         result.model_dump(by_alias=True, exclude_unset=True)
                         == fixture["reply"]
                     )
+                seen.clear()
+                public_request = clients[current_role].request
+                if row["id"] in DEDICATED:
+                    with pytest.raises(ValueError, match="dedicated"):
+                        await invoke(public_request, raw)
+                    assert not seen
+                else:
+                    raw_result = await invoke(public_request, raw)
+                    assert raw_result == fixture["reply"]
+                    assert seen == [row["path"]]
+                for variant in fixture.get("reply_variants", []):
+                    expected_reply = variant
+                    seen.clear()
+                    parsed = await invoke(call, args)
+                    assert (
+                        parsed.model_dump(by_alias=True, exclude_unset=True) == variant
+                    )
+                    assert seen == [row["path"]]
+                    if row["id"] not in DEDICATED:
+                        seen.clear()
+                        assert await invoke(public_request, raw) == variant
+                        assert seen == [row["path"]]
+                expected_reply = fixture["reply"]
+                for current_role in row["roles"][1:]:
+                    if row["id"] == "user.list_id":
+                        expected_reply = {
+                            **fixture["reply"],
+                            "dept_user": [
+                                {"open_userid": "open-member", "department": 1}
+                            ],
+                        }
+                    seen.clear()
+                    other = resource(row, clients[current_role])
+                    other_args = args
+                    other_raw = raw
+                    if row["id"] == "meeting.create" and current_role == "third-party":
+                        with pytest.raises(ValidationError):
+                            await invoke(other, args)
+                        assert not seen
+                        other_args = {**args, "cal_id": "calendar"}
+                        other_raw = {
+                            **raw,
+                            "json": {**fixture["body"], "cal_id": "calendar"},
+                        }
+                    other_result = await invoke(other, other_args)
+                    assert seen[-1] == row["path"]
+                    if expected_reply is not None:
+                        assert (
+                            other_result.model_dump(by_alias=True, exclude_unset=True)
+                            == expected_reply
+                        )
+                    else:
+                        assert other_result == b"audio"
+                    if row["id"] not in DEDICATED:
+                        seen.clear()
+                        raw_result = await invoke(
+                            clients[current_role].request, other_raw
+                        )
+                        assert raw_result == expected_reply
+                        assert seen == [row["path"]]
+                current_role = row["roles"][0]
+                expected_reply = fixture["reply"]
                 phase = "error"
                 seen.clear()
                 with pytest.raises(WorkAPIError) as error:
@@ -296,6 +442,11 @@ def test_contract(row, monkeypatch, retry_waits):
                 with pytest.raises(WorkNetworkError):
                     await invoke(call, args)
                 assert seen == [row["path"]] * (1 + int(row["retry"]))
+                if row["id"] == "corp_group.corp.remove_corp":
+                    seen.clear()
+                    with pytest.raises(WorkNetworkError):
+                        await invoke(public_request, raw)
+                    assert seen == [row["path"]]
 
     asyncio.run(exercise(False))
     asyncio.run(exercise(True))
@@ -402,10 +553,9 @@ def test_invalid_request_fields(route, changes, location):
             async with httpx.AsyncClient(
                 transport=httpx.MockTransport(reject), trust_env=False
             ) as aio:
-                clients = identities(http_client=sync, async_http_client=aio)
                 for asynchronous in (False, True):
-                    cls, name = resource(row, asynchronous)
-                    call = getattr(cls(clients[role(row)]), name)
+                    clients = identities(asynchronous, aio if asynchronous else sync)
+                    call = resource(row, clients[row["roles"][0]])
                     error = ValidationError if location is not None else ValueError
                     with pytest.raises(error) as failed:
                         if asynchronous:
@@ -612,10 +762,9 @@ def test_alternative_requests(route, arguments, expected):
             async with httpx.AsyncClient(
                 transport=httpx.MockTransport(reply), trust_env=False
             ) as aio:
-                client = identities(http_client=sync, async_http_client=aio)[role(row)]
                 for asynchronous in (False, True):
-                    cls, name = resource(row, asynchronous)
-                    result = getattr(cls(client), name)(**arguments)
+                    clients = identities(asynchronous, aio if asynchronous else sync)
+                    result = resource(row, clients[row["roles"][0]])(**arguments)
                     if asynchronous:
                         await result
 

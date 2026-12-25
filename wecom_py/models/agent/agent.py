@@ -1,11 +1,11 @@
 """企业应用的配置、授权与迁移的数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, JSONValue, StatusResponse
+from ...core.models import BinaryFlag, JSONObject, StatusResponse
 
 
 class MigrateCustomizedAppBody(TypedDict, total=False):
@@ -35,7 +35,9 @@ class GetAdminListResponse(StatusResponse):
         admin: 应用的管理员列表（不包括外部管理员）。
     """
 
-    admin: JSONValue = Field(None, description="应用的管理员列表（不包括外部管理员）")
+    admin: Optional[list[JSONObject]] = Field(
+        None, description="应用的管理员列表（不包括外部管理员）"
+    )
 
 
 class GetPermissionsResponse(StatusResponse):
@@ -46,11 +48,11 @@ class GetPermissionsResponse(StatusResponse):
         app_permissions_ext: 应用权限的扩展信息，若存在应用权限为二次授权并且有时效时，返回该字段列表。
     """
 
-    app_permissions: JSONValue = Field(
+    app_permissions: Optional[list[str]] = Field(
         None,
         description="应用的权限列表，应用权限为字符串类型，应用权限对应的字符串描述参考附录",
     )
-    app_permissions_ext: JSONValue = Field(
+    app_permissions_ext: Optional[list[JSONObject]] = Field(
         None,
         description="应用权限的扩展信息，若存在应用权限为二次授权并且有时效时，返回该字段列表",
     )
@@ -75,27 +77,33 @@ class GetResponse(StatusResponse):
         customized_publish_status: 代开发自建应用返回该字段，表示代开发发布状态。
     """
 
-    agent_id: JSONValue = Field(None, alias="agentid", description="企业应用id")
-    name: JSONValue = Field(None, description="企业应用名称")
-    square_logo_url: JSONValue = Field(None, description="企业应用方形头像")
-    description: JSONValue = Field(None, description="企业应用详情")
-    allow_user_infos: JSONValue = Field(
+    agent_id: Optional[Union[StrictInt, str]] = Field(
+        None, alias="agentid", description="企业应用id"
+    )
+    name: Optional[str] = Field(None, description="企业应用名称")
+    square_logo_url: Optional[str] = Field(None, description="企业应用方形头像")
+    description: Optional[str] = Field(None, description="企业应用详情")
+    allow_user_infos: Optional[JSONObject] = Field(
         None,
         alias="allow_userinfos",
         description="企业应用可见范围（人员），其中包括userid",
     )
-    allow_partys: JSONValue = Field(None, description="企业应用可见范围（部门）")
-    allow_tags: JSONValue = Field(None, description="企业应用可见范围（标签）")
-    close: JSONValue = Field(None, description="企业应用是否被停用")
-    redirect_domain: JSONValue = Field(None, description="企业应用可信域名")
-    report_location_flag: JSONValue = Field(
+    allow_partys: Optional[JSONObject] = Field(
+        None, description="企业应用可见范围（部门）"
+    )
+    allow_tags: Optional[JSONObject] = Field(
+        None, description="企业应用可见范围（标签）"
+    )
+    close: Optional[StrictInt] = Field(None, description="企业应用是否被停用")
+    redirect_domain: Optional[str] = Field(None, description="企业应用可信域名")
+    report_location_flag: Optional[StrictInt] = Field(
         None, description="企业应用是否打开地理位置上报 0：不上报"
     )
-    is_report_enter: JSONValue = Field(
+    is_report_enter: Optional[StrictInt] = Field(
         None, alias="isreportenter", description="是否上报用户进入应用事件"
     )
-    home_url: JSONValue = Field(None, description="应用主页url")
-    customized_publish_status: JSONValue = Field(
+    home_url: Optional[str] = Field(None, description="应用主页url")
+    customized_publish_status: Optional[StrictInt] = Field(
         None, description="代开发自建应用返回该字段，表示代开发发布状态"
     )
 
@@ -107,7 +115,7 @@ class ListResponse(StatusResponse):
         agent_list: 当前凭证可访问的应用列表，协议字段 agentlist。
     """
 
-    agent_list: JSONValue = Field(
+    agent_list: Optional[list[JSONObject]] = Field(
         None, alias="agentlist", description="当前凭证可访问的应用列表"
     )
 
@@ -165,10 +173,12 @@ class SetScopeResponse(StatusResponse):
         invalid_tag: 非法标签列表，协议字段 invalidtag。
     """
 
-    invalid_user: JSONValue = Field(
+    invalid_user: Optional[list[str]] = Field(
         None, alias="invaliduser", description="非法成员列表"
     )
-    invalid_party: JSONValue = Field(
+    invalid_party: Optional[list[StrictInt]] = Field(
         None, alias="invalidparty", description="非法部门列表"
     )
-    invalid_tag: JSONValue = Field(None, alias="invalidtag", description="非法标签列表")
+    invalid_tag: Optional[list[StrictInt]] = Field(
+        None, alias="invalidtag", description="非法标签列表"
+    )

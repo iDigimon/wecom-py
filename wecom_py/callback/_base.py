@@ -20,11 +20,11 @@ class Payload(BaseModel):
         model_config: 输入只认协议别名，输出默认保留协议字段。
     """
 
+    # 模块按需导入，模型在导入时构建，避免多个线程在首次请求时并发重建校验器。
     model_config = ConfigDict(
         extra="allow",
         hide_input_in_errors=True,
         serialize_by_alias=True,
-        defer_build=True,
         allow_inf_nan=False,
     )
 

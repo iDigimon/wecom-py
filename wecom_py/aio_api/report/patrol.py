@@ -103,6 +103,7 @@ class PatrolAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/report/patrol/get_grid_info",
+            allow_retry=True,
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetGridInfoResponse),
         )

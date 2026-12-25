@@ -1,11 +1,16 @@
 """客户联系商品图册的数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, RequestFields, StatusResponse, max_utf8_bytes
+from ...core.models import (
+    JSONObject,
+    RequestFields,
+    StatusResponse,
+    max_utf8_bytes,
+)
 from .content import CustomerImage
 
 
@@ -44,7 +49,7 @@ class AddProductAlbumResponse(StatusResponse):
         product_id: 商品id。
     """
 
-    product_id: JSONValue = Field(None, description="商品id")
+    product_id: Optional[str] = Field(None, description="商品id")
 
 
 class DeleteProductAlbumBody(TypedDict, total=False):
@@ -87,10 +92,10 @@ class GetProductAlbumListResponse(StatusResponse):
         product_list: 商品列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None, description="用于分页查询的游标，字符串类型，用于下一次调用"
     )
-    product_list: JSONValue = Field(None, description="商品列表")
+    product_list: Optional[list[JSONObject]] = Field(None, description="商品列表")
 
 
 class GetProductAlbumResponse(StatusResponse):
@@ -100,7 +105,7 @@ class GetProductAlbumResponse(StatusResponse):
         product: 商品详情。
     """
 
-    product: JSONValue = Field(None, description="商品详情")
+    product: Optional[JSONObject] = Field(None, description="商品详情")
 
 
 class UpdateProductAlbumBody(TypedDict, total=False):

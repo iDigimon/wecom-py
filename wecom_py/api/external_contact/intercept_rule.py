@@ -127,6 +127,7 @@ class InterceptRuleAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/externalcontact/get_intercept_rule_list",
+            allow_retry=True,
             result_processor=response_parser(GetInterceptRuleListResponse),
         )
 

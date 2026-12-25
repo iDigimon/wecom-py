@@ -40,6 +40,7 @@ class HrAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/hr/get_fields",
+            allow_retry=True,
             unsupported=("customized", "third-party"),
             result_processor=response_parser(StaffFieldsResponse),
         )

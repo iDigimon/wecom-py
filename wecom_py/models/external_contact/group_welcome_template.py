@@ -1,11 +1,11 @@
 """企业微信 external_contact.group_welcome_template 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, JSONValue
+from ...core.models import BinaryFlag, JSONObject
 from ...core.models import StatusResponse as StatusResponse
 from .content import (
     CustomerImage,
@@ -47,7 +47,7 @@ class AddResponse(StatusResponse):
         template_id: 欢迎语素材id。
     """
 
-    template_id: JSONValue = Field(None, description="欢迎语素材id")
+    template_id: Optional[str] = Field(None, description="欢迎语素材id")
 
 
 class DelBody(TypedDict, total=False):
@@ -108,11 +108,11 @@ class GetResponse(StatusResponse):
         video: 视频消息内容。
     """
 
-    text: JSONValue = Field(None, description="text")
-    image: JSONValue = Field(None, description="image")
-    link: JSONValue = Field(None, description="link")
-    mini_program: JSONValue = Field(
+    text: Optional[JSONObject] = Field(None, description="text")
+    image: Optional[JSONObject] = Field(None, description="image")
+    link: Optional[JSONObject] = Field(None, description="link")
+    mini_program: Optional[JSONObject] = Field(
         None, alias="miniprogram", description="miniprogram"
     )
-    file: JSONValue = Field(None, description="file")
-    video: JSONValue = Field(None, description="video")
+    file: Optional[JSONObject] = Field(None, description="file")
+    video: Optional[JSONObject] = Field(None, description="video")

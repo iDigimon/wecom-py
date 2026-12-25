@@ -30,7 +30,9 @@ class DepartmentAPI(WorkAPI):
     ) -> CreateResponse:
         """接口英文名：create.
 
-        该接口用于创建部门。
+        该接口用于在指定父部门下创建部门。
+
+        仅具备通讯录写权限的通讯录同步助手或第三方通讯录应用可调用。
 
         https://developer.work.weixin.qq.com/document/path/90205
 
@@ -53,6 +55,7 @@ class DepartmentAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/department/create",
+            identities=("contacts", "third-party"),
             json=self._checked_body(
                 CreateRequestBody, {"name": name, "parent_id": parent_id, **fields}
             ),
@@ -63,7 +66,10 @@ class DepartmentAPI(WorkAPI):
     def delete(self, *, department_id: int) -> StatusResponse:
         """接口英文名：delete.
 
-        该接口用于删除部门。
+        该接口用于删除没有子部门和成员的非根部门。
+
+        仅具备通讯录写权限的通讯录同步助手或第三方通讯录应用可调用。
+        调用方须有目标部门的管理权限。
 
         https://developer.work.weixin.qq.com/document/path/90207
 
@@ -80,6 +86,7 @@ class DepartmentAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/department/delete",
+            identities=("contacts", "third-party"),
             params=DepartmentIdParams(department_id=department_id).to_payload(),
             allow_retry=False,
             result_processor=response_parser(StatusResponse),
@@ -106,6 +113,7 @@ class DepartmentAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/department/get",
+            allow_retry=True,
             params=DepartmentIdParams(department_id=department_id).to_payload(),
             result_processor=response_parser(GetResponse),
         )
@@ -131,6 +139,7 @@ class DepartmentAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/department/list",
+            allow_retry=True,
             params=OptionalDepartmentIdParams(department_id=department_id).to_payload(),
             result_processor=response_parser(ListResponse),
         )
@@ -139,7 +148,7 @@ class DepartmentAPI(WorkAPI):
     def simple_list(self, *, department_id: Optional[int] = None) -> SimpleListResponse:
         """接口英文名：simplelist.
 
-        该接口用于获取子部门ID列表。
+        该接口用于查询指定部门及其子部门的 ID。通讯录同步助手可获取企业全部部门 ID。
 
         https://developer.work.weixin.qq.com/document/path/95350
 
@@ -156,6 +165,15 @@ class DepartmentAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/department/simplelist",
+            identities=(
+                "self-built",
+                "customized",
+                "third-party",
+                "downstream",
+                "customized-downstream",
+                "contacts",
+            ),
+            allow_retry=True,
             params=OptionalDepartmentIdParams(department_id=department_id).to_payload(),
             result_processor=response_parser(SimpleListResponse),
         )
@@ -167,6 +185,9 @@ class DepartmentAPI(WorkAPI):
         """接口英文名：update.
 
         该接口用于更新部门。
+
+        仅具备通讯录写权限的通讯录同步助手或第三方通讯录应用可调用。
+        调用方须有目标部门的管理权限，移动部门还须有新父部门的管理权限。
 
         https://developer.work.weixin.qq.com/document/path/90206
 
@@ -188,6 +209,7 @@ class DepartmentAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/department/update",
+            identities=("contacts", "third-party"),
             json=self._checked_body(
                 UpdateRequestBody, {"department_id": department_id, **fields}
             ),

@@ -1,8 +1,10 @@
 """企业微信域名与服务器 IP 地址的数据模型."""
 
+from typing import Optional
+
 from pydantic import Field
 
-from ...core.models import JSONValue, StatusResponse
+from ...core.models import JSONObject, StatusResponse
 
 
 class GetApiDomainIpResponse(StatusResponse):
@@ -12,7 +14,7 @@ class GetApiDomainIpResponse(StatusResponse):
         ip_list: 企业微信服务器IP段。
     """
 
-    ip_list: JSONValue = Field(None, description="企业微信服务器IP段")
+    ip_list: Optional[list[str]] = Field(None, description="企业微信服务器IP段")
 
 
 class GetCallbackIpResponse(StatusResponse):
@@ -22,7 +24,7 @@ class GetCallbackIpResponse(StatusResponse):
         ip_list: 企业微信服务器IP段。
     """
 
-    ip_list: JSONValue = Field(None, description="企业微信服务器IP段")
+    ip_list: Optional[list[str]] = Field(None, description="企业微信服务器IP段")
 
 
 class GetServerDomainIpResponse(StatusResponse):
@@ -33,5 +35,5 @@ class GetServerDomainIpResponse(StatusResponse):
         ip_list: 服务端 IP 地址列表。
     """
 
-    domain_list: JSONValue = Field(None, description="domain_list")
-    ip_list: JSONValue = Field(None, description="ip_list")
+    domain_list: Optional[list[JSONObject]] = Field(None, description="domain_list")
+    ip_list: Optional[list[JSONObject]] = Field(None, description="ip_list")

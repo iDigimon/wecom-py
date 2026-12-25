@@ -33,7 +33,7 @@ class CorpAPI(WorkAPI):
 
         该接口用于获取企业上下游通讯录下的企业信息。
 
-        corp_id 和 pending_corp_id 至少提供一项。
+        须使用上游企业的自建或代开发应用凭据，查询范围取决于应用的可见范围与上下游配置。corp_id 和 pending_corp_id 至少提供一项。
 
         https://developer.work.weixin.qq.com/document/path/95820
 
@@ -59,6 +59,7 @@ class CorpAPI(WorkAPI):
                 fields,
                 any_of=("corp_id", "pending_corp_id"),
             ),
+            identities=("self-built", "customized"),
             result_processor=response_parser(GetChainCorpInfoResponse),
         )
 
@@ -68,6 +69,8 @@ class CorpAPI(WorkAPI):
         """接口英文名：get_chain_corpinfo_list.
 
         该接口用于获取企业上下游通讯录分组下的企业详情列表。
+
+        须使用上游企业的自建或代开发应用凭据，查询范围取决于应用的可见范围与上下游配置。
 
         https://developer.work.weixin.qq.com/document/path/95820
 
@@ -90,6 +93,7 @@ class CorpAPI(WorkAPI):
             "POST",
             "/cgi-bin/corpgroup/corp/get_chain_corpinfo_list",
             json=self._checked_body(GetChainCorpInfoListBody, fields),
+            identities=("self-built", "customized"),
             result_processor=response_parser(GetChainCorpInfoListResponse),
         )
 
@@ -99,6 +103,8 @@ class CorpAPI(WorkAPI):
         """接口英文名：get_chain_group.
 
         该接口用于获取上下游通讯录分组。
+
+        须使用上游企业的自建或代开发应用凭据，查询范围取决于应用的可见范围与上下游配置。
 
         https://developer.work.weixin.qq.com/document/path/95820
 
@@ -118,6 +124,7 @@ class CorpAPI(WorkAPI):
             "POST",
             "/cgi-bin/corpgroup/corp/get_chain_group",
             json=self._checked_body(GetChainGroupBody, fields),
+            identities=("self-built", "customized"),
             result_processor=response_parser(GetChainGroupResponse),
         )
 
@@ -125,6 +132,8 @@ class CorpAPI(WorkAPI):
         """接口英文名：get_chain_list.
 
         该接口用于获取上下游列表。
+
+        须使用上游企业的自建或代开发应用凭据，查询范围取决于应用的可见范围与上下游配置。
 
         https://developer.work.weixin.qq.com/document/path/95820
 
@@ -137,6 +146,8 @@ class CorpAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/corpgroup/corp/get_chain_list",
+            allow_retry=True,
+            identities=("self-built", "customized"),
             result_processor=response_parser(GetChainListResponse),
         )
 
@@ -146,6 +157,8 @@ class CorpAPI(WorkAPI):
         """接口英文名：get_chain_user_custom_id.
 
         该接口用于查询成员自定义id。
+
+        须使用上游企业的自建或代开发应用凭据，且目标企业须在应用可见范围内。
 
         https://developer.work.weixin.qq.com/document/path/97441
 
@@ -166,6 +179,7 @@ class CorpAPI(WorkAPI):
             "POST",
             "/cgi-bin/corpgroup/corp/get_chain_user_custom_id",
             json=self._checked_body(GetChainUserCustomIdBody, fields),
+            identities=("self-built", "customized"),
             result_processor=response_parser(GetChainUserCustomIdResponse),
         )
 
@@ -201,6 +215,8 @@ class CorpAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/corpgroup/corp/gettoken",
+            dedicated=True,
+            identities=("self-built", "customized"),
             json=self._checked_body(
                 GetTokenRequestBody,
                 {
@@ -220,6 +236,8 @@ class CorpAPI(WorkAPI):
         """接口英文名：list_app_share_info.
 
         该接口用于获取应用共享信息。
+
+        须使用上级或上游企业的自建应用或第三方应用凭据。
 
         https://developer.work.weixin.qq.com/document/path/93403
 
@@ -242,6 +260,7 @@ class CorpAPI(WorkAPI):
             "POST",
             "/cgi-bin/corpgroup/corp/list_app_share_info",
             json=self._checked_body(ListAppShareInfoBody, fields),
+            identities=("self-built", "third-party"),
             result_processor=response_parser(ListAppShareInfoResponse),
         )
 
@@ -250,7 +269,7 @@ class CorpAPI(WorkAPI):
 
         该接口用于移除企业。
 
-        corp_id 和 pending_corp_id 至少提供一项。
+        上游企业须已验证，并将自建应用配置为可调用上下游接口的应用。corp_id 和 pending_corp_id 至少提供一项。
 
         https://developer.work.weixin.qq.com/document/path/95822
 
@@ -276,5 +295,6 @@ class CorpAPI(WorkAPI):
                 fields,
                 any_of=("corp_id", "pending_corp_id"),
             ),
+            identities=("self-built",),
             result_processor=response_parser(StatusResponse),
         )

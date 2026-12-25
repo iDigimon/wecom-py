@@ -1,8 +1,10 @@
 """企业及应用签名票据的数据模型."""
 
-from pydantic import Field
+from typing import Optional
 
-from ..core.models import JSONValue, StatusResponse
+from pydantic import Field, StrictInt
+
+from ..core.models import StatusResponse
 
 
 class GetJsApiTicketResponse(StatusResponse):
@@ -13,10 +15,10 @@ class GetJsApiTicketResponse(StatusResponse):
         expires_in: 凭证的有效时间（秒）。
     """
 
-    ticket: JSONValue = Field(
+    ticket: Optional[str] = Field(
         None, description="生成签名所需的 jsapi_ticket，最长为512字节"
     )
-    expires_in: JSONValue = Field(None, description="凭证的有效时间（秒）")
+    expires_in: Optional[StrictInt] = Field(None, description="凭证的有效时间（秒）")
 
 
 class GetResponse(StatusResponse):
@@ -27,7 +29,7 @@ class GetResponse(StatusResponse):
         expires_in: 凭证的有效时间（秒）。
     """
 
-    ticket: JSONValue = Field(
+    ticket: Optional[str] = Field(
         None, description="生成签名所需的 jsapi_ticket，最长为512字节"
     )
-    expires_in: JSONValue = Field(None, description="凭证的有效时间（秒）")
+    expires_in: Optional[StrictInt] = Field(None, description="凭证的有效时间（秒）")

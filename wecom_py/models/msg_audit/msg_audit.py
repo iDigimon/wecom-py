@@ -1,11 +1,16 @@
 """企业微信 msg_audit.msg_audit 数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONValue, RequestFields, StatusResponse
+from ...core.models import (
+    IntOption,
+    JSONObject,
+    RequestFields,
+    StatusResponse,
+)
 
 
 class Conversation(RequestFields, total=False):
@@ -37,7 +42,9 @@ class CheckRoomAgreeResponse(StatusResponse):
         agree_info: 同意情况，协议字段 agreeinfo。
     """
 
-    agree_info: JSONValue = Field(None, alias="agreeinfo", description="同意情况")
+    agree_info: Optional[list[JSONObject]] = Field(
+        None, alias="agreeinfo", description="同意情况"
+    )
 
 
 class CheckSingleAgreeBody(TypedDict, total=False):
@@ -57,7 +64,9 @@ class CheckSingleAgreeResponse(StatusResponse):
         agree_info: 同意情况，协议字段 agreeinfo。
     """
 
-    agree_info: JSONValue = Field(None, alias="agreeinfo", description="同意情况")
+    agree_info: Optional[list[JSONObject]] = Field(
+        None, alias="agreeinfo", description="同意情况"
+    )
 
 
 class GetPermitUserListBody(TypedDict, total=False):
@@ -77,7 +86,9 @@ class GetPermitUserListResponse(StatusResponse):
         ids: 设置在开启范围内的成员的userid列表。
     """
 
-    ids: JSONValue = Field(None, description="设置在开启范围内的成员的userid列表")
+    ids: Optional[list[str]] = Field(
+        None, description="设置在开启范围内的成员的userid列表"
+    )
 
 
 class GetRobotInfoResponse(StatusResponse):
@@ -87,4 +98,4 @@ class GetRobotInfoResponse(StatusResponse):
         data: 会话存档机器人信息。
     """
 
-    data: JSONValue = Field(None, description="data")
+    data: Optional[JSONObject] = Field(None, description="data")

@@ -36,7 +36,14 @@ class WorkError(Exception):
 
 
 class WorkAPIError(WorkError):
-    """Report an application-level rejection."""
+    """Report an application-level rejection.
+
+    Attributes:
+        credential_discard_failed: True if the store failed to discard a rejected
+            credential. The rejected version may still be cached.
+    """
+
+    credential_discard_failed = False
 
 
 class WorkTransportError(WorkError):

@@ -1,11 +1,16 @@
 """学生通讯录的数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, RequestFields, StatusResponse, max_utf8_bytes
+from ...core.models import (
+    JSONObject,
+    RequestFields,
+    StatusResponse,
+    max_utf8_bytes,
+)
 
 
 class Student(RequestFields, total=False):
@@ -45,7 +50,7 @@ class BatchCreateStudentResponse(StatusResponse):
         result_list: 失败的学生列表。
     """
 
-    result_list: JSONValue = Field(None, description="失败的学生列表")
+    result_list: Optional[list[JSONObject]] = Field(None, description="失败的学生列表")
 
 
 class BatchDeleteStudentBody(TypedDict, total=False):
@@ -67,7 +72,7 @@ class BatchDeleteStudentResponse(StatusResponse):
         result_list: 批量操作结果。
     """
 
-    result_list: JSONValue = Field(None, description="批量操作结果")
+    result_list: Optional[list[JSONObject]] = Field(None, description="批量操作结果")
 
 
 class BatchUpdateStudentBody(TypedDict, total=False):
@@ -87,7 +92,7 @@ class BatchUpdateStudentResponse(StatusResponse):
         result_list: 失败的学生列表。
     """
 
-    result_list: JSONValue = Field(None, description="失败的学生列表")
+    result_list: Optional[list[JSONObject]] = Field(None, description="失败的学生列表")
 
 
 class CreateStudentBody(TypedDict, total=False):
@@ -117,7 +122,7 @@ class ListResponse(StatusResponse):
         students: 学生列表。
     """
 
-    students: JSONValue = Field(None, description="学生列表")
+    students: Optional[list[JSONObject]] = Field(None, description="学生列表")
 
 
 class UpdateStudentBody(TypedDict, total=False):

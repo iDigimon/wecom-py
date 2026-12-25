@@ -21,7 +21,11 @@ from . import WorkAPI
 
 
 class TagAPI(WorkAPI):
-    """企业微信 tag 资源."""
+    """管理通讯录标签及其成员.
+
+    普通应用只能管理自己创建的标签。通讯录同步助手和通讯录应用
+    还可管理超级管理组创建的标签，具体权限由企业微信核定。
+    """
 
     async def add_tag_users(
         self, **fields: Unpack[AddTagUsersBody]
@@ -30,6 +34,7 @@ class TagAPI(WorkAPI):
 
         该接口用于增加标签成员。
 
+        普通应用须为标签创建者，成员须在调用方的可见范围内。
         user_list 和 party_list 至少提供一个非空列表。
 
         https://developer.work.weixin.qq.com/document/path/90214
@@ -52,6 +57,14 @@ class TagAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/tag/addtagusers",
+            identities=(
+                "self-built",
+                "customized",
+                "third-party",
+                "downstream",
+                "customized-downstream",
+                "contacts",
+            ),
             json=self._checked_body(
                 AddTagUsersBody,
                 fields,
@@ -63,7 +76,7 @@ class TagAPI(WorkAPI):
     async def create(self, **fields: Unpack[CreateBody]) -> CreateResponse:
         """接口英文名：create.
 
-        该接口用于创建标签。
+        该接口用于创建标签。标签归创建它的应用所有。
 
         https://developer.work.weixin.qq.com/document/path/90210
 
@@ -82,6 +95,14 @@ class TagAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/tag/create",
+            identities=(
+                "self-built",
+                "customized",
+                "third-party",
+                "downstream",
+                "customized-downstream",
+                "contacts",
+            ),
             json=self._checked_body(CreateBody, fields),
             result_processor=response_parser(CreateResponse),
         )
@@ -90,7 +111,7 @@ class TagAPI(WorkAPI):
     async def delete(self, *, tag_id: int) -> StatusResponse:
         """接口英文名：delete.
 
-        该接口用于删除标签。
+        该接口用于删除标签。普通应用须为标签创建者。
 
         https://developer.work.weixin.qq.com/document/path/90212
 
@@ -107,6 +128,14 @@ class TagAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/tag/delete",
+            identities=(
+                "self-built",
+                "customized",
+                "third-party",
+                "downstream",
+                "customized-downstream",
+                "contacts",
+            ),
             params=TagIdParams(tag_id=tag_id).to_payload(),
             allow_retry=False,
             result_processor=response_parser(StatusResponse),
@@ -119,6 +148,7 @@ class TagAPI(WorkAPI):
 
         该接口用于删除标签成员。
 
+        普通应用须为标签创建者，成员须在调用方的可见范围内。
         user_list 和 party_list 至少提供一个非空列表。
 
         https://developer.work.weixin.qq.com/document/path/90215
@@ -141,6 +171,14 @@ class TagAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/tag/deltagusers",
+            identities=(
+                "self-built",
+                "customized",
+                "third-party",
+                "downstream",
+                "customized-downstream",
+                "contacts",
+            ),
             json=self._checked_body(
                 DelTagUsersBody,
                 fields,
@@ -153,7 +191,8 @@ class TagAPI(WorkAPI):
     async def get(self, *, tag_id: int) -> GetResponse:
         """接口英文名：get.
 
-        该接口用于获取标签成员。
+        该接口用于获取标签成员。仅返回调用方可见范围内的成员。
+        第三方应用可查询自己创建的标签或可见范围内的标签。
 
         https://developer.work.weixin.qq.com/document/path/90213
 
@@ -170,6 +209,15 @@ class TagAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/tag/get",
+            identities=(
+                "self-built",
+                "customized",
+                "third-party",
+                "downstream",
+                "customized-downstream",
+                "contacts",
+            ),
+            allow_retry=True,
             params=TagIdParams(tag_id=tag_id).to_payload(),
             result_processor=response_parser(GetResponse),
         )
@@ -177,7 +225,8 @@ class TagAPI(WorkAPI):
     async def list(self) -> ListResponse:
         """接口英文名：list.
 
-        该接口用于获取标签列表。
+        该接口用于获取标签列表。通讯录同步助手可获取企业全部标签，
+        第三方应用只能获取自己创建的标签。
 
         https://developer.work.weixin.qq.com/document/path/90216
 
@@ -188,13 +237,24 @@ class TagAPI(WorkAPI):
             WorkAPIError: 企业微信拒绝本次操作。
         """
         return await self._arequest(
-            "GET", "/cgi-bin/tag/list", result_processor=response_parser(ListResponse)
+            "GET",
+            "/cgi-bin/tag/list",
+            identities=(
+                "self-built",
+                "customized",
+                "third-party",
+                "downstream",
+                "customized-downstream",
+                "contacts",
+            ),
+            allow_retry=True,
+            result_processor=response_parser(ListResponse),
         )
 
     async def update(self, **fields: Unpack[UpdateBody]) -> StatusResponse:
         """接口英文名：update.
 
-        该接口用于更新标签名字。
+        该接口用于更新标签名称。普通应用须为标签创建者。
 
         https://developer.work.weixin.qq.com/document/path/90211
 
@@ -213,6 +273,14 @@ class TagAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/tag/update",
+            identities=(
+                "self-built",
+                "customized",
+                "third-party",
+                "downstream",
+                "customized-downstream",
+                "contacts",
+            ),
             json=self._checked_body(UpdateBody, fields),
             result_processor=response_parser(StatusResponse),
         )

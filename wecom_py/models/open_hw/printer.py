@@ -1,11 +1,17 @@
 """打印机、扫描文件与打印任务的数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, IntOption, JSONValue, StatusResponse, UInt32
+from ...core.models import (
+    BinaryFlag,
+    IntOption,
+    JSONObject,
+    StatusResponse,
+    UInt32,
+)
 
 
 class GetPrinterJobDownloadUrlBody(TypedDict, total=False):
@@ -26,8 +32,8 @@ class GetPrinterJobDownloadUrlResponse(StatusResponse):
         encoding_aes_key: Base64编码后的加密密钥，协议字段 encoding_aeskey。
     """
 
-    download_url: JSONValue = Field(None, description="下载链接")
-    encoding_aes_key: JSONValue = Field(
+    download_url: Optional[str] = Field(None, description="下载链接")
+    encoding_aes_key: Optional[str] = Field(
         None, alias="encoding_aeskey", description="Base64编码后的加密密钥"
     )
 
@@ -62,8 +68,10 @@ class GetPrinterJobListResponse(StatusResponse):
         next_cursor: 请求偏移量，当没有next_cursor时表示列表已拉完。
     """
 
-    printer_job_list: JSONValue = Field(None, description="打印任务列表")
-    next_cursor: JSONValue = Field(
+    printer_job_list: Optional[list[JSONObject]] = Field(
+        None, description="打印任务列表"
+    )
+    next_cursor: Optional[str] = Field(
         None, description="请求偏移量，当没有next_cursor时表示列表已拉完"
     )
 

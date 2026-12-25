@@ -138,6 +138,7 @@ class ContactAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/service/batch/getresult",
+            allow_retry=True,
             params=BoundedJobIdParams(job_id=job_id).to_payload(),
             credential="provider",
             result_processor=response_parser(GetResultResponse),

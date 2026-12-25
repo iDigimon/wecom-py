@@ -48,6 +48,7 @@ class KnowledgeAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/kf/knowledge/add_group",
+            identities=("self-built",),
             json=self._checked_body(AddGroupBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(AddGroupResponse),
@@ -77,6 +78,7 @@ class KnowledgeAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/kf/knowledge/add_intent",
+            identities=("self-built",),
             json=self._checked_body(AddIntentBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(AddIntentResponse),
@@ -103,6 +105,7 @@ class KnowledgeAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/kf/knowledge/del_group",
+            identities=("self-built",),
             json=self._checked_body(DelGroupBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
@@ -129,6 +132,7 @@ class KnowledgeAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/kf/knowledge/del_intent",
+            identities=("self-built",),
             json=self._checked_body(DelIntentBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
@@ -157,6 +161,7 @@ class KnowledgeAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/kf/knowledge/list_group",
+            identities=("self-built",),
             json=wire_body(ListGroupBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(ListGroupResponse),
@@ -186,6 +191,7 @@ class KnowledgeAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/kf/knowledge/list_intent",
+            identities=("self-built",),
             json=wire_body(ListIntentBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(ListIntentResponse),
@@ -213,6 +219,7 @@ class KnowledgeAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/kf/knowledge/mod_group",
+            identities=("self-built",),
             json=self._checked_body(ModGroupBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(ModGroupResponse),
@@ -242,6 +249,7 @@ class KnowledgeAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/kf/knowledge/mod_intent",
+            identities=("self-built",),
             json=self._checked_body(ModIntentBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(ModIntentResponse),

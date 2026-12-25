@@ -40,6 +40,7 @@ class UserAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/school/user/get",
+            allow_retry=True,
             params=BoundedUserIdParams(user_id=user_id).to_payload(),
             result_processor=response_parser(GetResponse),
         )

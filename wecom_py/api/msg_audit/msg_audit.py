@@ -121,6 +121,7 @@ class MsgAuditAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/msgaudit/get_robot_info",
+            allow_retry=True,
             params=RobotIdParams(robot_id=robot_id).to_payload(),
             result_processor=response_parser(GetRobotInfoResponse),
         )

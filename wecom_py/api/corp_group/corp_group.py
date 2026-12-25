@@ -62,6 +62,8 @@ class CorpGroupAPI(WorkAPI):
 
         该接口用于获取下级企业加入的上下游。
 
+        须使用上游企业的自建或代开发应用凭据，且目标企业须在应用可见范围内。
+
         https://developer.work.weixin.qq.com/document/path/97442
 
         Args:
@@ -79,6 +81,7 @@ class CorpGroupAPI(WorkAPI):
             "POST",
             "/cgi-bin/corpgroup/get_corp_shared_chain_list",
             json=wire_body(GetCorpSharedChainListBody, fields),
+            identities=("self-built", "customized"),
             result_processor=response_parser(GetCorpSharedChainListResponse),
         )
 
@@ -103,6 +106,7 @@ class CorpGroupAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/corpgroup/getresult",
+            allow_retry=True,
             params=BoundedJobIdParams(job_id=job_id).to_payload(),
             result_processor=response_parser(GetResultResponse),
         )
@@ -143,6 +147,8 @@ class CorpGroupAPI(WorkAPI):
 
         该接口用于将 unionid 转换为上下游已添加客户的 external_userid。
 
+        须使用已认证上游企业共享的自建或代开发应用凭据，应用须有客户联系权限。
+
         https://developer.work.weixin.qq.com/document/path/95818
 
         Args:
@@ -163,6 +169,7 @@ class CorpGroupAPI(WorkAPI):
             "POST",
             "/cgi-bin/corpgroup/unionid_to_external_userid",
             json=self._checked_body(UnionIdToExternalUserIdBody, fields),
+            identities=("self-built", "customized"),
             result_processor=response_parser(UnionIdToExternalUserIdResponse),
         )
 
@@ -190,6 +197,7 @@ class CorpGroupAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/corpgroup/unionid_to_pending_id",
+            identities=("self-built", "customized"),
             json=self._checked_body(UnionIdToPendingIdBody, fields),
             unsupported=("third-party",),
             result_processor=response_parser(UnionIdToPendingIdResponse),

@@ -1,11 +1,16 @@
 """客户联系「联系我」配置与临时会话的数据模型."""
 
-from typing import Annotated, Any, Literal, Mapping
+from typing import Annotated, Any, Literal, Mapping, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONValue, RequestFields, StatusResponse
+from ...core.models import (
+    IntOption,
+    JSONObject,
+    RequestFields,
+    StatusResponse,
+)
 from .content import CustomerImage, CustomerLink, CustomerMiniProgram, CustomerText
 
 
@@ -71,8 +76,10 @@ class AddContactWayResponse(StatusResponse):
         qr_code: 联系我二维码链接，仅在scene为2时返回。
     """
 
-    config_id: JSONValue = Field(None, description="新增联系方式的配置id")
-    qr_code: JSONValue = Field(None, description="联系我二维码链接，仅在scene为2时返回")
+    config_id: Optional[str] = Field(None, description="新增联系方式的配置id")
+    qr_code: Optional[str] = Field(
+        None, description="联系我二维码链接，仅在scene为2时返回"
+    )
 
 
 class CloseTempChatBody(TypedDict, total=False):
@@ -114,7 +121,7 @@ class GetContactWayResponse(StatusResponse):
         contact_way: 联系方式配置。
     """
 
-    contact_way: JSONValue = Field(None, description="contact_way")
+    contact_way: Optional[JSONObject] = Field(None, description="contact_way")
 
 
 class ListContactWayBody(TypedDict, total=False):
@@ -141,8 +148,8 @@ class ListContactWayResponse(StatusResponse):
         next_cursor: 分页参数，用于查询下一个分页的数据，**为空时表示没有更多的分页。
     """
 
-    contact_way: JSONValue = Field(None, description="contact_way")
-    next_cursor: JSONValue = Field(
+    contact_way: Optional[list[JSONObject]] = Field(None, description="contact_way")
+    next_cursor: Optional[str] = Field(
         None,
         description="分页参数，用于查询下一个分页的数据，**为空时表示没有更多的分页",
     )

@@ -1,11 +1,11 @@
 """企业微信 app_chat 数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ..core.models import BinaryFlag, JSONValue, RequestFields
+from ..core.models import BinaryFlag, JSONObject, RequestFields
 from ..core.models import StatusResponse as StatusResponse
 from .message_content import (
     MaterialNews,
@@ -54,7 +54,7 @@ class CreateResponse(StatusResponse):
         chat_id: 群聊的唯一标志，协议字段 chatid。
     """
 
-    chat_id: JSONValue = Field(None, alias="chatid", description="群聊的唯一标志")
+    chat_id: Optional[str] = Field(None, alias="chatid", description="群聊的唯一标志")
 
 
 class GetResponse(StatusResponse):
@@ -64,7 +64,7 @@ class GetResponse(StatusResponse):
         chat_info: 群聊信息。
     """
 
-    chat_info: JSONValue = Field(None, description="群聊信息")
+    chat_info: Optional[JSONObject] = Field(None, description="群聊信息")
 
 
 class UpdateBody(TypedDict, total=False):

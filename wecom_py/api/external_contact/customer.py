@@ -241,6 +241,7 @@ class CustomerAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/externalcontact/get",
+            allow_retry=True,
             params=ExternalContactParams(
                 external_user_id=external_user_id, cursor=cursor
             ).to_payload(),
@@ -263,6 +264,7 @@ class CustomerAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/externalcontact/get_follow_user_list",
+            allow_retry=True,
             result_processor=response_parser(GetFollowUserListResponse),
         )
 
@@ -406,6 +408,7 @@ class CustomerAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/externalcontact/list",
+            allow_retry=True,
             params=UserIdParams(user_id=user_id).to_payload(),
             result_processor=response_parser(ListResponse),
         )

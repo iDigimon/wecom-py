@@ -1,15 +1,14 @@
 """学校通知、关注模式与家长名单的数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
 from ...core.models import (
     BinaryFlag,
     IntOption,
     JSONObject,
-    JSONValue,
     RequestFields,
     StatusResponse,
 )
@@ -39,7 +38,7 @@ class AddPendingSubsciberResponse(StatusResponse):
         fail_list: 失败记录, 每个失败记录也会返回errcode以及errmsg。
     """
 
-    fail_list: JSONValue = Field(
+    fail_list: Optional[list[JSONObject]] = Field(
         None, description="失败记录, 每个失败记录也会返回errcode以及errmsg"
     )
 
@@ -77,7 +76,7 @@ class GetPendingSubsciberResponse(StatusResponse):
         pending_info: 需要导入的信息。
     """
 
-    pending_info: JSONValue = Field(None, description="需要导入的信息")
+    pending_info: Optional[list[JSONObject]] = Field(None, description="需要导入的信息")
 
 
 class GetSubscribeModeResponse(StatusResponse):
@@ -87,7 +86,7 @@ class GetSubscribeModeResponse(StatusResponse):
         subscribe_mode: 关注模式, 1:可扫码填写资料加入, 2:禁止扫码填写资料加入。
     """
 
-    subscribe_mode: JSONValue = Field(
+    subscribe_mode: Optional[StrictInt] = Field(
         None, description="关注模式, 1:可扫码填写资料加入, 2:禁止扫码填写资料加入"
     )
 
@@ -101,13 +100,13 @@ class GetSubscribeQrCodeResponse(StatusResponse):
         qr_code_thumb: 258px的小尺寸二维码，协议字段 qrcode_thumb。
     """
 
-    qr_code_big: JSONValue = Field(
+    qr_code_big: Optional[str] = Field(
         None, alias="qrcode_big", description="1200px的大尺寸二维码"
     )
-    qr_code_middle: JSONValue = Field(
+    qr_code_middle: Optional[str] = Field(
         None, alias="qrcode_middle", description="430px的中尺寸二维码"
     )
-    qr_code_thumb: JSONValue = Field(
+    qr_code_thumb: Optional[str] = Field(
         None, alias="qrcode_thumb", description="258px的小尺寸二维码"
     )
 
@@ -132,8 +131,8 @@ class ListPendingSubsciberResponse(StatusResponse):
         pending_info: 需要导入的信息，一次最多可获取1000条。
     """
 
-    total: JSONValue = Field(None, description="数据总条数")
-    pending_info: JSONValue = Field(
+    total: Optional[StrictInt] = Field(None, description="数据总条数")
+    pending_info: Optional[list[JSONObject]] = Field(
         None, description="需要导入的信息，一次最多可获取1000条"
     )
 
@@ -159,7 +158,7 @@ class ListSubscriberResponse(StatusResponse):
         external_subscriber: 外部关注者（家长）的信息列表。
     """
 
-    external_subscriber: JSONValue = Field(
+    external_subscriber: Optional[list[JSONObject]] = Field(
         None, description="外部关注者（家长）的信息列表"
     )
 
@@ -249,13 +248,15 @@ class SendResponse(StatusResponse):
         invalid_party: 无效的接收部门标识。
     """
 
-    invalid_parent_user_id: JSONValue = Field(
+    invalid_parent_user_id: Optional[list[str]] = Field(
         None, alias="invalid_parent_userid", description="invalid_parent_userid"
     )
-    invalid_student_user_id: JSONValue = Field(
+    invalid_student_user_id: Optional[list[str]] = Field(
         None, alias="invalid_student_userid", description="invalid_student_userid"
     )
-    invalid_party: JSONValue = Field(None, description="invalid_party")
+    invalid_party: Optional[list[Union[StrictInt, str]]] = Field(
+        None, description="invalid_party"
+    )
 
 
 class SendBody(TypedDict, total=False):

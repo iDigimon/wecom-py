@@ -1,11 +1,11 @@
 """企业微信 pstn_cc 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue, StatusResponse
+from ..core.models import JSONObject, StatusResponse
 
 
 class CallBody(TypedDict, total=False):
@@ -25,7 +25,9 @@ class CallResponse(StatusResponse):
         states: 自动语音来电呼叫状态列表。
     """
 
-    states: JSONValue = Field(None, description="自动语音来电呼叫状态列表")
+    states: Optional[list[JSONObject]] = Field(
+        None, description="自动语音来电呼叫状态列表"
+    )
 
 
 class GetStatesBody(TypedDict, total=False):
@@ -50,11 +52,13 @@ class GetStatesResponse(StatusResponse):
         reason: 呼叫结果状态：0正常结束。
     """
 
-    is_talked: JSONValue = Field(
+    is_talked: Optional[StrictInt] = Field(
         None, alias="istalked", description="0.表示未接听，1.表示接听"
     )
-    call_time: JSONValue = Field(None, alias="calltime", description="呼叫发起时间戳")
-    talk_time: JSONValue = Field(
+    call_time: Optional[StrictInt] = Field(
+        None, alias="calltime", description="呼叫发起时间戳"
+    )
+    talk_time: Optional[StrictInt] = Field(
         None, alias="talktime", description="通话时长单位（s）"
     )
-    reason: JSONValue = Field(None, description="呼叫结果状态：0正常结束")
+    reason: Optional[StrictInt] = Field(None, description="呼叫结果状态：0正常结束")

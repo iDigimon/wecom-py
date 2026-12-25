@@ -2,10 +2,10 @@
 
 from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue, RequestFields, max_utf8_bytes
+from ..core.models import JSONObject, RequestFields, max_utf8_bytes
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -49,11 +49,11 @@ class GetBillListResponse(StatusResponse):
         bill_list: 交易单详情列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，在下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则不返回该字段",
     )
-    bill_list: JSONValue = Field(None, description="交易单详情列表")
+    bill_list: Optional[list[JSONObject]] = Field(None, description="交易单详情列表")
 
 
 class GetFundFlowBody(TypedDict, total=False):
@@ -82,11 +82,13 @@ class GetFundFlowResponse(StatusResponse):
         fund_flow_list: 资金流水记录列表。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，在下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则不返回该字段",
     )
-    fund_flow_list: JSONValue = Field(None, description="资金流水记录列表")
+    fund_flow_list: Optional[list[JSONObject]] = Field(
+        None, description="资金流水记录列表"
+    )
 
 
 class GetPaymentInfoBody(TypedDict, total=False):
@@ -107,7 +109,7 @@ class GetPaymentInfoResponse(StatusResponse):
         out_trade_no_list: 本次支付对应的收款单号列表。
     """
 
-    bill_list: JSONValue = Field(None, description="bill_list")
+    bill_list: Optional[list[JSONObject]] = Field(None, description="bill_list")
     out_trade_no_list: Optional[list[str]] = Field(
         None, description="本次支付对应的收款单号列表"
     )
@@ -133,12 +135,12 @@ class GetMerchantResponse(StatusResponse):
         allow_use_scope: 该商户号使用范围，仅当商户号已绑定时才返回。
     """
 
-    bind_status: JSONValue = Field(None, description="商户号绑定状态")
-    mch_id: JSONValue = Field(None, description="微信支付商户号,不超过32字节")
-    merchant_name: JSONValue = Field(
+    bind_status: Optional[StrictInt] = Field(None, description="商户号绑定状态")
+    mch_id: Optional[str] = Field(None, description="微信支付商户号,不超过32字节")
+    merchant_name: Optional[str] = Field(
         None, description="微信支付商户号全称，不超过50字节"
     )
-    allow_use_scope: JSONValue = Field(
+    allow_use_scope: Optional[JSONObject] = Field(
         None, description="该商户号使用范围，仅当商户号已绑定时才返回"
     )
 

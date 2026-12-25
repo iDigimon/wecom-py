@@ -62,6 +62,7 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/add",
+            identities=("self-built",),
             json=self._checked_body(
                 AddBody,
                 fields,
@@ -97,6 +98,7 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/book",
+            identities=("self-built",),
             json=self._checked_body(BookBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(BookResponse),
@@ -127,6 +129,7 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/book_by_meeting",
+            identities=("self-built",),
             json=self._checked_body(BookByMeetingBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(BookByMeetingResponse),
@@ -157,6 +160,7 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/book_by_schedule",
+            identities=("self-built",),
             json=self._checked_body(BookByScheduleBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(BookByScheduleResponse),
@@ -185,6 +189,7 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/cancel_book",
+            identities=("self-built",),
             json=self._checked_body(CancelBookBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
@@ -211,6 +216,7 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/del",
+            identities=("self-built",),
             json=self._checked_body(DelBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
@@ -245,6 +251,7 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/edit",
+            identities=("self-built",),
             json=self._checked_body(EditBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(StatusResponse),
@@ -272,6 +279,7 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/bookinfo/get",
+            identities=("self-built",),
             json=self._checked_body(GetBody, fields),
             unsupported=("customized", "third-party"),
             result_processor=response_parser(GetResponse),
@@ -307,6 +315,7 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/get_booking_info",
+            identities=("self-built",),
             json=wire_body(
                 GetBookingInfoBody,
                 fields,
@@ -342,6 +351,7 @@ class MeetingRoomAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/oa/meetingroom/list",
+            identities=("self-built",),
             json=wire_body(
                 ListBody,
                 fields,

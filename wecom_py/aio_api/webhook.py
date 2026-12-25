@@ -51,6 +51,8 @@ class WebhookAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/webhook/send",
+            token_param="key",
+            identities=("self-built",),
             params=WebhookKeyParams(key=key).to_payload(),
             json=self._checked_body(SendBody, fields, content_key="msg_type"),
             credential=None,
@@ -83,6 +85,8 @@ class WebhookAPI(WorkAPI):
         """
         return await self._upload(
             "/cgi-bin/webhook/upload_media",
+            token_param="key",
+            identities=("self-built",),
             params=WebhookUploadParams(key=key, media_type=media_type).to_payload(),
             media=media,
             credential=None,

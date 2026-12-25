@@ -1,5 +1,5 @@
 include .python-version uv.lock
-include API.md
+include API.md MIGRATION.md
 prune docs
 recursive-include tests *.py *.jsonl
 recursive-include examples *.py

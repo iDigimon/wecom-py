@@ -1,11 +1,11 @@
 """企业微信 security.vip 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictBool
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, StatusResponse
+from ...core.models import JSONObject, StatusResponse
 
 
 class BatchAddJobResultBody(TypedDict, total=False):
@@ -25,7 +25,7 @@ class BatchAddJobResultResponse(StatusResponse):
         job_result: 执行任务结果详情。
     """
 
-    job_result: JSONValue = Field(None, description="执行任务结果详情")
+    job_result: Optional[JSONObject] = Field(None, description="执行任务结果详情")
 
 
 class BatchDelJobResultBody(TypedDict, total=False):
@@ -45,7 +45,7 @@ class BatchDelJobResultResponse(StatusResponse):
         job_result: 执行任务结果详情。
     """
 
-    job_result: JSONValue = Field(None, description="执行任务结果详情")
+    job_result: Optional[JSONObject] = Field(None, description="执行任务结果详情")
 
 
 class ListBody(TypedDict, total=False):
@@ -69,9 +69,9 @@ class ListResponse(StatusResponse):
         user_id_list: 符合条件的企业成员userid列表，协议字段 userid_list。
     """
 
-    has_more: JSONValue = Field(None, description="是否还有更多数据未获取")
-    next_cursor: JSONValue = Field(None, description="下一次请求的cursor值")
-    user_id_list: JSONValue = Field(
+    has_more: Optional[StrictBool] = Field(None, description="是否还有更多数据未获取")
+    next_cursor: Optional[str] = Field(None, description="下一次请求的cursor值")
+    user_id_list: Optional[list[str]] = Field(
         None, alias="userid_list", description="符合条件的企业成员userid列表"
     )
 
@@ -96,10 +96,10 @@ class SubmitBatchAddJobResponse(StatusResponse):
         invalid_user_id_list: 非法的userid 列表，不在应用可见范围的useri以及无法识别的userid，协议字段 invalid_userid_list。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None, alias="jobid", description="批量分配高级功能的任务id"
     )
-    invalid_user_id_list: JSONValue = Field(
+    invalid_user_id_list: Optional[list[str]] = Field(
         None,
         alias="invalid_userid_list",
         description="非法的userid 列表，不在应用可见范围的useri以及无法识别的userid",
@@ -126,10 +126,10 @@ class SubmitBatchDelJobResponse(StatusResponse):
         invalid_user_id_list: 非法的userid 列表，不在应用可见范围的useri以及无法识别的userid，协议字段 invalid_userid_list。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None, alias="jobid", description="批量取消高级功能的任务id"
     )
-    invalid_user_id_list: JSONValue = Field(
+    invalid_user_id_list: Optional[list[str]] = Field(
         None,
         alias="invalid_userid_list",
         description="非法的userid 列表，不在应用可见范围的useri以及无法识别的userid",

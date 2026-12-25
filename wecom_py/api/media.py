@@ -4,6 +4,7 @@ from typing import Literal, Optional, Union, overload
 
 from typing_extensions import Unpack
 
+from ..core.models import IntOption
 from ..core.request import renamed_keywords, validate_request
 from ..core.responses import response_parser
 from ..models.media import (
@@ -74,6 +75,8 @@ class MediaAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/media/get",
+            dedicated=True,
+            allow_retry=True,
             params=MediaIdParams(media_id=media_id).to_payload(),
             headers={"Range": byte_range} if byte_range else {},
             allow_binary=True,
@@ -105,6 +108,8 @@ class MediaAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/media/get/jssdk",
+            dedicated=True,
+            allow_retry=True,
             params=MediaIdParams(media_id=media_id).to_payload(),
             allow_binary=True,
             response_decoder=self.client.response_decoder.media,
@@ -167,12 +172,30 @@ class MediaAPI(WorkAPI):
             result_processor=response_parser(MediaUploadResponse),
         )
 
+    @overload
+    def upload_attachment(
+        self,
+        *,
+        media_type: Literal["image"],
+        attachment_type: Literal[1, 2],
+        media: Upload,
+    ) -> MediaUploadResponse: ...
+
+    @overload
+    def upload_attachment(
+        self,
+        *,
+        media_type: Literal["video"],
+        attachment_type: Literal[1],
+        media: Upload,
+    ) -> MediaUploadResponse: ...
+
     @validate_request
     def upload_attachment(
         self,
         *,
-        media_type: Literal["image", "video", "file"],
-        attachment_type: Literal[1, 2],
+        media_type: Literal["image", "video"],
+        attachment_type: IntOption[Literal[1, 2]],
         media: Upload,
     ) -> MediaUploadResponse:
         """接口英文名：upload_attachment.
@@ -182,7 +205,7 @@ class MediaAPI(WorkAPI):
         https://developer.work.weixin.qq.com/document/path/95098
 
         Args:
-            media_type: 上传的素材类型，支持 image、video、file。
+            media_type: 朋友圈支持 image 和 video，商品图册只支持 image。
             attachment_type: 附件用途，1 表示客户朋友圈，2 表示商品图册。
             media: 要上传的文件，可传字节、二进制文件对象或含文件名的元组。
 

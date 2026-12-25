@@ -118,5 +118,6 @@ class FollowRuleAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/externalcontact/list_follow_rule",
+            allow_retry=True,
             result_processor=response_parser(ListFollowRuleResponse),
         )

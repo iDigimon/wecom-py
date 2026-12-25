@@ -32,6 +32,7 @@ class VacationAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/oa/vacation/getcorpconf",
+            allow_retry=True,
             result_processor=response_parser(GetCorpConfResponse),
         )
 

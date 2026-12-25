@@ -2,13 +2,13 @@
 
 from typing import Annotated, Any, Literal, Mapping, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictBool, StrictInt
 from typing_extensions import Required, TypedDict
 
 from ...core.models import (
     BinaryFlag,
     IntOption,
-    JSONValue,
+    JSONObject,
     RequestFields,
     StatusResponse,
 )
@@ -23,14 +23,14 @@ class GetResultResponse(StatusResponse):
         result: 详细的处理结果。
     """
 
-    status: JSONValue = Field(
+    status: Optional[StrictInt] = Field(
         None,
         description="任务状态，整型，1表示任务开始，2表示任务进行中，3表示任务已完成",
     )
-    type: JSONValue = Field(
+    type: Optional[str] = Field(
         None, description="操作类型，字节串，目前有：contact_id_translate"
     )
-    result: JSONValue = Field(None, description="详细的处理结果")
+    result: Optional[JSONObject] = Field(None, description="详细的处理结果")
 
 
 class UserIdToOpenUserIdBody(TypedDict, total=False):
@@ -56,11 +56,11 @@ class UserIdToOpenUserIdResponse(StatusResponse):
         invalid_open_user_id_list: 无法转换的open_userid列表，协议字段 invalid_open_userid_list。
     """
 
-    items: JSONValue = Field(None, description="ID转换结果")
-    open_corp_id: JSONValue = Field(
+    items: Optional[list[JSONObject]] = Field(None, description="ID转换结果")
+    open_corp_id: Optional[str] = Field(
         None, alias="open_corpid", description="智能机器人所在企业ID"
     )
-    invalid_open_user_id_list: JSONValue = Field(
+    invalid_open_user_id_list: Optional[list[str]] = Field(
         None, alias="invalid_open_userid_list", description="无法转换的open_userid列表"
     )
 
@@ -118,7 +118,9 @@ class BatchSearchResponse(StatusResponse):
         query_result_list: 搜索结果列表。
     """
 
-    query_result_list: JSONValue = Field(None, description="搜索结果列表")
+    query_result_list: Optional[list[JSONObject]] = Field(
+        None, description="搜索结果列表"
+    )
 
 
 class IdTranslateBody(TypedDict, total=False):
@@ -144,7 +146,7 @@ class IdTranslateResponse(StatusResponse):
         job_id: 异步任务id，最大长度为64字节，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None, alias="jobid", description="异步任务id，最大长度为64字节"
     )
 
@@ -182,12 +184,12 @@ class SearchResponse(StatusResponse):
         next_cursor: 分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空。
     """
 
-    query_result: JSONValue = Field(None, description="查询结果")
-    is_last: JSONValue = Field(
+    query_result: Optional[JSONObject] = Field(None, description="查询结果")
+    is_last: Optional[StrictBool] = Field(
         None,
         description="根据该字段判断是否是最后一页，若为false，开发者需要使用limit+cursor继续调用",
     )
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
     )
@@ -216,7 +218,7 @@ class SortResponse(StatusResponse):
         user_id_list: 排序后的userid列表，协议字段 useridlist。
     """
 
-    user_id_list: JSONValue = Field(
+    user_id_list: Optional[list[str]] = Field(
         None, alias="useridlist", description="排序后的userid列表"
     )
 

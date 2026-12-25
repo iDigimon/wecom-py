@@ -1,11 +1,11 @@
 """企业微信 meeting.webinar.webinar 数据模型."""
 
-from typing import Annotated, Any, Literal, Mapping, Optional
+from typing import Annotated, Any, Literal, Mapping, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ....core.models import IntOption, JSONObject, JSONValue, RequestFields, UInt32
+from ....core.models import IntOption, JSONObject, RequestFields, UInt32
 from ....core.models import StatusResponse as StatusResponse
 from ..participants import MeetingUser
 
@@ -193,7 +193,7 @@ class GetResponse(StatusResponse):
     meeting_id: Optional[str] = Field(
         None, alias="meetingid", description="网络研讨会ID"
     )
-    title: JSONValue = Field(None, description="title")
+    title: Optional[str] = Field(None, description="title")
     sponsor: Optional[str] = Field(None, description="主办方名称")
     start_time: Optional[str] = Field(None, description="会议开始时间戳（单位秒）")
     end_time: Optional[str] = Field(None, description="会议结束时间戳（单位秒）")
@@ -219,7 +219,7 @@ class GetResponse(StatusResponse):
     manual_check_link: Optional[str] = Field(None, description="人工审核链接")
     manual_check_password: Optional[str] = Field(None, description="人工审核密码")
     activity_page: Optional[bool] = Field(None, description="活动页开启配置：")
-    display_number_of_attendees: JSONValue = Field(
+    display_number_of_attendees: Optional[Union[StrictInt, str]] = Field(
         None, description="活动页展示已报名或已预约人数："
     )
     playback_for_audience: Optional[bool] = Field(None, description="允许观众观看回放")
@@ -254,7 +254,7 @@ class ListGuestResponse(StatusResponse):
         guests: 网络研讨会嘉宾列表。
     """
 
-    guests: JSONValue = Field(None, description="网络研讨会嘉宾列表")
+    guests: Optional[list[JSONObject]] = Field(None, description="网络研讨会嘉宾列表")
 
 
 class UpdateBody(TypedDict, total=False):

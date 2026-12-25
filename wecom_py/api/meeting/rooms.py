@@ -3,7 +3,7 @@
 from typing_extensions import Unpack
 
 from ..._field_names import wire_body
-from ...core.models import JSONValue, StatusResponse, validate_json_object
+from ...core.models import JSONValue, StatusResponse
 from ...core.responses import response_parser
 from ...models.meeting.rooms import (
     BookBody,
@@ -203,7 +203,7 @@ class RoomsAPI(WorkAPI):
         return self._request(
             "POST",
             "/cgi-bin/meeting/rooms/get_inventory",
-            json=validate_json_object(fields),
+            json=self._extension_body(fields),
             result_processor=response_parser(GetInventoryResponse),
         )
 

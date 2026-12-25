@@ -196,6 +196,7 @@ class PublicMailAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/exmail/publicmail/search",
+            allow_retry=True,
             params=MailSearchParams(fuzzy=fuzzy, email=email).to_payload(),
             result_processor=response_parser(SearchResponse),
         )

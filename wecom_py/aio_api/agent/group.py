@@ -28,6 +28,7 @@ class GroupAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/agent/list_group",
+            allow_retry=True,
             result_processor=response_parser(ListGroupResponse),
         )
 

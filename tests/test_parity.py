@@ -1,19 +1,33 @@
 """Check the public surface without using docstrings for discovery."""
 
 import ast
+import asyncio
 import inspect
 import json
 import re
 import subprocess
 import sys
+from collections import defaultdict
 from importlib import import_module
+from operator import attrgetter
 from pathlib import Path
 from typing import get_args, get_origin, get_type_hints
 
 import pytest
 from typing_extensions import Unpack
 
-from wecom_py import Client, ProviderClient, ThirdPartyClient
+from wecom_py import (
+    AsyncClient,
+    AsyncCustomizedClient,
+    AsyncProviderClient,
+    AsyncThirdPartyClient,
+    Client,
+    CustomizedClient,
+    ProviderClient,
+    ThirdPartyClient,
+)
+from wecom_py import async_client as async_sdk
+from wecom_py import client as sdk
 from wecom_py.models.pay_tool import OrderIdBody
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -176,10 +190,186 @@ def test_resources():
             check_fields(doc, model)
 
 
+def model_link(model, label):
+    """Find the actual response declaration referenced by the public index.
+
+    Args:
+        model: Runtime response class.
+        label: Type expression shown in the index.
+
+    Returns:
+        Markdown link targeting the class declaration.
+    """
+    path = model.__module__.replace(".", "/") + ".py"
+    lines, first = inspect.getsourcelines(model)
+    number = next(
+        n
+        for n, line in enumerate(lines, first)
+        if re.match(rf"class {model.__name__}\b", line)
+    )
+    return f"[`{label}`]({path}#L{number})"
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("roles", ["bot"]),
+        ("method", "POST"),
+        ("credential", "provider"),
+        ("token_param", "provider_access_token"),
+        ("retry", False),
+        ("resource", "api.user.UserAPI.list"),
+    ],
+)
+def test_index_rejects_policy_drift(field, value):
+    """Require an independent check of each routing decision before indexing.
+
+    Args:
+        field: Mutated contract field.
+        value: Incorrect value for the member lookup.
+    """
+    from tools.generate_api_index import CONTRACTS, check_routes, load
+
+    rows = load(CONTRACTS)
+    member = next(row for row in rows if row["id"] == "user.get")
+    assert member[field] != value
+    member[field] = value
+    with pytest.raises(ValueError, match=rf"user\.get.*{field}"):
+        check_routes(rows)
+
+
+def clients(module):
+    """Construct all public identities without requesting any credentials.
+
+    Args:
+        module: Synchronous or asynchronous public client module.
+
+    Returns:
+        Clients for each identity in the independent contract inventory.
+    """
+    name = "Async" if module is async_sdk else ""
+    app_type = getattr(module, name + "Client")
+    app = app_type(corp_id="corp", secret="app")
+    suite = getattr(module, name + "ThirdPartyClient")(
+        suite_id="suite", suite_secret="secret", suite_ticket="ticket"
+    )
+    hardware = getattr(module, name + "HardwareClient")(
+        model_id="model", model_secret="secret", model_ticket="ticket"
+    )
+    custom = getattr(module, name + "CustomizedClient")(
+        corp_id="corp", permanent_code="grant"
+    )
+    return {
+        "self-built": app,
+        "customized": custom,
+        "contacts": app_type.for_contact_sync(corp_id="corp", secret="directory"),
+        "suite": suite,
+        "third-party": suite.for_corp(auth_corp_id="tenant", permanent_code="grant"),
+        "provider": getattr(module, name + "ProviderClient")(
+            corp_id="provider", provider_secret="secret"
+        ),
+        "bot": getattr(module, name + "BotClient")(bot_id="bot", secret="secret"),
+        "hardware": hardware,
+        "device": hardware.for_device(device_sn="serial", device_secret="secret"),
+        "downstream": app.for_downstream(corp_id="child", agent_id=1),
+        "customized-downstream": custom.for_downstream(corp_id="child", agent_id=1),
+    }
+
+
+def public_path(resource):
+    """Resolve a resource declaration to the path seen by its caller.
+
+    Args:
+        resource: Fully qualified resource method from a contract.
+
+    Returns:
+        Public path components including the method name.
+    """
+    path, _, method = resource.rsplit(".", 2)
+    parts = path.split(".")[1:]
+    if len(parts) >= 2 and parts[-1] == parts[-2]:
+        parts.pop()
+    return (*parts, method)
+
+
+def check_discovery(records, sync, aio):
+    """Compare both modes' discoverable names before binding any methods.
+
+    Args:
+        records: Independent contracts defining the allowed identities.
+        sync: Synchronous clients keyed by identity.
+        aio: Asynchronous clients keyed by identity.
+    """
+    expected = defaultdict(set)
+    roots = set()
+    for row in records:
+        parts = public_path(row["resource"])
+        roots.add(parts[0])
+        for role in row["roles"]:
+            for index, name in enumerate(parts):
+                expected[role, parts[:index]].add(name)
+    for (role, prefix), names in expected.items():
+        for app in (sync[role], aio[role]):
+            view = attrgetter(".".join(prefix))(app) if prefix else app
+            public = {n for n in dir(view) if not n.startswith("_")}
+            if not prefix:
+                # A client also exposes lifecycle, callback and credential helpers.
+                assert {
+                    n for n in object.__dir__(app) if not n.startswith("_")
+                } <= public
+                public &= roots
+            assert public == names, (role, prefix)
+
+
+def test_public_signatures():
+    """Check every role's visible methods against both the source and its contract."""
+    sync, aio = clients(sdk), clients(async_sdk)
+    rows = (ROOT / "tests/fixtures/contracts.jsonl").read_text(encoding="utf-8")
+    try:
+        records = list(map(json.loads, rows.splitlines()))
+        check_discovery(records, sync, aio)
+        for row in records:
+            path, cls, method = row["resource"].rsplit(".", 2)
+            module = import_module("wecom_py." + path)
+            source = getattr(getattr(module, cls), method)
+            signature = inspect.signature(source)
+            fields = tuple(signature.parameters.values())[1:]
+            resolve = attrgetter(".".join(public_path(row["resource"])))
+            for role in row["roles"]:
+                left, right = resolve(sync[role]), resolve(aio[role])
+                target = row.get("result_variants", {}).get(role)
+                result = signature.return_annotation
+                if target:
+                    result = getattr(import_module(result.__module__), target)
+                expected = signature.replace(
+                    parameters=fields, return_annotation=result
+                )
+                assert not inspect.iscoroutinefunction(left), (row["id"], role)
+                assert inspect.iscoroutinefunction(right), (row["id"], role)
+                assert (
+                    inspect.signature(left) == inspect.signature(right) == expected
+                ), (row["id"], role)
+                assert (
+                    inspect.getdoc(left)
+                    == inspect.getdoc(right)
+                    == inspect.getdoc(source)
+                )
+    finally:
+        for instance in reversed(list(sync.values())):
+            instance.close()
+
+        async def cleanup():
+            """Close the asynchronous scopes before their owners."""
+            for instance in reversed(list(aio.values())):
+                await instance.aclose()
+
+        asyncio.run(cleanup())
+
+
 def test_index_sources():
     """Verify every HTTP row against its contract and runtime implementation."""
     records = {
-        row["resource"].removeprefix("api."): row
+        f"{row['method']} {row['path']}": row
         for row in map(
             json.loads,
             (ROOT / "tests/fixtures/contracts.jsonl")
@@ -188,19 +378,37 @@ def test_index_sources():
         )
     }
     index = (ROOT / "API.md").read_text(encoding="utf-8")
-    roles = {"self-built": "自建", "customized": "代开发", "third-party": "第三方"}
+    roles = {
+        "self-built": "自建",
+        "customized": "代开发",
+        "third-party": "授权企业",
+        "suite": "套件",
+        "contacts": "通讯录同步",
+        "provider": "服务商",
+        "hardware": "型号",
+        "device": "设备",
+        "bot": "智能机器人",
+        "downstream": "自建下游",
+        "customized-downstream": "代开发下游",
+    }
+    paths = set()
     section = ""
     for line in index.splitlines():
         if line.startswith(("### ", "#### ")):
             section = line.split(maxsplit=1)[1]
         if not re.search(r"`(?:GET|POST) /cgi-bin/", line):
             continue
-        docs, resource, auth, denied, result, request = line[2:-2].split(" | ")
-        name = resource.split("`")[1]
-        row = records.pop(name)
-        module, cls, method = name.rsplit(".", 2)
-        assert section == module
-        owner = getattr(import_module("wecom_py.api." + module), cls)
+        docs, resource, auth, allowed, result, request = line[2:-2].split(" | ")
+        row = records.pop(request.strip("`"))
+        module, cls, method = row["resource"].rsplit(".", 2)
+        relative = module.removeprefix("api.")
+        parent, _, leaf = relative.rpartition(".")
+        expected = parent if parent and parent.split(".")[-1] == leaf else relative
+        assert section == expected
+        name = f"{section}.{method}"
+        assert name not in paths
+        paths.add(name)
+        owner = getattr(import_module("wecom_py." + module), cls)
         implementation = inspect.unwrap(getattr(owner, method))
         path = implementation.__module__.replace(".", "/") + ".py"
         lines, first = inspect.getsourcelines(implementation)
@@ -211,7 +419,7 @@ def test_index_sources():
         )
         assert resource == f"[`{name}`]({path}#L{number})"
         assert auth == row["auth"]
-        assert denied == ("、".join(roles[key] for key in row["unsupported"]) or "—")
+        assert allowed == "、".join(roles[key] for key in row["roles"])
         assert request == f"`{row['method']} {row['path']}`"
         assert f"[{row['title']}]({row['source_url']})" in docs
         for label, page in row.get("related_docs", {}).items():
@@ -225,12 +433,17 @@ def test_index_sources():
             continue
         choices = get_args(annotation) or (annotation,)
         (model,) = [choice for choice in choices if choice is not bytes]
-        path = model.__module__.replace(".", "/") + ".py"
-        prefix = f"[`{row['response']}`]({path}#L"
-        assert result.startswith(prefix) and result.endswith(")")
-        number = int(result[len(prefix) : -1])
-        source = (ROOT / path).read_text(encoding="utf-8").splitlines()
-        assert re.match(rf"class {model.__name__}\b", source[number - 1])
+        variants = row.get("result_variants", {})
+        if variants:
+            entries = []
+            for role in row["roles"]:
+                target = variants.get(role, row["response"])
+                variant = getattr(import_module(model.__module__), target)
+                assert issubclass(variant, model)
+                entries.append(f"{roles[role]} {model_link(variant, target)}")
+            assert result == "、".join(entries)
+        else:
+            assert result == model_link(model, row["response"])
     assert not records
 
 
@@ -254,30 +467,38 @@ def test_list_operations():
 
 
 @pytest.mark.parametrize(
-    ("client", "name"),
+    ("client", "async_client", "name"),
     [
-        (Client, "get_access_token"),
-        (ThirdPartyClient, "get_access_token"),
-        (ThirdPartyClient, "get_suite_access_token"),
-        (ProviderClient, "get_provider_access_token"),
+        (Client, AsyncClient, "get_access_token"),
+        (CustomizedClient, AsyncCustomizedClient, "get_access_token"),
+        (ThirdPartyClient, AsyncThirdPartyClient, "get_suite_access_token"),
+        (ProviderClient, AsyncProviderClient, "get_provider_access_token"),
     ],
 )
-def test_token_methods(client, name):
-    """Compare the hand-written token convenience pairs.
+def test_token_methods(client, async_client, name):
+    """Compare token convenience methods across independent client classes.
 
     Args:
-        client: Client class.
-        name: Synchronous method.
+        client: Synchronous client class.
+        async_client: Asynchronous client class for the same identity.
+        name: Public token method.
     """
     sync = getattr(client, name)
-    aio = getattr(client, "a" + name)
+    aio = getattr(async_client, name)
+    assert not inspect.iscoroutinefunction(sync)
     assert inspect.iscoroutinefunction(aio)
     assert inspect.signature(sync) == inspect.signature(aio)
     assert inspect.getdoc(sync) == inspect.getdoc(aio)
 
 
 @pytest.mark.parametrize(
-    "script", ["generate_field_docs.py", "generate_aio_api.py", "generate_api_index.py"]
+    "script",
+    [
+        "generate_field_docs.py",
+        "generate_aio_api.py",
+        "generate_client_api.py",
+        "generate_api_index.py",
+    ],
 )
 def test_deterministic(script):
     """Check generated field docs, asynchronous resources and the API index.

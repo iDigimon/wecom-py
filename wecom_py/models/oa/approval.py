@@ -2,13 +2,12 @@
 
 from typing import Annotated, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
 from ...core.models import (
     BinaryFlag,
     JSONObject,
-    JSONValue,
     RequestFields,
     StatusResponse,
 )
@@ -39,15 +38,15 @@ class GetApprovalDataResponse(StatusResponse):
         data: 符合查询条件的审批数据。
     """
 
-    count: JSONValue = Field(
+    count: Optional[StrictInt] = Field(
         None,
         description="拉取的审批单个数，最大值为100，当total参数大于100时，可运用next_spnum参数进行多次拉取",
     )
-    total: JSONValue = Field(None, description="时间段内的总审批单个数")
-    next_sp_num: JSONValue = Field(
+    total: Optional[StrictInt] = Field(None, description="时间段内的总审批单个数")
+    next_sp_num: Optional[StrictInt] = Field(
         None, alias="next_spnum", description="拉取列表的最后一个审批单号"
     )
-    data: JSONValue = Field(None, description="data")
+    data: Optional[list[JSONObject]] = Field(None, description="data")
 
 
 class GetOpenApprovalDataBody(TypedDict, total=False):
@@ -67,7 +66,7 @@ class GetOpenApprovalDataResponse(StatusResponse):
         data: 符合查询条件的审批数据。
     """
 
-    data: JSONValue = Field(None, description="data")
+    data: Optional[JSONObject] = Field(None, description="data")
 
 
 class ControlProperty(RequestFields, total=False):
@@ -153,7 +152,7 @@ class CopyTemplateResponse(StatusResponse):
         template_id: 企业模板id，即将服务商模板复制/更新到企业后，企业审批应用中目标模板的id ，同一个服务商模板复制到不同企业，将获得不同的模板id。
     """
 
-    template_id: JSONValue = Field(
+    template_id: Optional[str] = Field(
         None,
         description="企业模板id，即将服务商模板复制/更新到企业后，企业审批应用中目标模板的id ，同一个服务商模板复制到不同企业，将获得不同的模板id",
     )
@@ -178,7 +177,7 @@ class CreateTemplateResponse(StatusResponse):
         template_id: 模版创建成功后返回的模版id。
     """
 
-    template_id: JSONValue = Field(None, description="模版创建成功后返回的模版id")
+    template_id: Optional[str] = Field(None, description="模版创建成功后返回的模版id")
 
 
 class UpdateTemplateBody(TypedDict, total=False):
@@ -318,7 +317,7 @@ class ApplyEventResponse(StatusResponse):
         sp_no: 表单提交成功后，返回的表单编号。
     """
 
-    sp_no: JSONValue = Field(None, description="表单提交成功后，返回的表单编号")
+    sp_no: Optional[str] = Field(None, description="表单提交成功后，返回的表单编号")
 
 
 class GetApprovalDetailBody(TypedDict, total=False):
@@ -338,7 +337,7 @@ class GetApprovalDetailResponse(StatusResponse):
         info: 审批申请详情。
     """
 
-    info: JSONValue = Field(None, description="info")
+    info: Optional[JSONObject] = Field(None, description="info")
 
 
 class GetApprovalInfoBody(TypedDict, total=False):
@@ -367,7 +366,7 @@ class GetApprovalInfoResponse(StatusResponse):
         new_next_cursor: 下一页游标，未返回时表示拉取结束。
     """
 
-    sp_no_list: JSONValue = Field(
+    sp_no_list: Optional[list[str]] = Field(
         None, description="审批单号列表，包含满足条件的审批申请"
     )
     new_next_cursor: Optional[str] = Field(
@@ -393,8 +392,8 @@ class GetTemplateDetailResponse(StatusResponse):
         template_content: 模板控件信息。
     """
 
-    template_names: JSONValue = Field(
+    template_names: Optional[list[JSONObject]] = Field(
         None,
         description="模板名称，若配置了多语言则会包含中英文的模板名称，默认为zh_CN中文",
     )
-    template_content: JSONValue = Field(None, description="模板控件信息")
+    template_content: Optional[JSONObject] = Field(None, description="模板控件信息")

@@ -1,11 +1,11 @@
 """企业微信 external_contact.resigned 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, StatusResponse
+from ...core.models import JSONObject, StatusResponse
 
 
 class TransferCustomerBody(TypedDict, total=False):
@@ -29,7 +29,7 @@ class TransferCustomerResponse(StatusResponse):
         customer: 客户及其接替结果。
     """
 
-    customer: JSONValue = Field(None, description="customer")
+    customer: Optional[list[JSONObject]] = Field(None, description="customer")
 
 
 class TransferResultBody(TypedDict, total=False):
@@ -54,5 +54,5 @@ class TransferResultResponse(StatusResponse):
         next_cursor: 下个分页的起始cursor。
     """
 
-    customer: JSONValue = Field(None, description="customer")
-    next_cursor: JSONValue = Field(None, description="下个分页的起始cursor")
+    customer: Optional[list[JSONObject]] = Field(None, description="customer")
+    next_cursor: Optional[str] = Field(None, description="下个分页的起始cursor")

@@ -180,6 +180,7 @@ class ParentAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/school/user/list_parent",
+            allow_retry=True,
             params=MemberDepartmentParams(department_id=department_id).to_payload(),
             result_processor=response_parser(ListParentResponse),
         )

@@ -3,7 +3,7 @@
 
 from typing_extensions import Unpack
 
-from ...core.models import JSONValue, StatusResponse, validate_json_object
+from ...core.models import JSONValue, StatusResponse
 from ...core.responses import response_parser
 from ...models.we_drive.space import (
     MngCapacityResponse,
@@ -48,7 +48,7 @@ class SpaceAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/wedrive/mng_capacity",
-            json=validate_json_object(fields),
+            json=self._extension_body(fields),
             result_processor=response_parser(MngCapacityResponse),
         )
 
@@ -99,7 +99,7 @@ class SpaceAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/wedrive/mng_pro_info",
-            json=validate_json_object(fields),
+            json=self._extension_body(fields),
             result_processor=response_parser(MngProInfoResponse),
         )
 
@@ -138,7 +138,7 @@ class SpaceAPI(WorkAPI):
 
         该接口用于修改微盘空间权限。
 
-        https://developer.work.weixin.qq.com/document/path/93029
+        https://developer.work.weixin.qq.com/document/path/97876
 
         Args:
             **fields: SpaceSettingBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
@@ -149,7 +149,7 @@ class SpaceAPI(WorkAPI):
                 enable_share_url: 是否启用成员邀请链接，省略则保持原设置。
                 share_url_no_approve: 是否允许通过链接免审批加入空间，省略则保持原设置。
                 share_url_no_approve_default_auth: 邀请链接默认权限。
-                    1:仅浏览（可下载）2:可编辑 4:可预览（仅专业版企业可设置）；如果不填充此字段为保持原有状态。
+                    1 仅下载，2 可编辑，4 仅预览，5 可上传下载，200 自定义权限。省略则保持原权限。
                 ban_share_external: 是否禁止分享到企业外部。
                 default_file_scope: 空间中文件的默认访问范围。
                 enable_confidential_mode: 是否开启保密模式。
@@ -173,7 +173,7 @@ class SpaceAPI(WorkAPI):
 
         该接口用于添加成员/部门。
 
-        https://developer.work.weixin.qq.com/document/path/93027
+        https://developer.work.weixin.qq.com/document/path/93656
 
         Args:
             **fields: SpaceAclAddBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
@@ -200,7 +200,7 @@ class SpaceAPI(WorkAPI):
 
         该接口用于移除成员/部门。
 
-        https://developer.work.weixin.qq.com/document/path/93028
+        https://developer.work.weixin.qq.com/document/path/97875
 
         Args:
             **fields: SpaceAclDelBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。
@@ -229,7 +229,7 @@ class SpaceAPI(WorkAPI):
 
         该接口用于新建空间。
 
-        https://developer.work.weixin.qq.com/document/path/93023
+        https://developer.work.weixin.qq.com/document/path/93655
 
         Args:
             **fields: SpaceCreateBody 定义的关键字参数。除必填项和注明条件的字段外均可省略。

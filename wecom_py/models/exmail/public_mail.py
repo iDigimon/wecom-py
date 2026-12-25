@@ -1,11 +1,11 @@
 """企业微信 exmail.public_mail 数据模型."""
 
-from typing import Annotated, Any, Mapping, Optional
+from typing import Annotated, Any, List, Mapping, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, JSONValue, RequestFields, UInt32
+from ...core.models import BinaryFlag, JSONObject, RequestFields, UInt32
 from ...core.models import StatusResponse as StatusResponse
 from .recipients import Addresses, Organizations, has_recipients
 
@@ -101,7 +101,9 @@ class GetAuthCodeListResponse(StatusResponse):
         auth_code_list: 公共邮箱授权码列表。
     """
 
-    auth_code_list: JSONValue = Field(None, description="auth_code_list")
+    auth_code_list: Optional[list[JSONObject]] = Field(
+        None, description="auth_code_list"
+    )
 
 
 class GetBody(TypedDict, total=False):
@@ -121,7 +123,7 @@ class GetResponse(StatusResponse):
         list: 符合条件的公共邮箱记录。
     """
 
-    list: JSONValue = Field(None, description="list")
+    list: Optional[List[JSONObject]] = Field(None, description="list")
 
 
 class SearchResponse(StatusResponse):
@@ -131,7 +133,7 @@ class SearchResponse(StatusResponse):
         list: 符合条件的公共邮箱记录。
     """
 
-    list: JSONValue = Field(None, description="list")
+    list: Optional[List[JSONObject]] = Field(None, description="list")
 
 
 class UpdateBody(TypedDict, total=False):

@@ -36,6 +36,7 @@ class SchoolAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/school/get_chat_create_mode",
+            allow_retry=True,
             result_processor=response_parser(GetChatCreateModeResponse),
         )
 
@@ -55,6 +56,7 @@ class SchoolAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/school/get_teacher_view_mode",
+            allow_retry=True,
             result_processor=response_parser(GetTeacherViewModeResponse),
         )
 

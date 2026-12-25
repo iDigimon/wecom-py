@@ -71,6 +71,7 @@ def verify(tag: str) -> None:
             "MANIFEST.in",
             ".python-version",
             "API.md",
+            "MIGRATION.md",
             ".githooks/pre-push",
         }
         for folder, patterns in {

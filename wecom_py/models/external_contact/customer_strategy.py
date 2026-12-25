@@ -1,11 +1,11 @@
 """企业微信 external_contact.customer_strategy 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONValue, RequestFields
+from ...core.models import JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
 from .content import StrategyMember
 
@@ -85,7 +85,7 @@ class CreateResponse(StatusResponse):
         strategy_id: 规则组id。
     """
 
-    strategy_id: JSONValue = Field(None, description="规则组id")
+    strategy_id: Optional[Union[StrictInt, str]] = Field(None, description="规则组id")
 
 
 class DelBody(TypedDict, total=False):
@@ -150,8 +150,8 @@ class GetRangeResponse(StatusResponse):
         next_cursor: 分页游标，用于查询下一个分页的数据，无更多数据时不返回。
     """
 
-    range: JSONValue = Field(None, description="range")
-    next_cursor: JSONValue = Field(
+    range: Optional[list[JSONObject]] = Field(None, description="range")
+    next_cursor: Optional[str] = Field(
         None, description="分页游标，用于查询下一个分页的数据，无更多数据时不返回"
     )
 
@@ -163,7 +163,7 @@ class GetResponse(StatusResponse):
         strategy: 客户联系管理规则。
     """
 
-    strategy: JSONValue = Field(None, description="strategy")
+    strategy: Optional[JSONObject] = Field(None, description="strategy")
 
 
 class ListBody(TypedDict, total=False):
@@ -186,7 +186,7 @@ class ListResponse(StatusResponse):
         next_cursor: 分页游标，用于查询下一个分页的数据，无更多数据时不返回。
     """
 
-    strategy: JSONValue = Field(None, description="strategy")
-    next_cursor: JSONValue = Field(
+    strategy: Optional[list[JSONObject]] = Field(None, description="strategy")
+    next_cursor: Optional[str] = Field(
         None, description="分页游标，用于查询下一个分页的数据，无更多数据时不返回"
     )

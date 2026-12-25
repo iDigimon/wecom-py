@@ -2,10 +2,10 @@
 
 from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import TypedDict
 
-from ..core.models import JSONValue
+from ..core.models import JSONObject
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -30,7 +30,7 @@ class CreateResponse(StatusResponse):
         id: 创建的部门id。
     """
 
-    id: JSONValue = Field(None, description="创建的部门id")
+    id: Optional[StrictInt] = Field(None, description="创建的部门id")
 
 
 class GetResponse(StatusResponse):
@@ -40,7 +40,7 @@ class GetResponse(StatusResponse):
         department: 部门详情。
     """
 
-    department: JSONValue = Field(None, description="部门详情")
+    department: Optional[JSONObject] = Field(None, description="部门详情")
 
 
 class ListResponse(StatusResponse):
@@ -50,7 +50,7 @@ class ListResponse(StatusResponse):
         department: 部门列表数据。
     """
 
-    department: JSONValue = Field(None, description="部门列表数据")
+    department: Optional[list[JSONObject]] = Field(None, description="部门列表数据")
 
 
 class SimpleListResponse(StatusResponse):
@@ -60,7 +60,7 @@ class SimpleListResponse(StatusResponse):
         department_id: 部门列表数据。
     """
 
-    department_id: JSONValue = Field(None, description="部门列表数据")
+    department_id: Optional[list[JSONObject]] = Field(None, description="部门列表数据")
 
 
 class UpdateBody(TypedDict, total=False):

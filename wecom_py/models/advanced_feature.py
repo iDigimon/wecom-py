@@ -1,11 +1,11 @@
 """企业微信 advanced_feature 数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictBool
 from typing_extensions import Required, TypedDict
 
-from ..core.models import IntOption, JSONValue, RequestFields
+from ..core.models import IntOption, JSONObject, RequestFields
 from ..core.models import StatusResponse as StatusResponse
 
 
@@ -64,9 +64,9 @@ class GetApplyIdListResponse(StatusResponse):
         has_more: 是否还有下一页数据。
     """
 
-    next_cursor: JSONValue = Field(None, description="分页请求的下一页游标")
-    apply_id_list: JSONValue = Field(None, description="申请id列表")
-    has_more: JSONValue = Field(None, description="是否还有下一页数据")
+    next_cursor: Optional[str] = Field(None, description="分页请求的下一页游标")
+    apply_id_list: Optional[list[str]] = Field(None, description="申请id列表")
+    has_more: Optional[StrictBool] = Field(None, description="是否还有下一页数据")
 
 
 class GetApprovalInfoBody(TypedDict, total=False):
@@ -86,7 +86,7 @@ class GetApprovalInfoResponse(StatusResponse):
         approval_info: 审批单详情。
     """
 
-    approval_info: JSONValue = Field(None, description="approval_info")
+    approval_info: Optional[JSONObject] = Field(None, description="approval_info")
 
 
 class SetApprovalDetailBody(TypedDict, total=False):

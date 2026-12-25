@@ -1,11 +1,11 @@
 """企业微信 oa.calendar 数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, JSONValue, RequestFields
+from ...core.models import BinaryFlag, JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -80,7 +80,7 @@ class AddResponse(StatusResponse):
         cal_id: 日历ID。
     """
 
-    cal_id: JSONValue = Field(None, description="日历ID")
+    cal_id: Optional[str] = Field(None, description="日历ID")
 
 
 class DelBody(TypedDict, total=False):
@@ -110,7 +110,7 @@ class GetResponse(StatusResponse):
         calendar_list: 日历列表。
     """
 
-    calendar_list: JSONValue = Field(None, description="日历列表")
+    calendar_list: Optional[list[JSONObject]] = Field(None, description="日历列表")
 
 
 class UpdateBody(TypedDict, total=False):

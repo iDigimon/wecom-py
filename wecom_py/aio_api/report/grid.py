@@ -4,7 +4,7 @@
 from typing_extensions import Unpack
 
 from ..._field_names import wire_body
-from ...core.models import JSONValue, StatusResponse, validate_json_object
+from ...core.models import JSONValue, StatusResponse
 from ...core.responses import response_parser
 from ...models.report.grid import (
     AddBody,
@@ -231,7 +231,7 @@ class GridAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/report/grid/list_cata",
-            json=validate_json_object(fields),
+            json=self._extension_body(fields),
             unsupported=("third-party",),
             result_processor=response_parser(ListCataResponse),
         )

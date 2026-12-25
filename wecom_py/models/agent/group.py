@@ -1,11 +1,11 @@
 """企业应用分组的数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import Field
 from typing_extensions import TypedDict
 
-from ...core.models import JSONObject, JSONValue, StatusResponse
+from ...core.models import JSONObject, StatusResponse
 
 
 class ListGroupResponse(StatusResponse):
@@ -15,7 +15,7 @@ class ListGroupResponse(StatusResponse):
         group_list: 所有应用分组列表，当grouplist size为0时，删除所有分组，协议字段 grouplist。
     """
 
-    group_list: JSONValue = Field(
+    group_list: Optional[list[JSONObject]] = Field(
         None,
         alias="grouplist",
         description="所有应用分组列表，当grouplist size为0时，删除所有分组",

@@ -1,14 +1,14 @@
 """接口许可账号与激活码的数据模型."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
 from ...core.models import (
     BinaryFlag,
     IntOption,
-    JSONValue,
+    JSONObject,
     RequestFields,
     StatusResponse,
 )
@@ -95,7 +95,7 @@ class BatchActiveAccountResponse(StatusResponse):
         active_result: 激活结果列表。
     """
 
-    active_result: JSONValue = Field(None, description="激活结果列表")
+    active_result: Optional[list[JSONObject]] = Field(None, description="激活结果列表")
 
 
 class BatchGetActiveInfoByCodeBody(TypedDict, total=False):
@@ -118,8 +118,12 @@ class BatchGetActiveInfoByCodeResponse(StatusResponse):
         invalid_active_code_list: 无效的激活码列表。
     """
 
-    active_info_list: JSONValue = Field(None, description="账号码信息列表")
-    invalid_active_code_list: JSONValue = Field(None, description="无效的激活码列表")
+    active_info_list: Optional[list[JSONObject]] = Field(
+        None, description="账号码信息列表"
+    )
+    invalid_active_code_list: Optional[list[str]] = Field(
+        None, description="无效的激活码列表"
+    )
 
 
 class BatchShareActiveCodeBody(TypedDict, total=False):
@@ -145,7 +149,9 @@ class BatchShareActiveCodeResponse(StatusResponse):
         share_result: 分配结果，仅分配失败的会返回。
     """
 
-    share_result: JSONValue = Field(None, description="分配结果，仅分配失败的会返回")
+    share_result: Optional[list[JSONObject]] = Field(
+        None, description="分配结果，仅分配失败的会返回"
+    )
 
 
 class BatchTransferLicenseBody(TypedDict, total=False):
@@ -167,7 +173,9 @@ class BatchTransferLicenseResponse(StatusResponse):
         transfer_result: 各项许可转移结果。
     """
 
-    transfer_result: JSONValue = Field(None, description="transfer_result")
+    transfer_result: Optional[list[JSONObject]] = Field(
+        None, description="transfer_result"
+    )
 
 
 class GetActiveInfoByCodeBody(TypedDict, total=False):
@@ -189,7 +197,7 @@ class GetActiveInfoByCodeResponse(StatusResponse):
         active_info: 账号码信息。
     """
 
-    active_info: JSONValue = Field(None, description="账号码信息")
+    active_info: Optional[JSONObject] = Field(None, description="账号码信息")
 
 
 class GetActiveInfoByUserBody(TypedDict, total=False):
@@ -212,8 +220,8 @@ class GetActiveInfoByUserResponse(StatusResponse):
         active_info_list: 账号列表，同一个userid同类账号最多只能有一个。
     """
 
-    active_status: JSONValue = Field(None, description="账号激活状态")
-    active_info_list: JSONValue = Field(
+    active_status: Optional[StrictInt] = Field(None, description="账号激活状态")
+    active_info_list: Optional[list[JSONObject]] = Field(
         None, description="账号列表，同一个userid同类账号最多只能有一个"
     )
 
@@ -241,11 +249,11 @@ class ListActivedAccountResponse(StatusResponse):
         account_list: 已激活成员列表，已激活过期的也会返回。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="分页游标，再下次请求时填写以获取之后分页的记录，如果已经没有更多的数据则返回空",
     )
-    has_more: JSONValue = Field(None, description="是否结束")
-    account_list: JSONValue = Field(
+    has_more: Optional[StrictInt] = Field(None, description="是否结束")
+    account_list: Optional[list[JSONObject]] = Field(
         None, description="已激活成员列表，已激活过期的也会返回"
     )

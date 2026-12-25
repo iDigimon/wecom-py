@@ -5,7 +5,7 @@ from typing import Annotated, Literal, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONObject, JSONValue, RequestFields
+from ...core.models import IntOption, JSONObject, RequestFields
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -200,7 +200,7 @@ class AddBlocksResponse(StatusResponse):
         blocks: 添加成功后返回的 Block 列表（含生成的 ID）。
     """
 
-    blocks: JSONValue = Field(
+    blocks: Optional[list[JSONObject]] = Field(
         None, description="添加成功后返回的 Block 列表（含生成的 ID）"
     )
 
@@ -224,7 +224,7 @@ class AddPageResponse(StatusResponse):
         info: 添加成功后返回的页面信息（含生成的 page_id）。
     """
 
-    info: JSONValue = Field(
+    info: Optional[JSONObject] = Field(
         None, description="添加成功后返回的页面信息（含生成的 page_id）"
     )
 
@@ -354,7 +354,7 @@ class GetBlockListResponse(StatusResponse):
         next_start: 下一批的起始点。
     """
 
-    blocks: JSONValue = Field(None, description="返回的 Block 列表")
+    blocks: Optional[list[JSONObject]] = Field(None, description="返回的 Block 列表")
     has_more: Optional[str] = Field(None, description="true表示还有更多，false表示没有")
     next_start: Optional[int] = Field(None, description="下一批的起始点")
 
@@ -492,7 +492,9 @@ class UpdateBlocksResponse(StatusResponse):
         blocks: 更新成功后返回的 Block 列表。
     """
 
-    blocks: JSONValue = Field(None, description="更新成功后返回的 Block 列表")
+    blocks: Optional[list[JSONObject]] = Field(
+        None, description="更新成功后返回的 Block 列表"
+    )
 
 
 class UpdatePageBody(TypedDict, total=False):
@@ -514,7 +516,7 @@ class UpdatePageResponse(StatusResponse):
         info: 更新后的页面信息。
     """
 
-    info: JSONValue = Field(None, description="更新后的页面信息")
+    info: Optional[JSONObject] = Field(None, description="更新后的页面信息")
 
 
 class UpdateSmartSheetBody(TypedDict, total=False):

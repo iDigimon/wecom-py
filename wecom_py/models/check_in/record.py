@@ -8,7 +8,6 @@ from typing_extensions import Required, TypedDict
 from ...core.models import (
     IntOption,
     JSONObject,
-    JSONValue,
     RequestFields,
     StatusResponse,
     UInt32,
@@ -131,7 +130,7 @@ class GetCheckInDataResponse(StatusResponse):
         check_in_data: 符合查询范围的打卡记录，协议字段 checkindata。
     """
 
-    check_in_data: JSONValue = Field(
+    check_in_data: Optional[list[JSONObject]] = Field(
         None, alias="checkindata", description="checkindata"
     )
 

@@ -36,6 +36,7 @@ class TicketAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/ticket/get",
+            allow_retry=True,
             params=TicketTypeParams(ticket_type=ticket_type).to_payload(),
             result_processor=response_parser(GetResponse),
         )
@@ -56,5 +57,6 @@ class TicketAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/get_jsapi_ticket",
+            allow_retry=True,
             result_processor=response_parser(GetJsApiTicketResponse),
         )

@@ -18,6 +18,7 @@ from pydantic_core import PydanticCustomError
 from typing_extensions import Required
 
 from .core.models import JSONObject, validate_json_object
+from .core.operation import check_credential_fields
 
 
 @lru_cache(maxsize=None)
@@ -67,6 +68,22 @@ def _body_adapter(schema: type) -> TypeAdapter:
     return TypeAdapter(with_config(ConfigDict(hide_input_in_errors=True))(schema))
 
 
+def extension_body(fields: Mapping[str, object]) -> JSONObject:
+    """校验没有固定字段模型的业务请求体.
+
+    Args:
+        fields: 采用协议拼写的扩展字段。
+
+    Returns:
+        保留嵌套扩展的 JSON 对象。
+
+    Raises:
+        ValueError: 顶层包含凭据或字段无法编码为 JSON。
+    """
+    check_credential_fields(fields)
+    return validate_json_object(fields)
+
+
 def wire_body(
     schema: type,
     fields: Mapping[str, object],
@@ -101,6 +118,7 @@ def wire_body(
         ValidationError: 缺少必填项、类型错误或不满足字段组合限制。
         ValueError: 别名冲突、时间范围错误或业务字段不符合要求。
     """
+    check_credential_fields(fields, schema.__annotations__.keys())
     body = {}
     aliases = _wire_names(schema)
     for name, value in fields.items():

@@ -1,9 +1,11 @@
 """企业微信 dial 数据模型."""
 
+from typing import Optional
+
 from pydantic import Field
 from typing_extensions import TypedDict
 
-from ..core.models import JSONValue, StatusResponse
+from ..core.models import JSONObject, StatusResponse
 
 
 class GetDialRecordBody(TypedDict, total=False):
@@ -29,4 +31,4 @@ class GetDialRecordResponse(StatusResponse):
         record: 通话记录。
     """
 
-    record: JSONValue = Field(None, description="record")
+    record: Optional[list[JSONObject]] = Field(None, description="record")

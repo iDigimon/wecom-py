@@ -5,7 +5,7 @@ from typing import Annotated, Optional
 from pydantic import Field
 from typing_extensions import Required, TypedDict
 
-from ...core.models import JSONObject, JSONValue
+from ...core.models import JSONObject
 from ...core.models import StatusResponse as StatusResponse
 
 
@@ -46,7 +46,7 @@ class AddCataResponse(StatusResponse):
         category_id: 分类id。
     """
 
-    category_id: JSONValue = Field(None, description="分类id")
+    category_id: Optional[str] = Field(None, description="分类id")
 
 
 class AddResponse(StatusResponse):
@@ -57,8 +57,8 @@ class AddResponse(StatusResponse):
         invalid_user_ids: 不合法的userid，协议字段 invalid_userids。
     """
 
-    grid_id: JSONValue = Field(None, description="网格id")
-    invalid_user_ids: JSONValue = Field(
+    grid_id: Optional[str] = Field(None, description="网格id")
+    invalid_user_ids: Optional[list[str]] = Field(
         None, alias="invalid_userids", description="不合法的userid"
     )
 
@@ -101,8 +101,12 @@ class GetUserGridInfoResponse(StatusResponse):
         joined_grids: 作为成员参与的grid信息。
     """
 
-    manage_grids: JSONValue = Field(None, description="作为管理员管理的网格信息")
-    joined_grids: JSONValue = Field(None, description="作为成员参与的grid信息")
+    manage_grids: Optional[list[JSONObject]] = Field(
+        None, description="作为管理员管理的网格信息"
+    )
+    joined_grids: Optional[list[JSONObject]] = Field(
+        None, description="作为成员参与的grid信息"
+    )
 
 
 class ListBody(TypedDict, total=False):
@@ -123,7 +127,7 @@ class ListCataResponse(StatusResponse):
         cata_list: 网格分类列表。
     """
 
-    category_list: JSONValue = Field(None, description="category_list")
+    category_list: Optional[list[JSONObject]] = Field(None, description="category_list")
     cata_list: Optional[list[JSONObject]] = Field(None, description="网格分类列表")
 
 
@@ -134,7 +138,7 @@ class ListResponse(StatusResponse):
         grid_list: 业务网格列表。
     """
 
-    grid_list: JSONValue = Field(None, description="grid_list")
+    grid_list: Optional[list[JSONObject]] = Field(None, description="grid_list")
 
 
 class UpdateBody(TypedDict, total=False):
@@ -178,6 +182,6 @@ class UpdateResponse(StatusResponse):
         invalid_user_ids: 不合法的userid，协议字段 invalid_userids。
     """
 
-    invalid_user_ids: JSONValue = Field(
+    invalid_user_ids: Optional[list[str]] = Field(
         None, alias="invalid_userids", description="不合法的userid"
     )

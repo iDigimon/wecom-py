@@ -100,6 +100,7 @@ class DepartmentAPI(WorkAPI):
         return self._request(
             "GET",
             "/cgi-bin/school/department/list",
+            allow_retry=True,
             params=OptionalDepartmentIdParams(department_id=department_id).to_payload(),
             result_processor=response_parser(ListResponse),
         )

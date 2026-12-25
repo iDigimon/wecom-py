@@ -6,12 +6,14 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import pytest
+
 import wecom_py
-from wecom_py import client
+from wecom_py import async_client, client
 
 
 def test_client_exports():
-    """Export all six client classes directly under their role names."""
+    """Export independent sync and async classes for each root identity."""
     names = {
         "Client",
         "CustomizedClient",
@@ -20,11 +22,18 @@ def test_client_exports():
         "BotClient",
         "HardwareClient",
     }
-    assert {name for name in wecom_py.__all__ if name.endswith("Client")} == names
+    assert {name for name in wecom_py.__all__ if name.endswith("Client")} == (
+        names | {"Async" + name for name in names}
+    )
+    assert "TokenManager" in wecom_py.__all__
     for name in names:
-        cls = getattr(wecom_py, name)
-        assert cls is getattr(client, name)
-        assert cls.__name__ == name
+        sync = getattr(wecom_py, name)
+        aio = getattr(wecom_py, "Async" + name)
+        assert sync is getattr(client, name) and sync.__name__ == name
+        assert aio is getattr(async_client, "Async" + name)
+        assert aio.__name__ == "Async" + name
+        assert hasattr(sync, "__enter__") and not hasattr(sync, "__aenter__")
+        assert hasattr(aio, "__aenter__") and not hasattr(aio, "__enter__")
         assert not hasattr(wecom_py, "Work" + name)
         assert not hasattr(client, "Work" + name)
 
@@ -49,15 +58,73 @@ def test_pypi_documentation_links():
         assert fragment in anchors, fragment
     for fragment in re.findall(r"\]\(README\.md#([^)]+)\)", index):
         assert f"## {fragment}" in readme.splitlines()
+    migration = (root / "MIGRATION.md").read_text(encoding="utf-8")
+    prefix = "https://github.com/iDigimon/wecom-py/blob/main/"
+    api_url = prefix + "API.md"
     links = re.findall(r"\]\(([^)]+)\)", readme)
-    api_url = "https://github.com/iDigimon/wecom-py/blob/main/API.md"
-    assert api_url in links
+    assert api_url in links and prefix + "MIGRATION.md" in links
+    links.extend(re.findall(r"\]\(([^)]+)\)", migration))
     for link in links:
         target = urlsplit(link)
         assert target.scheme == "https" and target.hostname, link
+        if link.startswith(prefix):
+            assert (root / link.removeprefix(prefix).partition("#")[0]).is_file()
         if target.path.endswith("/API.md"):
             assert target._replace(fragment="").geturl() == api_url
             assert not target.fragment or target.fragment in anchors, link
+
+
+@pytest.mark.parametrize("first", ["Client", "AsyncClient"])
+def test_lazy_exports(first):
+    """Load each client module only on demand in a fresh interpreter.
+
+    Args:
+        first: The client requested before loading the other mode.
+    """
+    subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            """
+import sys
+from importlib.metadata import version
+
+before = set(sys.modules)
+import wecom_py as sdk
+
+assert set(sdk.__all__) <= set(dir(sdk))
+assert not set(sdk.__all__).intersection(vars(sdk))
+assert not hasattr(sdk, "UnknownClient")
+assert not hasattr(sdk, "UnknownError")
+assert not any(m.startswith("wecom_py.") for m in sys.modules)
+assert sdk.__version__ == version("wecom-py")
+from wecom_py import WorkAPIError
+assert WorkAPIError is sdk.exceptions.WorkAPIError
+assert not {"httpx", "pydantic"}.intersection(set(sys.modules) - before)
+assert "wecom_py._credentials" not in sys.modules
+assert "wecom_py.client" not in sys.modules
+assert "wecom_py.async_client" not in sys.modules
+
+name = sys.argv[1]
+if name == "Client":
+    from wecom_py import Client as selected
+    assert "wecom_py.async_client" not in sys.modules
+else:
+    from wecom_py import AsyncClient as selected
+    assert "wecom_py.client" not in sys.modules
+assert selected is vars(sdk)[name] is getattr(sdk, name)
+assert not any(m.startswith(("wecom_py.api.", "wecom_py.aio_api.")) for m in sys.modules)
+
+from wecom_py import *
+assert all(globals()[key] is vars(sdk)[key] for key in sdk.__all__)
+assert TokenManager is sdk._credentials.TokenManager
+assert Client is sdk.client.Client and AsyncClient is sdk.async_client.AsyncClient
+""",
+            first,
+        ],
+        check=True,
+    )
 
 
 def test_lean_import():
@@ -68,22 +135,44 @@ def test_lean_import():
             "-I",
             "-c",
             """
+import asyncio
 import sys
 from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
 import socket
+from unittest.mock import patch
 socket.getaddrinfo = socket.socket.connect = socket.socket.connect_ex = lambda *a, **kw: sys.exit(1)
 import wecom_py
-from wecom_py import Client
-from wecom_py import client
+from wecom_py import AsyncClient, Client
+from wecom_py import async_client, client
 
-assert "Client" in wecom_py.__all__
-assert Client is client.Client and Client.__name__ == "Client"
+assert "Client" in wecom_py.__all__ and "AsyncClient" in wecom_py.__all__
+assert Client is client.Client and AsyncClient is async_client.AsyncClient
 assert wecom_py.__version__ == version("wecom-py")
 assert "wecom_py.callback.models" not in sys.modules
 assert "wecom_py.callback._crypto" not in sys.modules
 assert not any(m.startswith(("wecom_py.api.", "wecom_py.aio_api.")) for m in sys.modules)
+
+async def check_lazy_access():
+    async with AsyncClient() as async_app:
+        with Client() as app:
+            assert not any(m.startswith(("wecom_py.api.", "wecom_py.aio_api.")) for m in sys.modules)
+            assert callable(app.user.get) and app.user is app.user
+            assert "wecom_py.api.user" in sys.modules
+            assert "wecom_py.aio_api.user" not in sys.modules
+            assert callable(async_app.user.get) and async_app.user is async_app.user
+            assert "wecom_py.aio_api.user" in sys.modules
+            assert "wecom_py.api.message" not in sys.modules
+            assert "wecom_py.aio_api.message" not in sys.modules
+
+with patch("httpx.Client.__init__", side_effect=AssertionError), patch(
+    "httpx.AsyncClient.__init__", side_effect=AssertionError
+):
+    asyncio.run(check_lazy_access())
+assert "wecom_py._generated.routes" not in sys.modules
+assert "wecom_py._generated.resources" not in sys.modules
+assert "wecom_py._generated.async_resources" not in sys.modules
 root = Path(wecom_py.__file__).parent
 assert (root / "py.typed").is_file()
 for path in root.rglob("*.py"):

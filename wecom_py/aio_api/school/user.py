@@ -41,6 +41,7 @@ class UserAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/school/user/get",
+            allow_retry=True,
             params=BoundedUserIdParams(user_id=user_id).to_payload(),
             result_processor=response_parser(GetResponse),
         )

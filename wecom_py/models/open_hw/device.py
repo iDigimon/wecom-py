@@ -2,13 +2,13 @@
 
 from typing import Annotated, Literal, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
 from ...core.models import (
     BinaryFlag,
     IntOption,
-    JSONValue,
+    JSONObject,
     RequestFields,
     StatusResponse,
     UInt32,
@@ -151,7 +151,7 @@ class GetDeviceDetailResponse(StatusResponse):
         device_detail: 已绑定设备的详细信息。
     """
 
-    device_detail: JSONValue = Field(None, description="device_detail")
+    device_detail: Optional[JSONObject] = Field(None, description="device_detail")
 
 
 class GetUserInfoByIdsBody(TypedDict, total=False):
@@ -171,7 +171,9 @@ class GetUserInfoByIdsResponse(StatusResponse):
         user_info: 用户资料，协议字段 userinfo。
     """
 
-    user_info: JSONValue = Field(None, alias="userinfo", description="userinfo")
+    user_info: Optional[JSONObject] = Field(
+        None, alias="userinfo", description="userinfo"
+    )
 
 
 class GetUserInfoByPageBody(TypedDict, total=False):
@@ -197,12 +199,14 @@ class GetUserInfoByPageResponse(StatusResponse):
         user_info: 用户资料，协议字段 userinfo。
     """
 
-    next_cursor: JSONValue = Field(
+    next_cursor: Optional[str] = Field(
         None,
         description="当前数据最后一个key值，如果下次调用带上该值则从该key值往后拉，用于实现分页拉取，返回空字符串代表已经是最后一页",
     )
-    perm_version: JSONValue = Field(None, description="当前云端通讯录版本号")
-    user_info: JSONValue = Field(None, alias="userinfo", description="userinfo")
+    perm_version: Optional[StrictInt] = Field(None, description="当前云端通讯录版本号")
+    user_info: Optional[JSONObject] = Field(
+        None, alias="userinfo", description="userinfo"
+    )
 
 
 class ReportAccessDataBody(TypedDict, total=False):
@@ -222,7 +226,7 @@ class ReportAccessDataResponse(StatusResponse):
         fail_list: 上报失败列表。
     """
 
-    fail_list: JSONValue = Field(None, description="上报失败列表")
+    fail_list: Optional[list[JSONObject]] = Field(None, description="上报失败列表")
 
 
 class ReportBioInfoResultBody(TypedDict, total=False):
@@ -262,7 +266,7 @@ class ReportCheckInDataResponse(StatusResponse):
         fail_list: 上报失败列表。
     """
 
-    fail_list: JSONValue = Field(None, description="上报失败列表")
+    fail_list: Optional[list[JSONObject]] = Field(None, description="上报失败列表")
 
 
 class ReportDeviceStatusBody(TypedDict, total=False):
@@ -330,7 +334,7 @@ class ReportTemperatureDataResponse(StatusResponse):
         fail_list: 上报失败列表。
     """
 
-    fail_list: JSONValue = Field(None, description="上报失败列表")
+    fail_list: Optional[list[JSONObject]] = Field(None, description="上报失败列表")
 
 
 class GetDeviceSecretBody(TypedDict, total=False):
@@ -352,8 +356,12 @@ class GetDeviceSecretResponse(StatusResponse):
         expires_in: 设备access_token超时时间（秒）。
     """
 
-    device_secret: JSONValue = Field(None, description="设备授权密钥，最长为512字节")
-    device_access_token: JSONValue = Field(
+    device_secret: Optional[str] = Field(
+        None, description="设备授权密钥，最长为512字节"
+    )
+    device_access_token: Optional[str] = Field(
         None, description="设备access_token,最长为512字节"
     )
-    expires_in: JSONValue = Field(None, description="设备access_token超时时间（秒）")
+    expires_in: Optional[StrictInt] = Field(
+        None, description="设备access_token超时时间（秒）"
+    )

@@ -110,6 +110,7 @@ class GroupAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/exmail/group/get",
+            allow_retry=True,
             params=GroupIdParams(group_id=group_id).to_payload(),
             result_processor=response_parser(GetResponse),
         )
@@ -138,6 +139,7 @@ class GroupAPI(WorkAPI):
         return await self._arequest(
             "GET",
             "/cgi-bin/exmail/group/search",
+            allow_retry=True,
             params=MailGroupSearchParams(fuzzy=fuzzy, group_id=group_id).to_payload(),
             result_processor=response_parser(SearchResponse),
         )

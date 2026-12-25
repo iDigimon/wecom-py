@@ -6,7 +6,7 @@ from typing import Literal
 from typing_extensions import Unpack
 
 from .._field_names import wire_body
-from ..core.models import JSONValue, StatusResponse, validate_json_object
+from ..core.models import JSONValue, StatusResponse
 from ..core.request import renamed_keywords, validate_request
 from ..core.responses import response_parser
 from ..models.chat_data import (
@@ -200,7 +200,7 @@ class ChatDataAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/chatdata/get_corp_auth_info",
-            json=validate_json_object(fields),
+            json=self._extension_body(fields),
             unsupported=("self-built",),
             result_processor=response_parser(GetCorpAuthInfoResponse),
         )

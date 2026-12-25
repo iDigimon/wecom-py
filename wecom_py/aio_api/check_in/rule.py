@@ -4,7 +4,7 @@
 from typing_extensions import Unpack
 
 from ..._field_names import wire_body
-from ...core.models import JSONValue, StatusResponse, validate_json_object
+from ...core.models import JSONValue, StatusResponse
 from ...core.responses import response_parser
 from ...models.check_in.rule import (
     AddCheckInOptionBody,
@@ -167,7 +167,7 @@ class RuleAPI(WorkAPI):
         return await self._arequest(
             "POST",
             "/cgi-bin/checkin/getcorpcheckinoption",
-            json=validate_json_object(fields),
+            json=self._extension_body(fields),
             unsupported=("third-party",),
             result_processor=response_parser(GetCorpCheckInOptionResponse),
         )

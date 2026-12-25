@@ -1,11 +1,11 @@
 """企业微信 exmail.group 数据模型."""
 
-from typing import Annotated, Any, Literal, Mapping, Optional
+from typing import Annotated, Any, Literal, Mapping, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import IntOption, JSONValue, max_utf8_bytes
+from ...core.models import IntOption, JSONObject, max_utf8_bytes
 from ...core.models import StatusResponse as StatusResponse
 from .recipients import Addresses, Organizations, has_recipients
 
@@ -70,18 +70,20 @@ class GetResponse(StatusResponse):
     group_name: Optional[str] = Field(
         None, alias="groupname", description="邮件群组名称"
     )
-    email_list: JSONValue = Field(None, description="群组内成员邮箱地址")
-    tag_list: JSONValue = Field(None, description="群组内包含的标签ID")
-    department_list: JSONValue = Field(None, description="群组内包含的部门ID")
-    group_list: JSONValue = Field(None, description="群组内包含的群组邮箱ID")
+    email_list: Optional[JSONObject] = Field(None, description="群组内成员邮箱地址")
+    tag_list: Optional[JSONObject] = Field(None, description="群组内包含的标签ID")
+    department_list: Optional[JSONObject] = Field(
+        None, description="群组内包含的部门ID"
+    )
+    group_list: Optional[JSONObject] = Field(None, description="群组内包含的群组邮箱ID")
     allow_type: Optional[int] = Field(None, description="群组使用权限")
-    allow_email_list: JSONValue = Field(
+    allow_email_list: Optional[JSONObject] = Field(
         None, alias="allow_emaillist", description="允许使用群组群发的成员邮箱地址"
     )
-    allow_department_list: JSONValue = Field(
+    allow_department_list: Optional[JSONObject] = Field(
         None, alias="allow_departmentlist", description="允许使用群组群发的部门ID"
     )
-    allow_tag_list: JSONValue = Field(
+    allow_tag_list: Optional[JSONObject] = Field(
         None, alias="allow_taglist", description="允许使用群组群发的标签ID"
     )
 
@@ -94,8 +96,8 @@ class SearchResponse(StatusResponse):
         groups: 搜索匹配的邮件组。
     """
 
-    count: JSONValue = Field(None, description="返回条数")
-    groups: JSONValue = Field(None, description="groups")
+    count: Optional[Union[StrictInt, str]] = Field(None, description="返回条数")
+    groups: Optional[list[JSONObject]] = Field(None, description="groups")
 
 
 class UpdateBody(TypedDict, total=False):

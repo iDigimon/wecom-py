@@ -1,11 +1,16 @@
 """会议室与预订记录的数据模型."""
 
-from typing import Annotated, Any, Mapping
+from typing import Annotated, Any, Mapping, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ...core.models import BinaryFlag, JSONValue, RequestFields, StatusResponse
+from ...core.models import (
+    BinaryFlag,
+    JSONObject,
+    RequestFields,
+    StatusResponse,
+)
 
 
 class GetBody(TypedDict, total=False):
@@ -28,10 +33,10 @@ class GetResponse(StatusResponse):
         schedule: 该会议室的预定情况。
     """
 
-    meeting_room_id: JSONValue = Field(
+    meeting_room_id: Optional[Union[StrictInt, str]] = Field(
         None, alias="meetingroom_id", description="会议室id"
     )
-    schedule: JSONValue = Field(None, description="该会议室的预定情况")
+    schedule: Optional[JSONObject] = Field(None, description="该会议室的预定情况")
 
 
 class Coordinates(RequestFields, total=False):
@@ -89,7 +94,7 @@ class AddResponse(StatusResponse):
         meeting_room_id: 会议室的id，协议字段 meetingroom_id。
     """
 
-    meeting_room_id: JSONValue = Field(
+    meeting_room_id: Optional[Union[StrictInt, str]] = Field(
         None, alias="meetingroom_id", description="会议室的id"
     )
 
@@ -136,8 +141,8 @@ class BookByMeetingResponse(StatusResponse):
         conflict_date: 会议室冲突日期列表，为当天0点的时间戳。
     """
 
-    booking_id: JSONValue = Field(None, description="会议室的预定的id")
-    conflict_date: JSONValue = Field(
+    booking_id: Optional[str] = Field(None, description="会议室的预定的id")
+    conflict_date: Optional[list[StrictInt]] = Field(
         None, description="会议室冲突日期列表，为当天0点的时间戳"
     )
 
@@ -164,8 +169,8 @@ class BookByScheduleResponse(StatusResponse):
         conflict_date: 会议室冲突日期列表，为当天0点的时间戳。
     """
 
-    booking_id: JSONValue = Field(None, description="会议室的预定的id")
-    conflict_date: JSONValue = Field(
+    booking_id: Optional[str] = Field(None, description="会议室的预定的id")
+    conflict_date: Optional[list[StrictInt]] = Field(
         None, description="会议室冲突日期列表，为当天0点的时间戳"
     )
 
@@ -178,8 +183,8 @@ class BookResponse(StatusResponse):
         schedule_id: 会议关联日程的id。
     """
 
-    booking_id: JSONValue = Field(None, description="会议室的预定id")
-    schedule_id: JSONValue = Field(None, description="会议关联日程的id")
+    booking_id: Optional[str] = Field(None, description="会议室的预定id")
+    schedule_id: Optional[str] = Field(None, description="会议关联日程的id")
 
 
 class CancelBookBody(TypedDict, total=False):
@@ -259,7 +264,9 @@ class GetBookingInfoResponse(StatusResponse):
         booking_list: 会议室预订信息列表。
     """
 
-    booking_list: JSONValue = Field(None, description="会议室预订信息列表")
+    booking_list: Optional[list[JSONObject]] = Field(
+        None, description="会议室预订信息列表"
+    )
 
 
 class ListBody(TypedDict, total=False):
@@ -285,7 +292,7 @@ class ListResponse(StatusResponse):
         meeting_room_list: 满足条件的会议室列表，协议字段 meetingroom_list。
     """
 
-    meeting_room_list: JSONValue = Field(
+    meeting_room_list: Optional[list[JSONObject]] = Field(
         None, alias="meetingroom_list", description="满足条件的会议室列表"
     )
 

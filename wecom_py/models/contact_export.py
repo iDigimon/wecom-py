@@ -1,11 +1,11 @@
 """通讯录导出任务的数据模型."""
 
-from typing import Annotated
+from typing import Annotated, Optional
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue, StatusResponse
+from ..core.models import JSONObject, StatusResponse
 
 
 class DepartmentBody(TypedDict, total=False):
@@ -27,7 +27,7 @@ class DepartmentResponse(StatusResponse):
         job_id: 任务ID，可通过获取导出结果接口查询任务结果，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None, alias="jobid", description="任务ID，可通过获取导出结果接口查询任务结果"
     )
 
@@ -40,10 +40,10 @@ class GetResultResponse(StatusResponse):
         data_list: 数据文件列表。
     """
 
-    status: JSONValue = Field(
+    status: Optional[StrictInt] = Field(
         None, description="任务状态:0-未处理，1-处理中，2-完成，3-异常失败"
     )
-    data_list: JSONValue = Field(None, description="数据文件列表")
+    data_list: Optional[list[JSONObject]] = Field(None, description="数据文件列表")
 
 
 class SimpleUserBody(TypedDict, total=False):
@@ -65,7 +65,7 @@ class SimpleUserResponse(StatusResponse):
         job_id: 任务ID，可通过获取导出结果接口查询任务结果，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None, alias="jobid", description="任务ID，可通过获取导出结果接口查询任务结果"
     )
 
@@ -91,7 +91,7 @@ class TagUserResponse(StatusResponse):
         job_id: 任务ID，可通过获取导出结果接口查询任务结果，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None, alias="jobid", description="任务ID，可通过获取导出结果接口查询任务结果"
     )
 
@@ -115,6 +115,6 @@ class UserResponse(StatusResponse):
         job_id: 任务ID，可通过获取导出结果接口查询任务结果，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(
+    job_id: Optional[str] = Field(
         None, alias="jobid", description="任务ID，可通过获取导出结果接口查询任务结果"
     )

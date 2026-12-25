@@ -1,11 +1,11 @@
 """企业微信 chat_data 数据模型."""
 
-from typing import Annotated, Optional
+from typing import Annotated, Optional, Union
 
-from pydantic import Field
+from pydantic import Field, StrictBool, StrictInt
 from typing_extensions import Required, TypedDict
 
-from ..core.models import JSONValue, RequestFields, UInt32
+from ..core.models import JSONObject, JSONValue, RequestFields, UInt32
 from ..core.models import StatusResponse as StatusResponse
 from .multipart import (
     MediaUploadResponse as MediaUploadResponse,
@@ -44,10 +44,12 @@ class AsyncProgramResultResponse(StatusResponse):
         response_data: 上报异步任务结果中上报的result。
     """
 
-    response_err_code: JSONValue = Field(
+    response_err_code: Optional[StrictInt] = Field(
         None, alias="response_errcode", description="上报异步任务结果中上报的errcode"
     )
-    response_data: JSONValue = Field(None, description="上报异步任务结果中上报的result")
+    response_data: Optional[str] = Field(
+        None, description="上报异步任务结果中上报的result"
+    )
 
 
 class AsyncProgramTaskBody(TypedDict, total=False):
@@ -71,7 +73,7 @@ class AsyncProgramTaskResponse(StatusResponse):
         job_id: 任务id，协议字段 jobid。
     """
 
-    job_id: JSONValue = Field(None, alias="jobid", description="任务id")
+    job_id: Optional[str] = Field(None, alias="jobid", description="任务id")
 
 
 class CheckDebugModeBody(TypedDict, total=False):
@@ -91,7 +93,7 @@ class CheckDebugModeResponse(StatusResponse):
         debug_mode_status: 程序当前的调试模式状态，1为关闭，2为开启。
     """
 
-    debug_mode_status: JSONValue = Field(
+    debug_mode_status: Optional[StrictInt] = Field(
         None, description="程序当前的调试模式状态，1为关闭，2为开启"
     )
 
@@ -127,11 +129,15 @@ class GetAuthUserListResponse(StatusResponse):
         has_more: 是否还有更多未拉取的数据，1：是。
     """
 
-    auth_user_list: JSONValue = Field(None, description="生效成员列表，详见**AuthUser")
+    auth_user_list: Optional[list[JSONObject]] = Field(
+        None, description="生效成员列表，详见**AuthUser"
+    )
     next_cursor: Optional[str] = Field(
         None, description="下一次查询时使用，将值填到请求包的cursor字段中"
     )
-    has_more: JSONValue = Field(None, description="是否还有更多未拉取的数据，1：是")
+    has_more: Optional[Union[StrictBool, StrictInt]] = Field(
+        None, description="是否还有更多未拉取的数据，1：是"
+    )
 
 
 class GetCorpAuthInfoResponse(StatusResponse):
@@ -141,7 +147,9 @@ class GetCorpAuthInfoResponse(StatusResponse):
         auth_edition_list: 企业授权的会话版本。
     """
 
-    auth_edition_list: JSONValue = Field(None, description="企业授权的会话版本")
+    auth_edition_list: Optional[list[JSONObject]] = Field(
+        None, description="企业授权的会话版本"
+    )
 
 
 class GetHideSensitiveInfoConfigBody(TypedDict, total=False):
@@ -161,7 +169,9 @@ class GetHideSensitiveInfoConfigResponse(StatusResponse):
         config: 敏感信息隐藏配置，详见Config结构说明。
     """
 
-    config: JSONValue = Field(None, description="敏感信息隐藏配置，详见Config结构说明")
+    config: Optional[JSONObject] = Field(
+        None, description="敏感信息隐藏配置，详见Config结构说明"
+    )
 
 
 class GetLogLevelBody(TypedDict, total=False):
@@ -265,7 +275,7 @@ class SyncCallProgramResponse(StatusResponse):
         response_data: 专区程序的输出结果，为自定义的JSON字符串，要求与管理端配置的**输出协议**格式匹配，如需使用专区程序示例，请留意Java版本的demo没有在输出的response_data内包裹一层output对象。
     """
 
-    response_data: JSONValue = Field(
+    response_data: Optional[str] = Field(
         None,
         description="专区程序的输出结果，为自定义的JSON字符串，要求与管理端配置的**输出协议**格式匹配，如需使用专区程序示例，请留意Java版本的demo没有在输出的response_data内包裹一层output对象",
     )
